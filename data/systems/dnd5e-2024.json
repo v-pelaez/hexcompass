@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schemas/system-profile.schema.json",
+  "id": "dnd5e-2024",
+  "names": { "en": "D&D 5e (2024)", "es": "D&D 5e (2024)" },
+  "defaultDistanceUnit": "ft",
+  "attribution": {
+    "source": "System Reference Document 5.2",
+    "license": "CC-BY-4.0",
+    "url": "https://www.dndbeyond.com/srd",
+    "text": {
+      "en": "This work includes material from the System Reference Document 5.2, available under the Creative Commons Attribution 4.0 International License.",
+      "es": "Esta obra incluye material del System Reference Document 5.2, disponible bajo la licencia Creative Commons Atribución 4.0 Internacional."
+    }
+  },
+  "pointBuy": {
+    "model": "cost-table",
+    "budget": 27,
+    "minScore": 8,
+    "maxScore": 15,
+    "attributeKeys": ["str", "dex", "con", "int", "wis", "cha"],
+    "costTable": { "8": 0, "9": 1, "10": 2, "11": 3, "12": 4, "13": 5, "14": 7, "15": 9 },
+    "modifier": { "model": "d20-standard" }
+  }
+}

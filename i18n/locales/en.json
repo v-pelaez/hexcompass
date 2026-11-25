@@ -1,0 +1,81 @@
+{
+  "site": {
+    "tagline": "Tools for running tabletop role-playing games"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "mainLabel": "Main navigation",
+    "players": "For players",
+    "gms": "For GMs",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "github": "GitHub",
+    "starOnGithub": "Star on GitHub"
+  },
+  "footer": {
+    "madeBy": "Made by Víctor Peláez",
+    "project": "Project",
+    "author": "Author",
+    "source": "Source on GitHub",
+    "addSystem": "Add your system",
+    "portfolio": "Portfolio",
+    "licenses": "Licenses and attribution",
+    "legal": "Code under MIT. SRD 5.1 and 5.2 content under CC-BY-4.0. Not affiliated with Wizards of the Coast."
+  },
+  "theme": {
+    "label": "Theme",
+    "toggle": "Theme: {current}. Click to change it.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "bannerPrompt": "¿Prefieres español?",
+    "bannerAction": "Ver en español",
+    "bannerDismiss": "Dismiss"
+  },
+  "tools": {
+    "soon": "Soon",
+    "comingSoon": "Coming soon",
+    "pointBuy": { "name": "Point buy", "description": "Build ability scores with a budget." },
+    "diceRoller": { "name": "Dice roller", "description": "Roll any dice and keep the history." },
+    "scaleConverter": { "name": "Scale converter", "description": "Convert distances and weights between units." },
+    "encounterDifficulty": { "name": "Encounter difficulty", "description": "Check how tough an encounter is for your party." },
+    "travelSupplies": { "name": "Travel time and supplies", "description": "Estimate journey length and food needed." },
+    "tableGenerators": { "name": "Table generators", "description": "Names, NPCs, loot and hooks on demand." },
+    "initiativeConditions": { "name": "Initiative and conditions", "description": "Track turn order and status effects." },
+    "progressClocks": { "name": "Progress clocks", "description": "Visual clocks for threats and projects." }
+  },
+  "home": {
+    "kicker": "Free · Open source · Any system",
+    "title": "Tools for the whole table, players and game masters.",
+    "lead": "Small, fast and ad-free utilities for tabletop role-playing games, built in the open and easy to extend with a JSON file.",
+    "browse": "Browse tools",
+    "github": "View on GitHub",
+    "systems": "Supported systems",
+    "missingSystem": "Missing your system? Add it with a JSON PR →"
+  },
+  "about": {
+    "title": "About",
+    "toc": "On this page",
+    "projectTitle": "The project",
+    "projectBody": "This is a free, open source collection of tools for tabletop role-playing games. It works with any system: rules live in small JSON files that anyone can add or improve.",
+    "authorTitle": "Who made it",
+    "authorInitials": "VP",
+    "authorName": "Víctor Peláez",
+    "authorBio": "Frontend developer. Built with Nuxt, TypeScript and Tailwind.",
+    "contributeTitle": "Contribute",
+    "step": {
+      "fork": "Fork the repository",
+      "edit": "Edit a JSON file",
+      "pr": "Open a pull request"
+    },
+    "contributeButton": "Read CONTRIBUTING.md",
+    "licensesTitle": "Licenses and attribution",
+    "licenseCode": "Code: MIT License.",
+    "licenseData": "Project data: CC-BY-4.0.",
+    "notAffiliated": "This project is not affiliated with, endorsed by or sponsored by Wizards of the Coast."
+  }
+}

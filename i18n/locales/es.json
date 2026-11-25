@@ -1,0 +1,81 @@
+{
+  "site": {
+    "tagline": "Herramientas para dirigir juegos de rol de mesa"
+  },
+  "nav": {
+    "home": "Inicio",
+    "about": "Acerca de",
+    "mainLabel": "Navegación principal",
+    "players": "Para jugadores",
+    "gms": "Para DMs",
+    "menu": "Menú",
+    "closeMenu": "Cerrar menú",
+    "github": "GitHub",
+    "starOnGithub": "Dale una estrella en GitHub"
+  },
+  "footer": {
+    "madeBy": "Hecho por Víctor Peláez",
+    "project": "Proyecto",
+    "author": "Autor",
+    "source": "Código en GitHub",
+    "addSystem": "Añade tu sistema",
+    "portfolio": "Portafolio",
+    "licenses": "Licencias y atribución",
+    "legal": "Código bajo MIT. Contenido del SRD 5.1 y 5.2 bajo CC-BY-4.0. Sin afiliación con Wizards of the Coast."
+  },
+  "theme": {
+    "label": "Tema",
+    "toggle": "Tema: {current}. Haz clic para cambiarlo.",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "language": {
+    "label": "Idioma",
+    "bannerPrompt": "Prefer English?",
+    "bannerAction": "View in English",
+    "bannerDismiss": "Cerrar"
+  },
+  "tools": {
+    "soon": "Pronto",
+    "comingSoon": "Próximamente",
+    "pointBuy": { "name": "Compra de puntos", "description": "Crea las puntuaciones de característica con un presupuesto." },
+    "diceRoller": { "name": "Lanzador de dados", "description": "Lanza cualquier dado y guarda el historial." },
+    "scaleConverter": { "name": "Conversor de escala", "description": "Convierte distancias y pesos entre unidades." },
+    "encounterDifficulty": { "name": "Dificultad de encuentros", "description": "Comprueba lo duro que es un encuentro para tu grupo." },
+    "travelSupplies": { "name": "Tiempo de viaje y suministros", "description": "Estima la duración del viaje y la comida necesaria." },
+    "tableGenerators": { "name": "Generadores de tablas", "description": "Nombres, PNJ, botín y ganchos al instante." },
+    "initiativeConditions": { "name": "Iniciativa y condiciones", "description": "Controla el orden de turnos y los estados." },
+    "progressClocks": { "name": "Relojes de progreso", "description": "Relojes visuales para amenazas y proyectos." }
+  },
+  "home": {
+    "kicker": "Gratis · Código abierto · Cualquier sistema",
+    "title": "Herramientas para toda la mesa, jugadores y directores de juego.",
+    "lead": "Utilidades pequeñas, rápidas y sin anuncios para juegos de rol de mesa, hechas en abierto y fáciles de ampliar con un archivo JSON.",
+    "browse": "Ver herramientas",
+    "github": "Ver en GitHub",
+    "systems": "Sistemas compatibles",
+    "missingSystem": "¿Falta tu sistema? Añádelo con un PR de JSON →"
+  },
+  "about": {
+    "title": "Acerca de",
+    "toc": "En esta página",
+    "projectTitle": "El proyecto",
+    "projectBody": "Es una colección gratuita y de código abierto de herramientas para juegos de rol de mesa. Funciona con cualquier sistema: las reglas viven en pequeños archivos JSON que cualquiera puede añadir o mejorar.",
+    "authorTitle": "Quién lo hizo",
+    "authorInitials": "VP",
+    "authorName": "Víctor Peláez",
+    "authorBio": "Desarrollador frontend. Hecho con Nuxt, TypeScript y Tailwind.",
+    "contributeTitle": "Contribuir",
+    "step": {
+      "fork": "Haz un fork del repositorio",
+      "edit": "Edita un archivo JSON",
+      "pr": "Abre un pull request"
+    },
+    "contributeButton": "Leer CONTRIBUTING.md",
+    "licensesTitle": "Licencias y atribución",
+    "licenseCode": "Código: licencia MIT.",
+    "licenseData": "Datos del proyecto: CC-BY-4.0.",
+    "notAffiliated": "Este proyecto no está afiliado, respaldado ni patrocinado por Wizards of the Coast."
+  }
+}

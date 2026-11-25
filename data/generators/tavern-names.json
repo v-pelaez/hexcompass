@@ -1,0 +1,9 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "tavern-names",
+  "category": "tavern",
+  "names": { "en": "Tavern names", "es": "Nombres de taberna" },
+  "entries": [
+    { "text": { "en": "The Gilded Flagon", "es": "La Jarra Dorada" } }
+  ]
+}

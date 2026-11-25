@@ -1,0 +1,6 @@
+{
+  "$schema": "../../schemas/system-profile.schema.json",
+  "id": "agnostic",
+  "names": { "en": "System agnostic", "es": "Agnóstico de sistema" },
+  "defaultDistanceUnit": "mi"
+}
