@@ -1,0 +1,171 @@
+<script setup lang="ts">
+import { cellsToDistance, convertDistance, distanceToCells } from '~~/core/units'
+import type { DistanceUnit } from '~~/types'
+import { defaultScaleState, GRID_PRESETS, parseAmount, scaleStateSchema, UNITS } from './scaleConverterState'
+
+const { t } = useI18n()
+const state = useToolState('scaleConverter', undefined, {
+  defaults: defaultScaleState,
+  schema: scaleStateSchema,
+  label: t('converter.stateLabel'),
+})
+const data = state.data
+
+const value = computed(() => parseAmount(data.value.value))
+const gridSize = computed(() => {
+  const size = parseAmount(data.value.gridSize)
+  return size !== undefined && size > 0 ? size : undefined
+})
+const cellsValue = computed(() => parseAmount(data.value.cells))
+const distanceValue = computed(() => parseAmount(data.value.distance))
+
+const valueError = computed(() => (value.value === undefined ? t('converter.errors.value') : ''))
+const gridError = computed(() => (gridSize.value === undefined ? t('converter.errors.grid') : ''))
+const cellsError = computed(() => (cellsValue.value === undefined ? t('converter.errors.cells') : ''))
+const distanceError = computed(() => (distanceValue.value === undefined ? t('converter.errors.value') : ''))
+
+const conversions = computed(() => {
+  if (value.value === undefined) return null
+  return UNITS.filter(unit => unit !== data.value.unit)
+    .map(unit => ({ unit, value: convertDistance(value.value!, data.value.unit, unit) }))
+})
+const grid = computed(() => (gridSize.value === undefined ? null : { size: gridSize.value, unit: data.value.gridUnit }))
+const distance = computed(() => (grid.value && cellsValue.value !== undefined ? cellsToDistance(cellsValue.value, grid.value) : null))
+const cells = computed(() => (grid.value && distanceValue.value !== undefined ? distanceToCells(distanceValue.value, data.value.distanceUnit, grid.value) : null))
+
+function setPreset(id: string) {
+  data.value.preset = id
+  const preset = GRID_PRESETS.find(item => item.id === id)
+  if (preset) {
+    data.value.gridSize = preset.size
+    data.value.gridUnit = preset.unit
+  }
+}
+function setGrid(key: 'gridSize' | 'gridUnit', input: string) {
+  if (key === 'gridSize') data.value.gridSize = input
+  else data.value.gridUnit = input as DistanceUnit
+  data.value.preset = 'custom'
+}
+
+const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3'
+</script>
+
+<template>
+  <ToolPage
+    :title="t('tools.scaleConverter.name')"
+    :lead="t('tools.scaleConverter.description')"
+    audience-key="nav.players"
+    :import-error="state.importError.value"
+    :reset-label="t('converter.stateLabel')"
+    @export="state.exportJson"
+    @import="state.importJson"
+    @reset="state.reset"
+    @dismiss-import-error="state.dismissImportError"
+  >
+    <template #result>
+      <ScaleConverterResult :conversions="conversions" :distance="distance" :cells="cells" :grid-unit="data.gridUnit" />
+    </template>
+
+    <form class="space-y-6" novalidate @submit.prevent>
+      <fieldset class="space-y-2">
+        <legend class="mb-1 font-semibold">{{ t('converter.distance') }}</legend>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="conv-value" class="block text-sm text-muted">{{ t('converter.value') }}</label>
+            <input
+              id="conv-value"
+              v-model="data.value"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              :aria-invalid="valueError ? 'true' : undefined"
+              :aria-describedby="valueError ? 'conv-value-error' : undefined"
+              :class="inputClass"
+              data-testid="value"
+            >
+            <p v-if="valueError" id="conv-value-error" role="alert" class="text-sm text-danger" data-testid="value-error">{{ valueError }}</p>
+          </div>
+          <div>
+            <label for="conv-unit" class="block text-sm text-muted">{{ t('converter.unit') }}</label>
+            <select id="conv-unit" v-model="data.unit" :class="inputClass" data-testid="unit">
+              <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="space-y-2">
+        <legend class="mb-1 font-semibold">{{ t('converter.mapScale') }}</legend>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="conv-preset" class="block text-sm text-muted">{{ t('converter.preset') }}</label>
+            <select id="conv-preset" :value="data.preset" :class="inputClass" data-testid="preset" @change="setPreset(($event.target as HTMLSelectElement).value)">
+              <option v-for="preset in GRID_PRESETS" :key="preset.id" :value="preset.id">{{ t(`converter.presets.${preset.id}`) }}</option>
+              <option value="custom">{{ t('converter.presets.custom') }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="conv-grid-size" class="block text-sm text-muted">{{ t('converter.gridSize') }}</label>
+            <input
+              id="conv-grid-size"
+              :value="data.gridSize"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              :aria-invalid="gridError ? 'true' : undefined"
+              :aria-describedby="gridError ? 'conv-grid-error' : undefined"
+              :class="inputClass"
+              data-testid="grid-size"
+              @input="setGrid('gridSize', ($event.target as HTMLInputElement).value)"
+            >
+            <p v-if="gridError" id="conv-grid-error" role="alert" class="text-sm text-danger" data-testid="grid-error">{{ gridError }}</p>
+          </div>
+          <div>
+            <label for="conv-grid-unit" class="block text-sm text-muted">{{ t('converter.gridUnit') }}</label>
+            <select id="conv-grid-unit" :value="data.gridUnit" :class="inputClass" data-testid="grid-unit" @change="setGrid('gridUnit', ($event.target as HTMLSelectElement).value)">
+              <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <label for="conv-cells" class="block text-sm text-muted">{{ t('converter.cells') }}</label>
+            <input
+              id="conv-cells"
+              v-model="data.cells"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              :aria-invalid="cellsError ? 'true' : undefined"
+              :aria-describedby="cellsError ? 'conv-cells-error' : undefined"
+              :class="inputClass"
+              data-testid="cells"
+            >
+            <p v-if="cellsError" id="conv-cells-error" role="alert" class="text-sm text-danger" data-testid="cells-error">{{ cellsError }}</p>
+          </div>
+          <div>
+            <label for="conv-distance" class="block text-sm text-muted">{{ t('converter.distanceInput') }}</label>
+            <input
+              id="conv-distance"
+              v-model="data.distance"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              :aria-invalid="distanceError ? 'true' : undefined"
+              :aria-describedby="distanceError ? 'conv-distance-error' : undefined"
+              :class="inputClass"
+              data-testid="distance"
+            >
+            <p v-if="distanceError" id="conv-distance-error" role="alert" class="text-sm text-danger" data-testid="distance-error">{{ distanceError }}</p>
+          </div>
+          <div>
+            <label for="conv-distance-unit" class="block text-sm text-muted">{{ t('converter.unit') }}</label>
+            <select id="conv-distance-unit" v-model="data.distanceUnit" :class="inputClass" data-testid="distance-unit">
+              <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+  </ToolPage>
+</template>

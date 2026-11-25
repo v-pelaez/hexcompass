@@ -1,0 +1,254 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "rumours",
+  "category": "hook",
+  "names": {
+    "en": "Rumours",
+    "es": "Rumores"
+  },
+  "entries": [
+    {
+      "text": {
+        "en": "They say the miller's child returned from the woods with silver hair.",
+        "es": "Dicen que la criatura del molinero volvió del bosque con el pelo plateado."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "The baron waters his wine, and his guards know it.",
+        "es": "El barón aguada su vino y su guardia lo sabe."
+      },
+      "tags": [
+        "political"
+      ]
+    },
+    {
+      "text": {
+        "en": "Someone saw lights moving in the abandoned chapel on the hill.",
+        "es": "Alguien vio luces moverse en la capilla abandonada de la colina."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "The new priest is not who they claim to be.",
+        "es": "El nuevo clérigo no es quien dice ser."
+      },
+      "tags": [
+        "political"
+      ]
+    },
+    {
+      "text": {
+        "en": "A pair of boots, still warm, was found on the riverbank. No one else was there.",
+        "es": "Encontraron unas botas aún tibias en la orilla del río. No había nadie más."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "The harbour master takes bribes in exchange for slower inspections.",
+        "es": "La autoridad del puerto acepta sobornos a cambio de inspecciones más lentas."
+      },
+      "tags": [
+        "political"
+      ]
+    },
+    {
+      "text": {
+        "en": "An honest-to-goodness treasure map is hidden in the tavern's oldest barrel.",
+        "es": "Hay un mapa del tesoro auténtico escondido en el barril más viejo de la taberna."
+      },
+      "tags": [
+        "treasure"
+      ]
+    },
+    {
+      "text": {
+        "en": "The wolves in the north are smaller this year, and a lot more polite.",
+        "es": "Los lobos del norte son más pequeños este año y bastante más educados."
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "Cheese from the high pastures cures hiccups. Nobody has tested it on goblins.",
+        "es": "El queso de los pastos altos cura el hipo. Nadie lo ha probado con duendes."
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "A caravan guard swears the road to the east moves at night.",
+        "es": "Una persona de la escolta jura que el camino del este se mueve de noche."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "The tax collector's coach was robbed, and the robbers returned half the gold.",
+        "es": "Asaltaron el carruaje de recaudación y los ladrones devolvieron la mitad del oro."
+      },
+      "tags": [
+        "political"
+      ]
+    },
+    {
+      "text": {
+        "en": "There's a spring beyond the old stones that makes you forget one thing.",
+        "es": "Hay un manantial más allá de las piedras viejas que te hace olvidar una cosa."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "The widow at the end of the lane is richer than the lord, they say.",
+        "es": "Dicen que la viuda del final del camino es más rica que el señorío."
+      },
+      "tags": [
+        "political"
+      ]
+    },
+    {
+      "text": {
+        "en": "A merchant paid in coins that no one could place, and then vanished.",
+        "es": "Alguien pagó con monedas que nadie supo identificar y luego desapareció."
+      },
+      "tags": [
+        "treasure"
+      ]
+    },
+    {
+      "text": {
+        "en": "A dwarf in the mountain inn is offering three times the market price for river stones.",
+        "es": "Un enano de la posada de montaña ofrece el triple del precio de mercado por piedras de río."
+      },
+      "tags": [
+        "treasure"
+      ]
+    },
+    {
+      "text": {
+        "en": "The old well of the third village is deeper on the inside than the outside.",
+        "es": "El pozo viejo de la tercera aldea es más hondo por dentro que por fuera."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "Some say the queen has not been seen in public for a season.",
+        "es": "Algunos dicen que la reina no aparece en público desde hace una estación."
+      },
+      "tags": [
+        "political"
+      ]
+    },
+    {
+      "text": {
+        "en": "A troupe of players performs a play that always ends with someone in the audience missing.",
+        "es": "Una compañía de teatro representa una obra que siempre termina con alguien del público menos."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "The goat that eats the town's laundry belongs to the mayor.",
+        "es": "La cabra que se come la colada del pueblo es de la alcaldía."
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "A bell rings in the marsh on still nights, though no tower stands there.",
+        "es": "Una campana suena en el pantano las noches sin viento, aunque no hay ninguna torre."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "There is a tunnel from the cellar of the inn that leads somewhere warm.",
+        "es": "Hay un túnel desde la bodega de la posada que lleva a un lugar cálido."
+      },
+      "tags": [
+        "treasure"
+      ]
+    },
+    {
+      "text": {
+        "en": "The captain of the guard sleeps with a sword under the pillow and one eye open.",
+        "es": "La capitanía de la guardia duerme con una espada bajo la almohada y un ojo abierto."
+      },
+      "tags": [
+        "political"
+      ]
+    },
+    {
+      "text": {
+        "en": "A bard says they were paid to forget a song, and now regret it.",
+        "es": "Una persona bardo dice que le pagaron por olvidar una canción y ahora se arrepiente."
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "Strange fruit has grown on the old gallows tree. It tastes of regret.",
+        "es": "Han salido frutos extraños en el viejo árbol del patíbulo. Saben a arrepentimiento."
+      },
+      "tags": [
+        "eerie"
+      ]
+    },
+    {
+      "text": {
+        "en": "The ferry operator will take you across for free if you tell them a secret.",
+        "es": "Quien lleva el transbordador te cruza gratis si le cuentas un secreto."
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "Gold dust has been found in the stream, but only on moonless nights.",
+        "es": "Han encontrado polvo de oro en el arroyo, pero solo en noches sin luna."
+      },
+      "tags": [
+        "treasure"
+      ]
+    },
+    {
+      "text": {
+        "en": "Nobody has ever seen the brewer's family all together.",
+        "es": "Nadie ha visto nunca a toda la familia cervecera junta."
+      },
+      "tags": [
+        "eerie"
+      ]
+    }
+  ]
+}

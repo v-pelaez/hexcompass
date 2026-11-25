@@ -1,0 +1,245 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "adventure-hooks",
+  "category": "hook",
+  "names": {
+    "en": "Adventure hooks",
+    "es": "Ganchos de aventura"
+  },
+  "entries": [
+    {
+      "text": {
+        "en": "A merchant begs for an escort through the old pass before the first snow.",
+        "es": "Una persona mercader suplica escolta por el viejo paso antes de la primera nevada."
+      },
+      "tags": [
+        "travel"
+      ]
+    },
+    {
+      "text": {
+        "en": "The village well has started to whisper names at night.",
+        "es": "El pozo del pueblo ha empezado a susurrar nombres por la noche."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "A map found in a drowned book marks a place that was never on any chart.",
+        "es": "Un mapa hallado en un libro anegado señala un lugar que nunca figuró en ninguna carta."
+      },
+      "tags": [
+        "exploration"
+      ]
+    },
+    {
+      "text": {
+        "en": "Every child in town has drawn the same door on their walls.",
+        "es": "Todas las criaturas del pueblo han dibujado la misma puerta en sus paredes."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "The ferry has not returned from the far shore in three days.",
+        "es": "El transbordador lleva tres días sin volver de la orilla opuesta."
+      },
+      "tags": [
+        "travel"
+      ]
+    },
+    {
+      "text": {
+        "en": "A retired hero asks for help recovering a sword they never meant to lose.",
+        "es": "Una figura heroica retirada pide ayuda para recuperar una espada que nunca quiso perder."
+      },
+      "tags": [
+        "quest"
+      ]
+    },
+    {
+      "text": {
+        "en": "Two rival guilds each hire you to find the same missing ledger.",
+        "es": "Dos gremios rivales os contratan para encontrar el mismo libro de cuentas desaparecido."
+      },
+      "tags": [
+        "intrigue"
+      ]
+    },
+    {
+      "text": {
+        "en": "A comet has been seen at noon, and the priests refuse to explain it.",
+        "es": "Se ha visto un cometa a mediodía y el clero se niega a explicarlo."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "The mayor offers a generous reward for a monster no one has ever seen.",
+        "es": "La alcaldía ofrece una generosa recompensa por un monstruo que nadie ha visto jamás."
+      },
+      "tags": [
+        "quest"
+      ]
+    },
+    {
+      "text": {
+        "en": "A caravan arrives with every crate empty and every guard smiling.",
+        "es": "Llega una caravana con todos los cajones vacíos y toda la escolta sonriendo."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "An old mine has reopened by itself, and the lamps inside are lit.",
+        "es": "Una vieja mina se ha reabierto sola y las lámparas del interior están encendidas."
+      },
+      "tags": [
+        "exploration"
+      ]
+    },
+    {
+      "text": {
+        "en": "A noble needs witnesses for a duel that must not be won.",
+        "es": "Una persona noble necesita testigos para un duelo que no debe ganarse."
+      },
+      "tags": [
+        "intrigue"
+      ]
+    },
+    {
+      "text": {
+        "en": "A river runs backwards each dusk, and the fish are leaving.",
+        "es": "Un río corre hacia atrás cada anochecer y los peces se marchan."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "A letter arrives for a stranger who died ten years ago, with fresh ink.",
+        "es": "Llega una carta para alguien fallecido hace diez años, escrita con tinta fresca."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "Bandits have been leaving gifts at the doors of those they rob.",
+        "es": "Una banda de bandoleros deja regalos en las puertas de quienes asalta."
+      },
+      "tags": [
+        "intrigue"
+      ]
+    },
+    {
+      "text": {
+        "en": "A lighthouse blinks a code that matches no known fleet.",
+        "es": "Un faro parpadea un código que no coincide con ninguna flota conocida."
+      },
+      "tags": [
+        "travel"
+      ]
+    },
+    {
+      "text": {
+        "en": "The town festival needs a champion, and the usual one has vanished.",
+        "es": "La fiesta del pueblo necesita a su campeón o campeona, y quien lo era ha desaparecido."
+      },
+      "tags": [
+        "quest"
+      ]
+    },
+    {
+      "text": {
+        "en": "A scholar offers coin to copy inscriptions from a tomb at midnight.",
+        "es": "Una persona erudita paga por copiar inscripciones de una tumba a medianoche."
+      },
+      "tags": [
+        "exploration"
+      ]
+    },
+    {
+      "text": {
+        "en": "Wolves have begun to guard a lonely farmhouse instead of attacking it.",
+        "es": "Los lobos han empezado a vigilar una granja aislada en lugar de atacarla."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "A tax collector is missing, and the whole village claims never to have met them.",
+        "es": "Una persona recaudadora ha desaparecido y todo el pueblo dice no haberla visto nunca."
+      },
+      "tags": [
+        "intrigue"
+      ]
+    },
+    {
+      "text": {
+        "en": "A child sells you a key, saying only that it is \"almost the right one\".",
+        "es": "Una criatura os vende una llave diciendo solo que es \"casi la correcta\"."
+      },
+      "tags": [
+        "mystery"
+      ]
+    },
+    {
+      "text": {
+        "en": "A bridge troll is on strike and the trade road is clogged.",
+        "es": "Un trol del puente se ha puesto en huelga y el camino comercial está atascado."
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "The local witch needs three ingredients before the next full moon, none of them pleasant.",
+        "es": "La bruja del lugar necesita tres ingredientes antes de la próxima luna llena, ninguno agradable."
+      },
+      "tags": [
+        "quest"
+      ]
+    },
+    {
+      "text": {
+        "en": "Smoke rises from a mountain that has been cold for centuries.",
+        "es": "Sube humo de una montaña que lleva siglos fría."
+      },
+      "tags": [
+        "exploration"
+      ]
+    },
+    {
+      "text": {
+        "en": "An aging dragon wishes to hire a lawyer, and you are the closest thing available.",
+        "es": "Un dragón anciano quiere contratar asesoría legal y vosotros sois lo más parecido que hay."
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "Someone is stealing shadows from the market square, one stall at a time.",
+        "es": "Alguien roba sombras de la plaza del mercado, un puesto cada vez."
+      },
+      "tags": [
+        "mystery"
+      ]
+    }
+  ]
+}

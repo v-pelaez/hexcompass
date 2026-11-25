@@ -28,6 +28,15 @@ describe('validateData', () => {
     expect(result.exitCode).toBe(0)
   })
 
+  it('falla con un archivo de precios inválido', () => {
+    edit('data/pricing/standard.json', (j) => {
+      ;((j.groups as Record<string, unknown>[])[0] as Record<string, unknown>).default = "nowhere"
+    })
+    const result = validateData({ root })
+    expect(result.exitCode).toBe(1)
+    expect(result.errors).toContain('data/pricing/standard.json › groups.0.default: default "nowhere" is not one of the group options')
+  })
+
   it('falla con un campo obligatorio ausente', () => {
     edit('data/presets/classic-fantasy.json', (j) => delete j.systemId)
     const result = validateData({ root })

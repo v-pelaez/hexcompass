@@ -1,0 +1,245 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "tavern-features",
+  "category": "tavern",
+  "names": {
+    "en": "Tavern features",
+    "es": "Rasgos de taberna"
+  },
+  "entries": [
+    {
+      "text": {
+        "en": "A huge hearth that is never allowed to go out",
+        "es": "Una enorme chimenea que nunca se deja apagar"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "A stuffed bear in the corner wearing a hat",
+        "es": "Un oso disecado en un rincón con sombrero"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "Walls covered in signed pieces of broken pottery",
+        "es": "Paredes cubiertas de trozos de cerámica rota y firmada"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "A bard's corner with a cracked lute and a wobbly stool",
+        "es": "Un rincón de música con un laúd agrietado y un taburete cojo"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "A cellar door that is always locked, and always humming",
+        "es": "Una puerta de bodega siempre cerrada y siempre zumbando"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "Chandeliers made of antlers",
+        "es": "Candelabros hechos de astas"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "A resident cat who judges every customer",
+        "es": "Un gato residente que juzga a cada cliente"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "A secret room behind a false bookshelf",
+        "es": "Una sala secreta tras una falsa estantería"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "Tables carved from a single ancient oak",
+        "es": "Mesas talladas de un único roble ancestral"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "A leaning floor where marbles always roll to the bar",
+        "es": "Un suelo inclinado donde las canicas ruedan siempre hacia la barra"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "Windows of coloured glass that stain the room in shifting light",
+        "es": "Vidrieras que tiñen la sala con luces cambiantes"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "An unsettling portrait whose eyes seem to follow you",
+        "es": "Un retrato inquietante cuyos ojos parecen seguirte"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "A dartboard with a very worn bullseye and a very worn regular",
+        "es": "Una diana con el centro muy gastado y un parroquiano igual de gastado"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "Fine linen, polished brass and strict rules about boots",
+        "es": "Mantelería fina, latón pulido y normas estrictas sobre las botas"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "A bar made from an overturned longboat",
+        "es": "Una barra hecha con una barca volcada"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "A shelf of unclaimed hats, left by guests long gone",
+        "es": "Una estantería de sombreros sin reclamar, de huéspedes que se fueron"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "A long-running arm-wrestling league with a chalkboard of champions",
+        "es": "Una liga de pulsos con una pizarra de campeones y campeonas"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "A dining hall with a harpist and a very quiet audience",
+        "es": "Un comedor con arpa en directo y un público muy silencioso"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "Rope beds, thin blankets and a very friendly innkeeper",
+        "es": "Camas de cuerda, mantas finas y un trato muy amable"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "A well in the middle of the common room, with a lid",
+        "es": "Un pozo en mitad de la sala común, con tapa"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "A sign that changes the tavern name every day",
+        "es": "Un cartel que cambia el nombre de la taberna cada día"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "A garden terrace lit with paper lanterns",
+        "es": "Una terraza ajardinada iluminada con farolillos de papel"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "A pot of stew that has simmered for a decade",
+        "es": "Una olla de guiso que lleva una década al fuego"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Hooks along the wall for weapons, and a sign that says \"no refunds\"",
+        "es": "Ganchos en la pared para armas y un cartel que dice \"no se admiten devoluciones\""
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "A cold draught that always arrives with a footstep",
+        "es": "Una corriente fría que siempre llega con un paso"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "A small shrine to a forgotten god, kept tidy by someone",
+        "es": "Un pequeño altar a un dios olvidado, que alguien mantiene limpio"
+      },
+      "tags": [
+        "humble"
+      ]
+    }
+  ]
+}

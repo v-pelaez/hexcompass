@@ -171,10 +171,384 @@
       ]
     },
     "encounter": {
-      "not": {}
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "xp-thresholds-multiplier"
+            },
+            "difficulties": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "label": {
+                    "type": "object",
+                    "properties": {
+                      "en": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "es": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ]
+              }
+            },
+            "thresholdsByLevel": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "groupMultipliers": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "minEnemies": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "maxEnemies": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "multiplier": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "minEnemies",
+                  "multiplier"
+                ]
+              }
+            },
+            "multiplierLadder": {
+              "minItems": 2,
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "partySizeAdjustment": {
+              "type": "object",
+              "properties": {
+                "smallParty": {
+                  "type": "object",
+                  "properties": {
+                    "fewerThan": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "steps": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "fewerThan",
+                    "steps"
+                  ]
+                },
+                "largeParty": {
+                  "type": "object",
+                  "properties": {
+                    "atLeast": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "steps": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "atLeast",
+                    "steps"
+                  ]
+                }
+              },
+              "required": [
+                "smallParty",
+                "largeParty"
+              ]
+            },
+            "xpByCr": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "required": [
+            "model",
+            "difficulties",
+            "thresholdsByLevel",
+            "groupMultipliers",
+            "multiplierLadder",
+            "partySizeAdjustment",
+            "xpByCr"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "xp-budget-per-character"
+            },
+            "difficulties": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "label": {
+                    "type": "object",
+                    "properties": {
+                      "en": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "es": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ]
+              }
+            },
+            "budgetByLevel": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "xpByCr": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          },
+          "required": [
+            "model",
+            "difficulties",
+            "budgetByLevel",
+            "xpByCr"
+          ]
+        }
+      ]
     },
     "travel": {
-      "not": {}
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "pace-per-day"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "mi",
+                "km",
+                "ft",
+                "m"
+              ]
+            },
+            "paces": {
+              "type": "object",
+              "properties": {
+                "slow": {
+                  "type": "object",
+                  "properties": {
+                    "perDay": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "perHour": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "perDay"
+                  ]
+                },
+                "normal": {
+                  "type": "object",
+                  "properties": {
+                    "perDay": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "perHour": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "perDay"
+                  ]
+                },
+                "fast": {
+                  "type": "object",
+                  "properties": {
+                    "perDay": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "perHour": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "perDay"
+                  ]
+                }
+              },
+              "required": [
+                "slow",
+                "normal",
+                "fast"
+              ]
+            },
+            "hoursPerDay": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 24
+            },
+            "terrains": {
+              "minItems": 2,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "name": {
+                    "type": "object",
+                    "properties": {
+                      "en": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "es": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "en"
+                    ]
+                  },
+                  "multiplier": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "multiplier"
+                ]
+              }
+            },
+            "rationsPerCharacterPerDay": {
+              "type": "number",
+              "minimum": 0
+            },
+            "waterPerCharacterPerDay": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "model",
+            "unit",
+            "paces",
+            "hoursPerDay",
+            "terrains",
+            "rationsPerCharacterPerDay"
+          ]
+        }
+      ]
     }
   },
   "required": [

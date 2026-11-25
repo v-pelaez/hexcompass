@@ -1,0 +1,175 @@
+{
+  "$schema": "../../schemas/condition.schema.json",
+  "id": "srd-5e",
+  "names": {
+    "en": "SRD 5.1 conditions",
+    "es": "Condiciones del SRD 5.1"
+  },
+  "conditions": [
+    {
+      "id": "blinded",
+      "names": {
+        "en": "Blinded",
+        "es": "Cegado"
+      },
+      "description": {
+        "en": "Can't see and automatically fails checks that require sight.",
+        "es": "No puede ver y falla automáticamente las pruebas que requieran vista."
+      }
+    },
+    {
+      "id": "charmed",
+      "names": {
+        "en": "Charmed",
+        "es": "Hechizado"
+      },
+      "description": {
+        "en": "Can't attack the charmer; the charmer has advantage on social checks.",
+        "es": "No puede atacar a quien lo hechizó, que tiene ventaja en pruebas sociales contra él."
+      }
+    },
+    {
+      "id": "deafened",
+      "names": {
+        "en": "Deafened",
+        "es": "Ensordecido"
+      },
+      "description": {
+        "en": "Can't hear and fails checks that require hearing.",
+        "es": "No puede oír y falla las pruebas que requieran oído."
+      }
+    },
+    {
+      "id": "exhaustion",
+      "names": {
+        "en": "Exhaustion",
+        "es": "Agotamiento"
+      },
+      "description": {
+        "en": "Cumulative levels of penalties, from disadvantage on checks to death.",
+        "es": "Niveles acumulativos de penalizaciones, desde desventaja en pruebas hasta la muerte."
+      }
+    },
+    {
+      "id": "frightened",
+      "names": {
+        "en": "Frightened",
+        "es": "Asustado"
+      },
+      "description": {
+        "en": "Disadvantage while the source of fear is in sight; can't move closer to it.",
+        "es": "Desventaja mientras vea la fuente del miedo; no puede acercarse a ella."
+      }
+    },
+    {
+      "id": "grappled",
+      "names": {
+        "en": "Grappled",
+        "es": "Agarrado"
+      },
+      "description": {
+        "en": "Speed becomes 0.",
+        "es": "Su velocidad pasa a ser 0."
+      }
+    },
+    {
+      "id": "incapacitated",
+      "names": {
+        "en": "Incapacitated",
+        "es": "Incapacitado"
+      },
+      "description": {
+        "en": "Can't take actions or reactions.",
+        "es": "No puede realizar acciones ni reacciones."
+      }
+    },
+    {
+      "id": "invisible",
+      "names": {
+        "en": "Invisible",
+        "es": "Invisible"
+      },
+      "description": {
+        "en": "Can't be seen without special senses; attacks against it have disadvantage.",
+        "es": "No se le ve sin sentidos especiales; los ataques contra él tienen desventaja."
+      }
+    },
+    {
+      "id": "paralyzed",
+      "names": {
+        "en": "Paralyzed",
+        "es": "Paralizado"
+      },
+      "description": {
+        "en": "Incapacitated and can't move or speak; attacks against it have advantage.",
+        "es": "Incapacitado, no puede moverse ni hablar; los ataques contra él tienen ventaja."
+      }
+    },
+    {
+      "id": "petrified",
+      "names": {
+        "en": "Petrified",
+        "es": "Petrificado"
+      },
+      "description": {
+        "en": "Turned to stone: incapacitated, resistant to all damage.",
+        "es": "Convertido en piedra: incapacitado y resistente a todo el daño."
+      }
+    },
+    {
+      "id": "poisoned",
+      "names": {
+        "en": "Poisoned",
+        "es": "Envenenado"
+      },
+      "description": {
+        "en": "Disadvantage on attack rolls and ability checks.",
+        "es": "Desventaja en tiradas de ataque y pruebas de característica."
+      }
+    },
+    {
+      "id": "prone",
+      "names": {
+        "en": "Prone",
+        "es": "Derribado"
+      },
+      "description": {
+        "en": "Can only crawl; melee attacks against it have advantage.",
+        "es": "Solo puede arrastrarse; los ataques cuerpo a cuerpo contra él tienen ventaja."
+      }
+    },
+    {
+      "id": "restrained",
+      "names": {
+        "en": "Restrained",
+        "es": "Apresado"
+      },
+      "description": {
+        "en": "Speed 0; attacks against it have advantage, its attacks have disadvantage.",
+        "es": "Velocidad 0; los ataques contra él tienen ventaja y los suyos desventaja."
+      }
+    },
+    {
+      "id": "stunned",
+      "names": {
+        "en": "Stunned",
+        "es": "Aturdido"
+      },
+      "description": {
+        "en": "Incapacitated, can't move, fails Strength and Dexterity saves.",
+        "es": "Incapacitado, no puede moverse y falla las salvaciones de Fuerza y Destreza."
+      }
+    },
+    {
+      "id": "unconscious",
+      "names": {
+        "en": "Unconscious",
+        "es": "Inconsciente"
+      },
+      "description": {
+        "en": "Incapacitated and prone, unaware; hits from nearby are critical.",
+        "es": "Incapacitado y derribado, ajeno al entorno; los impactos cuerpo a cuerpo son críticos."
+      }
+    }
+  ]
+}

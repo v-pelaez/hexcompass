@@ -1,8 +1,8 @@
 import type { CoverageLocale, LocaleCoverage, SystemProfile } from '../validation/index.ts'
-import type { ProfileToolBlock, ToolDefinition, ToolId } from './tools.ts'
+import type { ProfileToolBlock, StandaloneToolDefinition, StandaloneToolId, ToolDefinition, ToolId } from './tools.ts'
 
-export { TOOLS } from './tools.ts'
-export type { ToolDefinition, ToolId } from './tools.ts'
+export { STANDALONE_TOOLS, TOOLS } from './tools.ts'
+export type { StandaloneToolDefinition, StandaloneToolId, ToolDefinition, ToolId } from './tools.ts'
 
 export interface ToolRoute {
   tool: ToolId
@@ -37,6 +37,28 @@ export function buildToolRoutes(
         if (profile[block] === undefined) continue
         routes.push({ tool: tool.id, systemId: profile.id, locale, path: `${prefix}/${profile.id}/${tool.slugs[locale]}` })
       }
+    }
+  }
+  return routes
+}
+
+export interface StandaloneRoute {
+  tool: StandaloneToolId
+  locale: CoverageLocale
+  path: string
+}
+
+// Rutas de herramientas sin sistema × idioma, con la misma puerta de cobertura que las de perfil
+export function buildStandaloneRoutes(
+  tools: readonly StandaloneToolDefinition[],
+  coverage: LocaleCoverage[],
+): StandaloneRoute[] {
+  const routes: StandaloneRoute[] = []
+  for (const locale of LOCALES) {
+    if (!isPublishable(locale, coverage)) continue
+    const prefix = locale === 'en' ? '' : `/${locale}`
+    for (const tool of tools) {
+      routes.push({ tool: tool.id, locale, path: `${prefix}/${tool.slugs[locale]}` })
     }
   }
   return routes

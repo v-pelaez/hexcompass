@@ -4,7 +4,7 @@ import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { siteConfig } from '../site.config.ts'
-import { publishedLocales } from '../scripts/site-routes.ts'
+import { buildPrerenderRoutes, publishedLocales } from '../scripts/site-routes.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const publicDir = join(root, '.output', 'public')
@@ -38,7 +38,9 @@ function tagAttr(source: string, tag: RegExp, attr: string): string | undefined 
 
 // Idiomas publicados con la misma lógica que el prerenderizado (el español exige cobertura completa)
 const locales: string[] = publishedLocales()
-const expectedRoutes = locales.includes('es') ? ['/', '/about', '/es', '/es/acerca-de'] : ['/', '/about']
+const pageRoutes = locales.includes('es') ? ['/', '/about', '/es', '/es/acerca-de'] : ['/', '/about']
+// Más las herramientas cuya página existe (profile y sueltas), que comparten la lógica del prerenderizado
+const expectedRoutes = [...new Set([...pageRoutes, ...buildPrerenderRoutes()])].sort()
 const expectedHreflang = [...locales, 'x-default'].sort()
 
 let routes: string[] = []
@@ -81,6 +83,16 @@ describe('SEO del sitio generado', () => {
     const sitemap = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8')
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).sort()
     expect(locs).toEqual(routes.map(absolute).sort())
+  })
+
+  it('el sitemap enlaza cada ruta con sus alternativas hreflang y x-default', () => {
+    const sitemap = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8')
+    const blocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1] ?? '')
+    expect(blocks.length).toBe(routes.length)
+    for (const block of blocks) {
+      const langs = [...block.matchAll(/<xhtml:link[^>]*hreflang="([^"]+)"/g)].map((match) => match[1]).sort()
+      expect(langs, block).toEqual(expectedHreflang)
+    }
   })
 
   it.skipIf(siteConfig.indexable)('con indexable false todas las páginas llevan noindex y robots lo prohíbe todo', () => {
