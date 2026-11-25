@@ -1,0 +1,254 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "npc-quirks",
+  "category": "npc",
+  "names": {
+    "en": "NPC quirks",
+    "es": "Manías de PNJ"
+  },
+  "entries": [
+    {
+      "text": {
+        "en": "Hums an off-key tune while thinking",
+        "es": "Tararea una melodía desafinada mientras piensa"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Never sits with their back to a door",
+        "es": "Nunca se sienta de espaldas a una puerta"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Carries a pet raven on one shoulder",
+        "es": "Lleva un cuervo domesticado en el hombro"
+      },
+      "tags": [
+        "accessory"
+      ]
+    },
+    {
+      "text": {
+        "en": "Speaks of themselves in the third person",
+        "es": "Habla de su propia persona en tercera persona"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Counts steps aloud on stairs",
+        "es": "Cuenta en voz alta los peldaños de las escaleras"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Wears three mismatched gloves",
+        "es": "Lleva tres guantes que no hacen juego"
+      },
+      "tags": [
+        "accessory"
+      ]
+    },
+    {
+      "text": {
+        "en": "Always has crumbs in their beard or hair",
+        "es": "Siempre tiene migas en el pelo o la barba"
+      },
+      "tags": [
+        "appearance"
+      ]
+    },
+    {
+      "text": {
+        "en": "Taps the table twice before answering",
+        "es": "Golpea la mesa dos veces antes de responder"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Smells faintly of lavender and smoke",
+        "es": "Huele levemente a lavanda y a humo"
+      },
+      "tags": [
+        "appearance"
+      ]
+    },
+    {
+      "text": {
+        "en": "Uses an old proverb for everything, usually wrong",
+        "es": "Suelta un refrán para todo, casi siempre equivocado"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Refuses to say the number seven",
+        "es": "Se niega a pronunciar el número siete"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Draws tiny maps on napkins",
+        "es": "Dibuja mapas diminutos en las servilletas"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Has a glass eye that they polish often",
+        "es": "Tiene un ojo de cristal que pule a menudo"
+      },
+      "tags": [
+        "appearance"
+      ]
+    },
+    {
+      "text": {
+        "en": "Whistles to ward off bad luck",
+        "es": "Silba para espantar la mala suerte"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Keeps a pocket full of pebbles",
+        "es": "Lleva los bolsillos llenos de guijarros"
+      },
+      "tags": [
+        "accessory"
+      ]
+    },
+    {
+      "text": {
+        "en": "Greets the moon each evening",
+        "es": "Saluda a la luna cada tarde"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Leaves coins in odd places for luck",
+        "es": "Deja monedas en sitios raros para atraer la buena suerte"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Writes everything in a tiny notebook",
+        "es": "Lo apunta todo en una libreta minúscula"
+      },
+      "tags": [
+        "accessory"
+      ]
+    },
+    {
+      "text": {
+        "en": "Wears an enormous, ancient hat",
+        "es": "Luce un sombrero enorme y antiquísimo"
+      },
+      "tags": [
+        "appearance"
+      ]
+    },
+    {
+      "text": {
+        "en": "Mispronounces names on purpose",
+        "es": "Pronuncia mal los nombres a propósito"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Won't eat anything green",
+        "es": "No come nada que sea verde"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Speaks to their boots",
+        "es": "Habla con sus botas"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Stutters only when lying",
+        "es": "Solo tartamudea cuando miente"
+      },
+      "tags": [
+        "verbal"
+      ]
+    },
+    {
+      "text": {
+        "en": "Has ink-stained fingertips",
+        "es": "Tiene las yemas de los dedos manchadas de tinta"
+      },
+      "tags": [
+        "appearance"
+      ]
+    },
+    {
+      "text": {
+        "en": "Jingles with tiny bells sewn into the cloak",
+        "es": "Tintinea por los cascabeles cosidos en la capa"
+      },
+      "tags": [
+        "accessory"
+      ]
+    },
+    {
+      "text": {
+        "en": "Pinches a coin before every purchase",
+        "es": "Pellizca una moneda antes de cada compra"
+      },
+      "tags": [
+        "habit"
+      ]
+    },
+    {
+      "text": {
+        "en": "Cannot stop fiddling with a ring",
+        "es": "No deja de juguetear con un anillo"
+      },
+      "tags": [
+        "accessory"
+      ]
+    }
+  ]
+}

@@ -2,8 +2,262 @@
   "$schema": "../../schemas/generator.schema.json",
   "id": "tavern-names",
   "category": "tavern",
-  "names": { "en": "Tavern names", "es": "Nombres de taberna" },
+  "names": {
+    "en": "Tavern names",
+    "es": "Nombres de taberna"
+  },
   "entries": [
-    { "text": { "en": "The Gilded Flagon", "es": "La Jarra Dorada" } }
+    {
+      "text": {
+        "en": "The Gilded Flagon",
+        "es": "La Jarra Dorada"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Crooked Lantern",
+        "es": "El Farol Torcido"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Drowned Rat",
+        "es": "La Rata Ahogada"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Laughing Gryphon",
+        "es": "El Grifo Risueño"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Silver Stag",
+        "es": "El Ciervo de Plata"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Rusty Anchor",
+        "es": "El Ancla Oxidada"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Hanged Man's Rest",
+        "es": "El Descanso del Ahorcado"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Tipsy Goblin",
+        "es": "El Duende Achispado"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Velvet Raven",
+        "es": "El Cuervo de Terciopelo"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Last Copper",
+        "es": "El Último Cobre"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Whispering Cask",
+        "es": "El Barril Susurrante"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Fat Badger",
+        "es": "El Tejón Gordo"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Emerald Crown",
+        "es": "La Corona Esmeralda"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Muddy Boot",
+        "es": "La Bota Embarrada"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Black Candle",
+        "es": "La Vela Negra"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Sleeping Dragon",
+        "es": "El Dragón Dormido"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Marble Hearth",
+        "es": "El Hogar de Mármol"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Cracked Mug",
+        "es": "La Jarra Rota"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Bleeding Barrel",
+        "es": "El Barril Sangrante"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Dancing Pig",
+        "es": "El Cerdo Bailarín"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Ivory Swan",
+        "es": "El Cisne de Marfil"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Broken Wheel",
+        "es": "La Rueda Rota"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Cold Hand",
+        "es": "La Mano Fría"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Winking Wizard",
+        "es": "El Mago Guiñador"
+      },
+      "tags": [
+        "humorous"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Jade Peacock",
+        "es": "El Pavo Real de Jade"
+      },
+      "tags": [
+        "upscale"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Weary Traveller",
+        "es": "El Viajero Cansado"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Hollow Tooth",
+        "es": "El Diente Hueco"
+      },
+      "tags": [
+        "sinister"
+      ]
+    },
+    {
+      "text": {
+        "en": "The Grumpy Giant",
+        "es": "El Gigante Gruñón"
+      },
+      "tags": [
+        "humorous"
+      ]
+    }
   ]
 }

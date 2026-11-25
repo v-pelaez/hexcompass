@@ -12,6 +12,7 @@
   --muted: #6b635a;
   --line: #e7dfd3;
   --accent: #9a3412;
+  --danger: #b91c1c;
 }
 
 .dark {
@@ -22,6 +23,7 @@
   --muted: #a89f94;
   --line: #332c26;
   --accent: #fb923c;
+  --danger: #f87171;
 }
 
 @theme inline {
@@ -32,6 +34,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-danger: var(--danger);
   --font-serif: Georgia, "Times New Roman", serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
 }

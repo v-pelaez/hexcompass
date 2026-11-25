@@ -39,12 +39,190 @@ const costTablePointBuySchema = z
 // Unión discriminada por `model`; un solo miembro por ahora
 export const pointBuySchema = z.discriminatedUnion('model', [costTablePointBuySchema])
 
-// Aún sin miembros: cualquier objeto falla con un error de modelo desconocido
-export const encounterSchema = z.never({
-  error: (issue) => `Unknown encounter model: ${JSON.stringify((issue.input as { model?: unknown } | null)?.model)}`,
+const LEVELS = Array.from({ length: 20 }, (_, i) => String(i + 1))
+const CR_KEYS = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => String(i + 1))]
+
+const difficultySchema = z.object({ id: idSchema, label: localizedTextSchema })
+const xpAmountSchema = z.number().int().min(0)
+
+const xpByCrSchema = z.record(z.string(), xpAmountSchema).superRefine((value, ctx) => {
+  for (const cr of CR_KEYS) {
+    if (!(cr in value)) ctx.addIssue({ code: 'custom', message: `xpByCr is missing CR ${cr}` })
+  }
+  for (const key of Object.keys(value)) {
+    if (!CR_KEYS.includes(key)) ctx.addIssue({ code: 'custom', message: `xpByCr has unknown CR ${key}` })
+  }
 })
-export const travelSchema = z.never({
-  error: (issue) => `Unknown travel model: ${JSON.stringify((issue.input as { model?: unknown } | null)?.model)}`,
+
+// Comprueba niveles 1-20, ids de dificultad coherentes y valores crecientes
+function checkLevelTable(
+  field: string,
+  table: Record<string, Record<string, number>>,
+  difficultyIds: string[],
+  ctx: z.RefinementCtx,
+): void {
+  for (const level of LEVELS) {
+    const row = table[level]
+    if (!row) {
+      ctx.addIssue({ code: 'custom', path: [field], message: `${field} is missing level ${level}` })
+      continue
+    }
+    let previous = -Infinity
+    for (const id of difficultyIds) {
+      const amount = row[id]
+      if (amount === undefined) {
+        ctx.addIssue({ code: 'custom', path: [field, level], message: `${field} level ${level} is missing difficulty "${id}"` })
+        continue
+      }
+      if (amount <= previous) {
+        ctx.addIssue({ code: 'custom', path: [field, level, id], message: `${field} level ${level}: "${id}" must be greater than the previous difficulty` })
+      }
+      previous = amount
+    }
+    for (const id of Object.keys(row)) {
+      if (!difficultyIds.includes(id)) {
+        ctx.addIssue({ code: 'custom', path: [field, level, id], message: `${field} level ${level} has unknown difficulty "${id}"` })
+      }
+    }
+  }
+  for (const level of Object.keys(table)) {
+    if (!LEVELS.includes(level)) {
+      ctx.addIssue({ code: 'custom', path: [field, level], message: `${field} has unknown level ${level}` })
+    }
+  }
+  // Cada dificultad debe crecer con el nivel
+  for (const id of difficultyIds) {
+    for (let i = 1; i < LEVELS.length; i++) {
+      const prev = table[LEVELS[i - 1]!]?.[id]
+      const cur = table[LEVELS[i]!]?.[id]
+      if (prev !== undefined && cur !== undefined && cur <= prev) {
+        ctx.addIssue({ code: 'custom', path: [field, LEVELS[i]!, id], message: `${field} "${id}" must increase with level (level ${LEVELS[i]})` })
+      }
+    }
+  }
+}
+
+const levelTableSchema = z.record(z.string(), z.record(z.string(), xpAmountSchema))
+
+const xpThresholdsMultiplierSchema = z
+  .object({
+    model: z.literal('xp-thresholds-multiplier'),
+    difficulties: z.array(difficultySchema).min(1),
+    thresholdsByLevel: levelTableSchema,
+    groupMultipliers: z
+      .array(
+        z.object({
+          minEnemies: z.number().int().min(1),
+          maxEnemies: z.number().int().min(1).optional(),
+          multiplier: z.number().positive(),
+        }),
+      )
+      .min(1),
+    // Escalera de multiplicadores y ajuste por tamaño del grupo (SRD)
+    multiplierLadder: z.array(z.number().positive()).min(2),
+    partySizeAdjustment: z.object({
+      smallParty: z.object({ fewerThan: z.number().int().min(1), steps: z.number().int() }),
+      largeParty: z.object({ atLeast: z.number().int().min(1), steps: z.number().int() }),
+    }),
+    xpByCr: xpByCrSchema,
+  })
+  .superRefine((value, ctx) => {
+    checkLevelTable('thresholdsByLevel', value.thresholdsByLevel, value.difficulties.map((d) => d.id), ctx)
+    const ranges = [...value.groupMultipliers].sort((a, b) => a.minEnemies - b.minEnemies)
+    ranges.forEach((range, i) => {
+      const last = i === ranges.length - 1
+      if (range.maxEnemies !== undefined && range.maxEnemies < range.minEnemies) {
+        ctx.addIssue({ code: 'custom', path: ['groupMultipliers'], message: `groupMultipliers range starting at ${range.minEnemies} has maxEnemies < minEnemies` })
+      }
+      if (i === 0 && range.minEnemies !== 1) {
+        ctx.addIssue({ code: 'custom', path: ['groupMultipliers'], message: 'groupMultipliers must start at 1 enemy' })
+      }
+      if (last && range.maxEnemies !== undefined) {
+        ctx.addIssue({ code: 'custom', path: ['groupMultipliers'], message: 'the last groupMultipliers range must be open-ended (no maxEnemies)' })
+      }
+      const next = ranges[i + 1]
+      if (next && (range.maxEnemies === undefined || next.minEnemies !== range.maxEnemies + 1)) {
+        ctx.addIssue({ code: 'custom', path: ['groupMultipliers'], message: `groupMultipliers ranges are not contiguous after ${range.maxEnemies ?? range.minEnemies}` })
+      }
+    })
+    const ladder = value.multiplierLadder
+    if (ladder.some((m, i) => i > 0 && m <= ladder[i - 1]!)) {
+      ctx.addIssue({ code: 'custom', path: ['multiplierLadder'], message: 'multiplierLadder must be strictly increasing' })
+    }
+    for (const range of value.groupMultipliers) {
+      if (!ladder.includes(range.multiplier)) {
+        ctx.addIssue({ code: 'custom', path: ['groupMultipliers'], message: `multiplier ${range.multiplier} is not in multiplierLadder` })
+      }
+    }
+  })
+
+const xpBudgetPerCharacterSchema = z
+  .object({
+    model: z.literal('xp-budget-per-character'),
+    difficulties: z.array(difficultySchema).min(1),
+    budgetByLevel: levelTableSchema,
+    xpByCr: xpByCrSchema,
+  })
+  .superRefine((value, ctx) => {
+    checkLevelTable('budgetByLevel', value.budgetByLevel, value.difficulties.map((d) => d.id), ctx)
+  })
+
+// Unión discriminada por `model`
+export const encounterSchema = z.discriminatedUnion('model', [xpThresholdsMultiplierSchema, xpBudgetPerCharacterSchema], {
+  error: (issue) =>
+    issue.code === 'invalid_union'
+      ? `Unknown encounter model: ${JSON.stringify((issue.input as { model?: unknown } | null)?.model)}`
+      : undefined,
+})
+const paceSchema = z.object({
+  // Distancia por día en `unit`, con `hoursPerDay` horas de marcha
+  perDay: z.number().positive(),
+  perHour: z.number().positive().optional(),
+})
+
+const paceFields = z.object({ slow: paceSchema, normal: paceSchema, fast: paceSchema })
+
+const terrainSchema = z.object({
+  id: idSchema,
+  name: localizedTextSchema,
+  // Multiplicador de velocidad: 1 = normal, 0.5 = el doble de tiempo
+  multiplier: z.number().positive(),
+})
+
+const pacePerDaySchema = z
+  .object({
+    model: z.literal('pace-per-day'),
+    unit: distanceUnitSchema,
+    paces: paceFields,
+    hoursPerDay: z.number().positive().max(24),
+    terrains: z.array(terrainSchema).min(2),
+    rationsPerCharacterPerDay: z.number().min(0),
+    waterPerCharacterPerDay: z.number().min(0).optional(),
+  })
+  .superRefine((value, ctx) => {
+    const seen = new Set<string>()
+    for (const terrain of value.terrains) {
+      if (seen.has(terrain.id)) {
+        ctx.addIssue({ code: 'custom', path: ['terrains'], message: `duplicate terrain id "${terrain.id}"` })
+      }
+      seen.add(terrain.id)
+    }
+    const required = { normal: 1, difficult: 0.5 }
+    for (const [id, multiplier] of Object.entries(required)) {
+      const found = value.terrains.find((t) => t.id === id)
+      if (!found) ctx.addIssue({ code: 'custom', path: ['terrains'], message: `terrains must include "${id}"` })
+      else if (found.multiplier !== multiplier) {
+        ctx.addIssue({ code: 'custom', path: ['terrains'], message: `terrain "${id}" must have multiplier ${multiplier}` })
+      }
+    }
+  })
+
+// Unión discriminada por `model`
+export const travelSchema = z.discriminatedUnion('model', [pacePerDaySchema], {
+  error: (issue) =>
+    issue.code === 'invalid_union'
+      ? `Unknown travel model: ${JSON.stringify((issue.input as { model?: unknown } | null)?.model)}`
+      : undefined,
 })
 
 export const systemProfileSchema = z.object({
@@ -59,5 +237,7 @@ export const systemProfileSchema = z.object({
 })
 
 export type Attribution = z.infer<typeof attributionSchema>
+export type EncounterRules = z.infer<typeof encounterSchema>
+export type TravelRules = z.infer<typeof travelSchema>
 export type PointBuyRules = z.infer<typeof pointBuySchema>
 export type SystemProfile = z.infer<typeof systemProfileSchema>

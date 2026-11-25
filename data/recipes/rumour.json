@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/recipe.schema.json",
+  "id": "rumour",
+  "names": {
+    "en": "Rumour",
+    "es": "Rumor"
+  },
+  "category": "hook",
+  "fields": [
+    {
+      "id": "rumour",
+      "names": {
+        "en": "Rumour",
+        "es": "Rumor"
+      },
+      "generatorId": "rumours"
+    }
+  ]
+}

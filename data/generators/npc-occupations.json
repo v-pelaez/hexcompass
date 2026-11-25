@@ -1,0 +1,263 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "npc-occupations",
+  "category": "npc",
+  "names": {
+    "en": "NPC occupations",
+    "es": "Oficios de PNJ"
+  },
+  "entries": [
+    {
+      "text": {
+        "en": "Itinerant cartographer",
+        "es": "Cartógrafa o cartógrafo itinerante"
+      },
+      "tags": [
+        "craft"
+      ]
+    },
+    {
+      "text": {
+        "en": "Retired mercenary turned baker",
+        "es": "Mercenaria o mercenario retirado que ahora hornea pan"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Lighthouse keeper",
+        "es": "Farero o farera"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Hedge apothecary",
+        "es": "Boticaria o boticario de seto y camino"
+      },
+      "tags": [
+        "craft"
+      ]
+    },
+    {
+      "text": {
+        "en": "Gate guard",
+        "es": "Guardia de puerta"
+      },
+      "tags": [
+        "civic"
+      ]
+    },
+    {
+      "text": {
+        "en": "Ferry operator",
+        "es": "Barquero o barquera de río"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Disgraced scribe",
+        "es": "Escriba caído en desgracia"
+      },
+      "tags": [
+        "scholarly"
+      ]
+    },
+    {
+      "text": {
+        "en": "Goat herder",
+        "es": "Pastor o pastora de cabras"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Travelling puppeteer",
+        "es": "Titiritero o titiritera ambulante"
+      },
+      "tags": [
+        "entertainer"
+      ]
+    },
+    {
+      "text": {
+        "en": "Court tailor",
+        "es": "Sastre o sastra de corte"
+      },
+      "tags": [
+        "craft"
+      ]
+    },
+    {
+      "text": {
+        "en": "Bell ringer",
+        "es": "Campanero o campanera"
+      },
+      "tags": [
+        "civic"
+      ]
+    },
+    {
+      "text": {
+        "en": "Smuggler of small things",
+        "es": "Contrabandista de cosas pequeñas"
+      },
+      "tags": [
+        "shady"
+      ]
+    },
+    {
+      "text": {
+        "en": "Beekeeper",
+        "es": "Apicultor o apicultora"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Grave tender",
+        "es": "Cuidador o cuidadora del cementerio"
+      },
+      "tags": [
+        "civic"
+      ]
+    },
+    {
+      "text": {
+        "en": "Hedge-school teacher",
+        "es": "Docente de escuela rural"
+      },
+      "tags": [
+        "scholarly"
+      ]
+    },
+    {
+      "text": {
+        "en": "Rat catcher",
+        "es": "Cazarratas"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Rope maker",
+        "es": "Cordelero o cordelera"
+      },
+      "tags": [
+        "craft"
+      ]
+    },
+    {
+      "text": {
+        "en": "Fortune teller",
+        "es": "Adivino o adivina de feria"
+      },
+      "tags": [
+        "entertainer"
+      ]
+    },
+    {
+      "text": {
+        "en": "Toll collector",
+        "es": "Recaudador o recaudadora de peaje"
+      },
+      "tags": [
+        "civic"
+      ]
+    },
+    {
+      "text": {
+        "en": "Stable hand",
+        "es": "Mozo o moza de cuadra"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Glassblower",
+        "es": "Soplador o sopladora de vidrio"
+      },
+      "tags": [
+        "craft"
+      ]
+    },
+    {
+      "text": {
+        "en": "Bounty clerk",
+        "es": "Oficinista de recompensas"
+      },
+      "tags": [
+        "civic"
+      ]
+    },
+    {
+      "text": {
+        "en": "Wandering bard",
+        "es": "Cantante errante"
+      },
+      "tags": [
+        "entertainer"
+      ]
+    },
+    {
+      "text": {
+        "en": "Salt trader",
+        "es": "Comerciante de sal"
+      },
+      "tags": [
+        "trade"
+      ]
+    },
+    {
+      "text": {
+        "en": "Mushroom forager",
+        "es": "Recolector o recolectora de setas"
+      },
+      "tags": [
+        "humble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Bookbinder",
+        "es": "Encuadernador o encuadernadora"
+      },
+      "tags": [
+        "scholarly"
+      ]
+    },
+    {
+      "text": {
+        "en": "Fence for stolen goods",
+        "es": "Perista de objetos robados"
+      },
+      "tags": [
+        "shady"
+      ]
+    },
+    {
+      "text": {
+        "en": "Ship chandler",
+        "es": "Proveedor o proveedora de barcos"
+      },
+      "tags": [
+        "trade"
+      ]
+    }
+  ]
+}

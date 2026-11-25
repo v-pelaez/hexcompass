@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+import {
+  clampSegments, clickSegment, createClock, deleteClock, isComplete, moveClock, renameClock, resizeClock, stepClock,
+} from './index.ts'
+
+const clock = (segments = 6, filled = 0) => ({ ...createClock('a', 'Doom', segments), filled })
+
+describe('segment limits', () => {
+  it('clamps to 2-12', () => {
+    expect(clampSegments(1)).toBe(2)
+    expect(clampSegments(2)).toBe(2)
+    expect(clampSegments(12)).toBe(12)
+    expect(clampSegments(13)).toBe(12)
+    expect(clampSegments(Number.NaN)).toBe(2)
+    expect(createClock('x', 'n', 99).segments).toBe(12)
+  })
+})
+
+describe('clickSegment', () => {
+  it('fills up to the clicked segment', () => {
+    expect(clickSegment(clock(6, 1), 4).filled).toBe(4)
+    expect(clickSegment(clock(6, 4), 2).filled).toBe(2)
+  })
+  it('empties when clicking the last filled one', () => {
+    expect(clickSegment(clock(6, 3), 3).filled).toBe(2)
+    expect(clickSegment(clock(6, 1), 1).filled).toBe(0)
+  })
+  it('ignores out-of-range segments by clamping', () => {
+    expect(clickSegment(clock(6, 0), 9).filled).toBe(6)
+  })
+})
+
+describe('stepClock', () => {
+  it('stays within 0..segments', () => {
+    expect(stepClock(clock(4, 3), 1).filled).toBe(4)
+    expect(stepClock(clock(4, 4), 1).filled).toBe(4)
+    expect(stepClock(clock(4, 0), -1).filled).toBe(0)
+  })
+})
+
+describe('resizeClock', () => {
+  it('clamps filled when shrinking', () => {
+    expect(resizeClock(clock(8, 7), 4)).toMatchObject({ segments: 4, filled: 4 })
+  })
+  it('keeps filled when growing and clamps size', () => {
+    expect(resizeClock(clock(4, 3), 8)).toMatchObject({ segments: 8, filled: 3 })
+    expect(resizeClock(clock(4, 3), 40).segments).toBe(12)
+    expect(resizeClock(clock(4, 3), 0).segments).toBe(2)
+  })
+})
+
+describe('list operations', () => {
+  const list = [createClock('a', 'A', 4), createClock('b', 'B', 4), createClock('c', 'C', 4)]
+  it('reorders and ignores edges', () => {
+    expect(moveClock(list, 'b', -1).map(c => c.id)).toEqual(['b', 'a', 'c'])
+    expect(moveClock(list, 'b', 1).map(c => c.id)).toEqual(['a', 'c', 'b'])
+    expect(moveClock(list, 'a', -1).map(c => c.id)).toEqual(['a', 'b', 'c'])
+    expect(moveClock(list, 'zz', 1).map(c => c.id)).toEqual(['a', 'b', 'c'])
+  })
+  it('deletes and renames', () => {
+    expect(deleteClock(list, 'b').map(c => c.id)).toEqual(['a', 'c'])
+    expect(renameClock(list[0]!, 'X').name).toBe('X')
+  })
+  it('detects completion', () => {
+    expect(isComplete(clock(4, 4))).toBe(true)
+    expect(isComplete(clock(4, 3))).toBe(false)
+  })
+})

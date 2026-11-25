@@ -1,0 +1,254 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "npc-traits",
+  "category": "npc",
+  "names": {
+    "en": "NPC traits",
+    "es": "Rasgos de PNJ"
+  },
+  "entries": [
+    {
+      "text": {
+        "en": "Unfailingly polite, even to enemies",
+        "es": "Cortesía impecable, incluso con sus enemigos"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Suspicious of anyone who smiles too much",
+        "es": "Recelo hacia quien sonríe demasiado"
+      },
+      "tags": [
+        "wary"
+      ]
+    },
+    {
+      "text": {
+        "en": "Generous to a fault",
+        "es": "Generosidad que roza el exceso"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Speaks in whispers, always",
+        "es": "Habla siempre en susurros"
+      },
+      "tags": [
+        "wary"
+      ]
+    },
+    {
+      "text": {
+        "en": "Fiercely loyal to old friends",
+        "es": "Lealtad feroz hacia sus viejas amistades"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Cannot resist a wager",
+        "es": "Incapaz de resistirse a una apuesta"
+      },
+      "tags": [
+        "reckless"
+      ]
+    },
+    {
+      "text": {
+        "en": "Haunted by a past failure",
+        "es": "Atormentado por un fracaso del pasado"
+      },
+      "tags": [
+        "gloomy"
+      ]
+    },
+    {
+      "text": {
+        "en": "Endlessly curious about foreigners",
+        "es": "Curiosidad infinita por la gente forastera"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Blunt to the point of rudeness",
+        "es": "Franqueza que roza la grosería"
+      },
+      "tags": [
+        "blunt"
+      ]
+    },
+    {
+      "text": {
+        "en": "Cheerful no matter the weather",
+        "es": "Buen humor haga el tiempo que haga"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Quietly keeps score of every favour",
+        "es": "Lleva en silencio la cuenta de cada favor"
+      },
+      "tags": [
+        "wary"
+      ]
+    },
+    {
+      "text": {
+        "en": "Terrified of deep water",
+        "es": "Pavor al agua profunda"
+      },
+      "tags": [
+        "gloomy"
+      ]
+    },
+    {
+      "text": {
+        "en": "Proud of a minor title",
+        "es": "Orgullo desmedido por un título menor"
+      },
+      "tags": [
+        "blunt"
+      ]
+    },
+    {
+      "text": {
+        "en": "Always bargaining, even for gifts",
+        "es": "Regatea siempre, hasta los regalos"
+      },
+      "tags": [
+        "blunt"
+      ]
+    },
+    {
+      "text": {
+        "en": "Gentle with animals, gruff with people",
+        "es": "Dulzura con los animales y aspereza con la gente"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Believes every omen is meant for them",
+        "es": "Cree que cada presagio va dirigido a su persona"
+      },
+      "tags": [
+        "gloomy"
+      ]
+    },
+    {
+      "text": {
+        "en": "Brave until the moment it counts",
+        "es": "Valentía que se acaba justo cuando importa"
+      },
+      "tags": [
+        "reckless"
+      ]
+    },
+    {
+      "text": {
+        "en": "Collects grudges like coins",
+        "es": "Acumula rencores como quien guarda monedas"
+      },
+      "tags": [
+        "wary"
+      ]
+    },
+    {
+      "text": {
+        "en": "Laughs at the wrong moments",
+        "es": "Se ríe en los momentos menos oportunos"
+      },
+      "tags": [
+        "reckless"
+      ]
+    },
+    {
+      "text": {
+        "en": "Tells the truth, whether asked or not",
+        "es": "Dice la verdad, se la pidan o no"
+      },
+      "tags": [
+        "blunt"
+      ]
+    },
+    {
+      "text": {
+        "en": "Restless; cannot stay in one place",
+        "es": "Inquietud constante; no aguanta en un mismo sitio"
+      },
+      "tags": [
+        "reckless"
+      ]
+    },
+    {
+      "text": {
+        "en": "Treats everyone like an old acquaintance",
+        "es": "Trata a todo el mundo como a una vieja amistad"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Painfully shy until given a task",
+        "es": "Timidez extrema hasta que le encomiendan una tarea"
+      },
+      "tags": [
+        "gloomy"
+      ]
+    },
+    {
+      "text": {
+        "en": "Overly fond of long stories",
+        "es": "Demasiada afición a las historias largas"
+      },
+      "tags": [
+        "kind"
+      ]
+    },
+    {
+      "text": {
+        "en": "Distrusts magic of any kind",
+        "es": "Desconfianza hacia cualquier tipo de magia"
+      },
+      "tags": [
+        "wary"
+      ]
+    },
+    {
+      "text": {
+        "en": "Ambitious and quietly resentful",
+        "es": "Ambición con un resentimiento callado"
+      },
+      "tags": [
+        "wary"
+      ]
+    },
+    {
+      "text": {
+        "en": "Fatalistic; expects the worst",
+        "es": "Fatalismo; siempre espera lo peor"
+      },
+      "tags": [
+        "gloomy"
+      ]
+    }
+  ]
+}

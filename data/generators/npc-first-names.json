@@ -1,0 +1,272 @@
+{
+  "$schema": "../../schemas/generator.schema.json",
+  "id": "npc-first-names",
+  "category": "npc",
+  "names": {
+    "en": "NPC first names",
+    "es": "Nombres de PNJ"
+  },
+  "entries": [
+    {
+      "text": {
+        "en": "Aldric",
+        "es": "Aldric"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Brenna",
+        "es": "Brenna"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Corwin",
+        "es": "Corwin"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Daphne",
+        "es": "Dafne"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Edmund",
+        "es": "Edmundo"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Fenna",
+        "es": "Fenna"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Gareth",
+        "es": "Gareth"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Hilda",
+        "es": "Hilda"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Isolde",
+        "es": "Isolda"
+      },
+      "tags": [
+        "noble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Joren",
+        "es": "Joren"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Kestrel",
+        "es": "Cernícalo"
+      },
+      "tags": [
+        "nickname"
+      ]
+    },
+    {
+      "text": {
+        "en": "Lysandra",
+        "es": "Lisandra"
+      },
+      "tags": [
+        "noble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Marek",
+        "es": "Marek"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Nessa",
+        "es": "Nessa"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Orrin",
+        "es": "Orrin"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Perrin",
+        "es": "Perrín"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Quill",
+        "es": "Pluma"
+      },
+      "tags": [
+        "nickname"
+      ]
+    },
+    {
+      "text": {
+        "en": "Rowan",
+        "es": "Serbal"
+      },
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "text": {
+        "en": "Sorrel",
+        "es": "Acedera"
+      },
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "text": {
+        "en": "Tamsin",
+        "es": "Tamsin"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Ulric",
+        "es": "Ulrico"
+      },
+      "tags": [
+        "noble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Vesper",
+        "es": "Véspero"
+      },
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "text": {
+        "en": "Wren",
+        "es": "Reyezuelo"
+      },
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "text": {
+        "en": "Ysolde",
+        "es": "Ysolda"
+      },
+      "tags": [
+        "noble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Zephyr",
+        "es": "Céfiro"
+      },
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "text": {
+        "en": "Thistle",
+        "es": "Cardo"
+      },
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "text": {
+        "en": "Bram",
+        "es": "Bram"
+      },
+      "tags": [
+        "common"
+      ]
+    },
+    {
+      "text": {
+        "en": "Maelis",
+        "es": "Maelis"
+      },
+      "tags": [
+        "noble"
+      ]
+    },
+    {
+      "text": {
+        "en": "Dunstan",
+        "es": "Dunstán"
+      },
+      "tags": [
+        "common"
+      ]
+    }
+  ]
+}

@@ -48,15 +48,18 @@ Most contributions are JSON files in `data/`. See [CONTRIBUTING.md](CONTRIBUTING
 
 Code under the MIT License, see [LICENSE](LICENSE). Project data under CC-BY-4.0 and SRD attributions, see [NOTICE](NOTICE). This project is not affiliated with Wizards of the Coast.
 
-<!--
-Tabla de costes 5e para el ticket de point-buy (será fixture de test):
-puntuación -> coste: 8:0, 9:1, 10:2, 11:3, 12:4, 13:5, 14:7, 15:9. Presupuesto: 27 puntos.
-Modificador: floor((puntuación - 10) / 2).
--->
+## Roadmap
 
-## Hoja de ruta
+Built so far, all available in English and Spanish:
 
-- Calculadora de puntos
-- Calculadora de encuentros
-- Calculadora de viajes
-- Calculadora de precios segun condiciones
+- Point buy calculator (per system profile)
+- Encounter difficulty calculator (per system profile)
+- Travel supplies calculator (per system profile)
+- Price calculator (prices adjusted by conditions)
+- Table generators
+- Dice roller
+- Initiative and conditions tracker
+- Progress clocks
+- Scale converter
+
+The site stays unindexed (`siteConfig.indexable` is `false`) until launch.

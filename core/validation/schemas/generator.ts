@@ -4,6 +4,7 @@ import { generatorCategorySchema, idSchema, localizedTextSchema, schemaRefSchema
 export const generatorEntrySchema = z.object({
   text: localizedTextSchema,
   weight: z.number().positive().optional(),
+  tags: z.array(z.string().min(1)).optional(),
 })
 
 export const generatorSchema = z.object({

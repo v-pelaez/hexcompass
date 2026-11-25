@@ -31,6 +31,21 @@ Generators live in `data/generators/`. Open the generator file (for example `tav
 
 To create a new generator, copy an existing file, keep its `$schema` line and change `id`, `category` and `names`.
 
+### Tags
+
+An entry can have optional `tags` (a list of strings) that tools can use as filters: `{ "text": { "en": "The Gilded Flagon" }, "tags": ["upscale"] }`.
+
+## Add a generator list and a recipe
+
+1. Copy `data/generators/tavern-names.json` to a new file, change `id` (same as the file name), `category`, `names` and `entries`.
+2. A recipe builds a multi-field result. Copy `data/recipes/tavern.json`; each item in `fields` has an `id`, `names` and the `generatorId` of the generator that fills it.
+3. Every `generatorId` must match an existing file in `data/generators/`; recipe ids must be unique.
+4. Run `npm run schemas` and `npm run validate -- --strict`.
+
+## Add a pricing modifier
+
+Pricing modifiers for the price calculator live in `data/pricing/`. Open `standard.json` and add an option to a group’s `options` (`id`, `names`, and positive `buyMultiplier` and `sellMultiplier`), or add a whole group: `single` groups pick one option and must name a `default`, `toggle` groups have exactly one option that is on or off. Multipliers are applied by multiplying them, so 1 means no change. Keep both `en` and `es` names, and run `npm run validate -- --strict`.
+
 ## Add a translation
 
 - User interface texts are in `i18n/locales/` (`en.json` and `es.json`). Both files must have the same keys.

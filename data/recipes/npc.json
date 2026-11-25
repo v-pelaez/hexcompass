@@ -1,0 +1,43 @@
+{
+  "$schema": "../../schemas/recipe.schema.json",
+  "id": "npc",
+  "names": {
+    "en": "NPC",
+    "es": "PNJ"
+  },
+  "category": "npc",
+  "fields": [
+    {
+      "id": "name",
+      "names": {
+        "en": "Name",
+        "es": "Nombre"
+      },
+      "generatorId": "npc-first-names"
+    },
+    {
+      "id": "occupation",
+      "names": {
+        "en": "Occupation",
+        "es": "Oficio"
+      },
+      "generatorId": "npc-occupations"
+    },
+    {
+      "id": "trait",
+      "names": {
+        "en": "Trait",
+        "es": "Rasgo"
+      },
+      "generatorId": "npc-traits"
+    },
+    {
+      "id": "quirk",
+      "names": {
+        "en": "Quirk",
+        "es": "Manía"
+      },
+      "generatorId": "npc-quirks"
+    }
+  ]
+}

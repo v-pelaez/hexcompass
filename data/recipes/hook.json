@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/recipe.schema.json",
+  "id": "hook",
+  "names": {
+    "en": "Adventure hook",
+    "es": "Gancho de aventura"
+  },
+  "category": "hook",
+  "fields": [
+    {
+      "id": "hook",
+      "names": {
+        "en": "Hook",
+        "es": "Gancho"
+      },
+      "generatorId": "adventure-hooks"
+    }
+  ]
+}

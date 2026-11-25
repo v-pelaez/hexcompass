@@ -1,0 +1,236 @@
+{
+  "$schema": "../../schemas/pricing.schema.json",
+  "id": "standard",
+  "names": {
+    "en": "Standard modifiers",
+    "es": "Modificadores estándar"
+  },
+  "groups": [
+    {
+      "id": "settlement-size",
+      "names": {
+        "en": "Settlement size",
+        "es": "Tamaño del asentamiento"
+      },
+      "kind": "single",
+      "default": "town",
+      "options": [
+        {
+          "id": "hamlet",
+          "names": {
+            "en": "Hamlet",
+            "es": "Aldea"
+          },
+          "buyMultiplier": 1.2,
+          "sellMultiplier": 0.8
+        },
+        {
+          "id": "village",
+          "names": {
+            "en": "Village",
+            "es": "Pueblo"
+          },
+          "buyMultiplier": 1.1,
+          "sellMultiplier": 0.9
+        },
+        {
+          "id": "town",
+          "names": {
+            "en": "Town",
+            "es": "Villa"
+          },
+          "buyMultiplier": 1,
+          "sellMultiplier": 1
+        },
+        {
+          "id": "city",
+          "names": {
+            "en": "City",
+            "es": "Ciudad"
+          },
+          "buyMultiplier": 0.95,
+          "sellMultiplier": 1.1
+        },
+        {
+          "id": "metropolis",
+          "names": {
+            "en": "Metropolis",
+            "es": "Metrópolis"
+          },
+          "buyMultiplier": 0.9,
+          "sellMultiplier": 1.2
+        }
+      ]
+    },
+    {
+      "id": "scarcity",
+      "names": {
+        "en": "Scarcity",
+        "es": "Escasez"
+      },
+      "kind": "single",
+      "default": "common",
+      "options": [
+        {
+          "id": "abundant",
+          "names": {
+            "en": "Abundant",
+            "es": "Abundante"
+          },
+          "buyMultiplier": 0.8,
+          "sellMultiplier": 0.8
+        },
+        {
+          "id": "common",
+          "names": {
+            "en": "Common",
+            "es": "Común"
+          },
+          "buyMultiplier": 1,
+          "sellMultiplier": 1
+        },
+        {
+          "id": "uncommon",
+          "names": {
+            "en": "Uncommon",
+            "es": "Poco común"
+          },
+          "buyMultiplier": 1.25,
+          "sellMultiplier": 1.1
+        },
+        {
+          "id": "scarce",
+          "names": {
+            "en": "Scarce",
+            "es": "Escaso"
+          },
+          "buyMultiplier": 1.5,
+          "sellMultiplier": 1.25
+        },
+        {
+          "id": "very-scarce",
+          "names": {
+            "en": "Very scarce",
+            "es": "Muy escaso"
+          },
+          "buyMultiplier": 2,
+          "sellMultiplier": 1.5
+        }
+      ]
+    },
+    {
+      "id": "demand",
+      "names": {
+        "en": "Demand",
+        "es": "Demanda"
+      },
+      "kind": "single",
+      "default": "normal",
+      "options": [
+        {
+          "id": "low",
+          "names": {
+            "en": "Low",
+            "es": "Baja"
+          },
+          "buyMultiplier": 0.9,
+          "sellMultiplier": 0.8
+        },
+        {
+          "id": "normal",
+          "names": {
+            "en": "Normal",
+            "es": "Normal"
+          },
+          "buyMultiplier": 1,
+          "sellMultiplier": 1
+        },
+        {
+          "id": "high",
+          "names": {
+            "en": "High",
+            "es": "Alta"
+          },
+          "buyMultiplier": 1.2,
+          "sellMultiplier": 1.25
+        }
+      ]
+    },
+    {
+      "id": "at-war",
+      "names": {
+        "en": "At war",
+        "es": "En guerra"
+      },
+      "kind": "toggle",
+      "options": [
+        {
+          "id": "at-war",
+          "names": {
+            "en": "At war",
+            "es": "En guerra"
+          },
+          "buyMultiplier": 1.3,
+          "sellMultiplier": 1.15
+        }
+      ]
+    },
+    {
+      "id": "trade-route-closed",
+      "names": {
+        "en": "Trade route closed",
+        "es": "Ruta comercial cortada"
+      },
+      "kind": "toggle",
+      "options": [
+        {
+          "id": "trade-route-closed",
+          "names": {
+            "en": "Trade route closed",
+            "es": "Ruta comercial cortada"
+          },
+          "buyMultiplier": 1.4,
+          "sellMultiplier": 1.2
+        }
+      ]
+    },
+    {
+      "id": "local-reputation",
+      "names": {
+        "en": "Local reputation",
+        "es": "Reputación local"
+      },
+      "kind": "single",
+      "default": "neutral",
+      "options": [
+        {
+          "id": "hostile",
+          "names": {
+            "en": "Hostile",
+            "es": "Hostil"
+          },
+          "buyMultiplier": 1.3,
+          "sellMultiplier": 0.7
+        },
+        {
+          "id": "neutral",
+          "names": {
+            "en": "Neutral",
+            "es": "Neutral"
+          },
+          "buyMultiplier": 1,
+          "sellMultiplier": 1
+        },
+        {
+          "id": "friendly",
+          "names": {
+            "en": "Friendly",
+            "es": "Amistosa"
+          },
+          "buyMultiplier": 0.9,
+          "sellMultiplier": 1.1
+        }
+      ]
+    }
+  ]
+}

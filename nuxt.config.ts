@@ -2,11 +2,12 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { siteConfig } from './site.config'
-import { buildPrerenderRoutes, publishedLocales } from './scripts/site-routes'
+import { buildPrerenderRoutes, buildSitemapEntries, publishedLocales } from './scripts/site-routes'
 
 const prerenderRoutes = buildPrerenderRoutes()
 // Raíz absoluta del sitio sin barra final
 const siteRoot = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
+const absolute = (path: string) => `${siteRoot}${path === '/' ? '' : path}`
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -62,7 +63,10 @@ export default defineNuxtConfig({
     autoI18n: false,
     excludeAppSources: true,
     // URLs absolutas con la base ya incluida: con rutas relativas el módulo duplica la base
-    urls: prerenderRoutes.map((path) => ({ loc: `${siteRoot}${path === '/' ? '' : path}` })),
+    urls: buildSitemapEntries().map((entry) => ({
+      loc: absolute(entry.path),
+      alternatives: entry.alternates.map((alt) => ({ hreflang: alt.hreflang, href: absolute(alt.path) })),
+    })),
   },
   // robots.txt solo de referencia: el real vive en la raíz del dominio del portfolio, porque los
   // buscadores solo leen /robots.txt en la raíz y este sitio cuelga de una subruta. El módulo se

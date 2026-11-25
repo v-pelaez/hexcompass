@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import type { z } from 'zod'
 import {
   checkGeneratorRefs,
+  checkRecipeRefs,
   checkIdMatchesFilename,
   checkLocaleKeyParity,
   checkSystemRefs,
@@ -13,6 +14,9 @@ import {
   generatorSchema,
   isRecord,
   presetSchema,
+  recipeSchema,
+  pricingSchema,
+  conditionSetSchema,
   systemProfileSchema,
   type DataDoc,
   type Issue,
@@ -26,6 +30,9 @@ const SCHEMA_BY_DIR: Record<string, z.ZodType> = {
   systems: systemProfileSchema,
   generators: generatorSchema,
   presets: presetSchema,
+  recipes: recipeSchema,
+  pricing: pricingSchema,
+  conditions: conditionSetSchema,
 }
 
 export interface ValidateOptions {
@@ -143,6 +150,7 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
   issues.push(...checkSystemRefs(systemIds, allDocs))
   const generatorIds = (docsByDir.generators ?? []).flatMap(idOf).map((entry) => entry.id)
   issues.push(...checkGeneratorRefs(generatorIds, docsByDir.presets ?? []))
+  issues.push(...checkRecipeRefs(generatorIds, docsByDir.recipes ?? []))
 
   // 4. Traducciones de la interfaz
   const enFile = 'i18n/locales/en.json'

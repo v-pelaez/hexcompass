@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkGeneratorRefs, checkIdMatchesFilename, formatIssue } from './checks.ts'
+import { checkGeneratorRefs, checkIdMatchesFilename, checkRecipeRefs, checkUniqueIds, formatIssue } from './checks.ts'
 
 describe('checkIdMatchesFilename', () => {
   it('acepta un id igual al nombre del archivo', () => {
@@ -26,5 +26,27 @@ describe('checkGeneratorRefs', () => {
 
   it('no devuelve nada si todos existen', () => {
     expect(checkGeneratorRefs(['tavern-names', 'ghost'], [preset])).toEqual([])
+  })
+})
+
+describe('checkRecipeRefs', () => {
+  const recipe = {
+    file: 'data/recipes/r.json',
+    data: { id: 'r', fields: [{ id: 'a', generatorId: 'tavern-names' }, { id: 'b', generatorId: 'ghost' }] },
+  }
+
+  it('señala los generadores de campo que no existen', () => {
+    expect(checkRecipeRefs(['tavern-names'], [recipe]).map(formatIssue)).toEqual([
+      'data/recipes/r.json › fields.1.generatorId: unknown generator "ghost"',
+    ])
+  })
+
+  it('no devuelve nada si todos existen', () => {
+    expect(checkRecipeRefs(['tavern-names', 'ghost'], [recipe])).toEqual([])
+  })
+
+  it('los ids de receta repetidos se detectan con checkUniqueIds', () => {
+    const issues = checkUniqueIds([{ file: 'data/recipes/a.json', id: 'r' }, { file: 'data/recipes/b.json', id: 'r' }])
+    expect(issues.map(formatIssue)).toEqual(['data/recipes/b.json › id: duplicate id "r" (already used in data/recipes/a.json)'])
   })
 })

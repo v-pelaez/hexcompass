@@ -1,8 +1,23 @@
 {
   "$schema": "../../schemas/preset.schema.json",
   "id": "classic-fantasy",
-  "names": { "en": "Classic fantasy", "es": "Fantasía clásica" },
-  "description": { "en": "D&D 5e (2014) with tavern names.", "es": "D&D 5e (2014) con nombres de taberna." },
+  "names": {
+    "en": "Classic fantasy",
+    "es": "Fantasía clásica"
+  },
+  "description": {
+    "en": "D&D 5e (2014) with NPC, tavern, hook and rumour generators.",
+    "es": "D&D 5e (2014) con generadores de PNJ, tabernas, ganchos y rumores."
+  },
   "systemId": "dnd5e-2014",
-  "generatorIds": ["tavern-names"]
+  "generatorIds": [
+    "npc-first-names",
+    "npc-occupations",
+    "npc-traits",
+    "npc-quirks",
+    "adventure-hooks",
+    "rumours",
+    "tavern-names",
+    "tavern-features"
+  ]
 }

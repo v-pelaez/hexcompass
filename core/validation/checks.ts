@@ -135,3 +135,18 @@ export function checkGeneratorRefs(generatorIds: readonly string[], presets: Dat
   }
   return issues
 }
+
+// Los generatorId de cada campo de receta deben apuntar a generadores existentes
+export function checkRecipeRefs(generatorIds: readonly string[], recipes: DataDoc[]): Issue[] {
+  const known = new Set(generatorIds)
+  const issues: Issue[] = []
+  for (const recipe of recipes) {
+    if (!isRecord(recipe.data) || !Array.isArray(recipe.data.fields)) continue
+    recipe.data.fields.forEach((field, index) => {
+      if (isRecord(field) && typeof field.generatorId === 'string' && !known.has(field.generatorId)) {
+        issues.push({ file: recipe.file, path: `fields.${index}.generatorId`, message: `unknown generator "${field.generatorId}"` })
+      }
+    })
+  }
+  return issues
+}
