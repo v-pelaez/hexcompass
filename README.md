@@ -53,3 +53,10 @@ Tabla de costes 5e para el ticket de point-buy (será fixture de test):
 puntuación -> coste: 8:0, 9:1, 10:2, 11:3, 12:4, 13:5, 14:7, 15:9. Presupuesto: 27 puntos.
 Modificador: floor((puntuación - 10) / 2).
 -->
+
+## Hoja de ruta
+
+- Calculadora de puntos
+- Calculadora de encuentros
+- Calculadora de viajes
+- Calculadora de precios segun condiciones
