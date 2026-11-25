@@ -1,0 +1,8 @@
+{
+  "$schema": "../../schemas/preset.schema.json",
+  "id": "classic-fantasy",
+  "names": { "en": "Classic fantasy", "es": "Fantasía clásica" },
+  "description": { "en": "D&D 5e (2014) with tavern names.", "es": "D&D 5e (2014) con nombres de taberna." },
+  "systemId": "dnd5e-2014",
+  "generatorIds": ["tavern-names"]
+}

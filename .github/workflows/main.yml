@@ -1,0 +1,61 @@
+# Verificación de cada push a main
+name: Main
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # La versión de Node sale de .nvmrc
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # postinstall ya ejecuta `nuxt prepare`
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - name: Validar datos
+        run: npm run validate
+
+      - name: Validar esquemas JSON
+        run: npm run validate -- --check-schemas
+
+      # En main se exige cobertura de traducciones completa
+      - name: Validar datos en modo estricto
+        run: npm run validate -- --strict
+
+      - name: Generar sitio estático
+        run: npm run generate
+
+  # Despliegue: se añadirá en el lanzamiento (publicar `.output/public` en el hosting).
+  # deploy:
+  #   needs: verify
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     pages: write
+  #     id-token: write
+  #   steps:
+  #     - uses: actions/download-artifact@v4
+  #     - uses: actions/deploy-pages@v4

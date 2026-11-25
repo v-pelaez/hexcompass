@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Modo oscuro por clase: se activa añadiendo `dark` al elemento <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens de diseño: claro por defecto, oscuro bajo .dark */
+:root {
+  --bg: #faf7f2;
+  --panel: #f2ece3;
+  --raised: #fff;
+  --fg: #1c1917;
+  --muted: #6b635a;
+  --line: #e7dfd3;
+  --accent: #9a3412;
+}
+
+.dark {
+  --bg: #14110f;
+  --panel: #1c1815;
+  --raised: #221d19;
+  --fg: #f3ede4;
+  --muted: #a89f94;
+  --line: #332c26;
+  --accent: #fb923c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-serif);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
