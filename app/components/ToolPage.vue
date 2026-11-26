@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import type { SystemSummary } from '~/utils/systems'
+import { plannedTools } from '~/utils/plannedTools'
 
 const props = defineProps<{
   title: string
+  // Id de la herramienta en plannedTools: de ahí salen el icono y la audiencia
+  toolId: string
   lead: string
   // Clave i18n de la audiencia para la ruta de navegación ("nav.players" | "nav.gms")
   audienceKey: string
@@ -24,10 +27,12 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const localePath = useLocalePath()
 const confirmingReset = ref(false)
 const fileInput = ref<HTMLInputElement | null>(null)
 const slots = useSlots()
 
+const planned = computed(() => plannedTools.find(item => item.id === props.toolId))
 const activeSystem = computed(() => props.systems?.find(item => item.id === props.systemId))
 const attribution = computed(() => {
   const info = activeSystem.value?.attribution
@@ -62,28 +67,40 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
     <header>
       <nav :aria-label="t('toolPage.breadcrumb')" class="text-sm text-muted">
         <ol class="flex flex-wrap items-center gap-1">
+          <li>
+            <NuxtLink :to="localePath('index')" class="inline-flex items-center gap-1 underline" data-testid="home-link">
+              <AppIcon name="house" :size="14" />{{ t('toolPage.home') }}
+            </NuxtLink>
+          </li>
+          <li aria-hidden="true">{{ separator }}</li>
           <li>{{ t(audienceKey) }}</li>
           <li aria-hidden="true">{{ separator }}</li>
           <li aria-current="page">{{ title }}</li>
         </ol>
       </nav>
       <div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div class="max-w-2xl">
-          <h1 class="text-3xl font-bold leading-tight lg:text-4xl">{{ title }}</h1>
-          <p class="mt-2 text-muted">{{ lead }}</p>
+        <div class="flex max-w-2xl items-start gap-4">
+          <span v-if="planned" class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line bg-soft text-accent" data-testid="tool-icon">
+            <AppIcon :name="planned.icon" :size="24" />
+          </span>
+          <div>
+            <h1 class="text-3xl font-bold leading-tight lg:text-4xl">{{ title }}</h1>
+            <p class="mt-2 text-muted">{{ lead }}</p>
+            <AudienceBadge v-if="planned" :audience="planned.audience" class="mt-3" />
+          </div>
         </div>
         <div class="flex flex-wrap gap-2" data-testid="toolbar">
           <button type="button" :class="buttonClass" data-testid="export" @click="emit('export')">
-            <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+            <AppIcon name="download" :size="16" />
             {{ t('toolPage.export') }}
           </button>
           <button type="button" :class="buttonClass" data-testid="import" @click="fileInput?.click()">
-            <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="M10 13V3m0 0L6 7m4-4 4 4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+            <AppIcon name="upload" :size="16" />
             {{ t('toolPage.import') }}
           </button>
           <input ref="fileInput" type="file" accept="application/json,.json" class="hidden" data-testid="import-input" @change="onFile">
           <button type="button" :class="buttonClass" data-testid="reset" @click="confirmingReset = true">
-            <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.5M4 3v4h4" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+            <AppIcon name="rotate-ccw" :size="16" />
             {{ t('toolPage.reset') }}
           </button>
         </div>
@@ -101,16 +118,18 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             type="button"
             :aria-pressed="item.id === systemId"
             class="min-h-11 rounded-full border px-4 text-sm"
-            :class="item.id === systemId ? 'border-accent bg-accent text-bg' : 'border-line bg-raised hover:bg-panel'"
+            :class="item.id === systemId ? 'border-accent bg-accent text-on-accent' : 'border-line bg-raised hover:bg-panel'"
             @click="emit('update:systemId', item.id)"
           >{{ systemName(item) }}</button>
         </div>
       </div>
 
       <div v-if="importError" role="alert" class="mt-4 flex items-start justify-between gap-3 rounded-2xl border border-danger bg-panel p-4 text-danger" data-testid="import-error">
-        <p>{{ importError }}</p>
+        <p class="flex items-start gap-2">
+          <AppIcon name="circle-alert" :size="16" class="mt-1 shrink-0" />{{ importError }}
+        </p>
         <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-raised" :aria-label="t('toolPage.cancel')" @click="emit('dismissImportError')">
-          <span aria-hidden="true">&times;</span>
+          <AppIcon name="x" :size="16" />
         </button>
       </div>
       <div v-if="confirmingReset" role="alertdialog" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-panel p-4" data-testid="reset-bar">

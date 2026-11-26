@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -71,6 +71,24 @@ describe('SEO del sitio generado', () => {
       expect(tagAttr(page, /<meta property="og:image"[^>]*>/, 'content'), route).toMatch(new RegExp(`^${siteRoot}/`))
       expect(tagAttr(page, /<meta name="twitter:card"[^>]*>/, 'content'), route).toBe('summary_large_image')
     }
+  })
+
+  it('cada página enlaza los iconos bajo la base y los ficheros existen', () => {
+    const expected = [
+      { rel: 'icon', href: `${siteConfig.basePath}favicon.svg`, file: 'favicon.svg' },
+      { rel: 'icon', href: `${siteConfig.basePath}favicon.ico`, file: 'favicon.ico' },
+      { rel: 'apple-touch-icon', href: `${siteConfig.basePath}apple-touch-icon.png`, file: 'apple-touch-icon.png' },
+    ]
+    for (const route of routes) {
+      const page = html(route)
+      for (const icon of expected) {
+        const links = [...page.matchAll(/<link[^>]*>/g)]
+          .map((match) => match[0])
+          .filter((tag) => tag.includes(`rel="${icon.rel}"`) && tag.includes(`href="${icon.href}"`))
+        expect(links.length, `${route} ${icon.href}`).toBeGreaterThan(0)
+      }
+    }
+    for (const icon of expected) expect(existsSync(join(publicDir, icon.file)), icon.file).toBe(true)
   })
 
   it('la portada incluye JSON-LD WebSite con el nombre de la marca', () => {

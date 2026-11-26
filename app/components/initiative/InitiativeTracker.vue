@@ -51,7 +51,7 @@ function update(combatant: Combatant) {
 }
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3'
-const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-4'
+const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-4'
 </script>
 
 <template>
@@ -59,6 +59,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-4'
     :title="t('tools.initiativeConditions.name')"
     :lead="t('tools.initiativeConditions.description')"
     audience-key="nav.gms"
+    tool-id="initiativeConditions"
     :import-error="state.importError.value"
     :reset-label="t('initiative.stateLabel')"
     @export="state.exportJson"
@@ -72,7 +73,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-4'
         <p class="text-muted" data-testid="current">
           {{ ordered.find(item => item.id === data.activeId)?.name ?? t('initiative.notStarted') }}
         </p>
-        <button type="button" :class="buttonClass" :disabled="ordered.length === 0" data-testid="next-turn" @click="apply(nextTurn(data))">
+        <button type="button" :class="buttonClass" :disabled="ordered.length === 0" data-testid="next-turn" @click="apply(nextTurn(data))"><AppIcon name="arrow-right" :size="18" class="shrink-0" />
           {{ t('initiative.nextTurn') }}
         </button>
       </div>
@@ -97,7 +98,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-4'
             :class="inputClass"
             data-testid="initiative"
           >
-          <p v-if="initiativeError" id="init-value-error" role="alert" class="text-sm text-danger">{{ t('initiative.errors.initiative') }}</p>
+          <p v-if="initiativeError" id="init-value-error" role="alert" class="text-sm text-danger flex items-start gap-1.5"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ t('initiative.errors.initiative') }}</p>
         </div>
         <div>
           <label for="init-hp" class="block text-sm text-muted">{{ t('initiative.maxHp') }}</label>
@@ -112,7 +113,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-4'
             :class="inputClass"
             data-testid="hp-input"
           >
-          <p v-if="hpError" id="init-hp-error" role="alert" class="text-sm text-danger">{{ t('initiative.errors.hp') }}</p>
+          <p v-if="hpError" id="init-hp-error" role="alert" class="text-sm text-danger flex items-start gap-1.5"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ t('initiative.errors.hp') }}</p>
         </div>
         <div>
           <label for="init-kind" class="block text-sm text-muted">{{ t('initiative.type') }}</label>
@@ -122,7 +123,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-4'
           </select>
         </div>
       </div>
-      <button type="submit" :class="buttonClass" data-testid="add">{{ t('initiative.add') }}</button>
+      <button type="submit" :class="buttonClass" data-testid="add"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('initiative.add') }}</button>
     </form>
 
     <p v-if="ordered.length === 0" class="mt-6 text-muted" data-testid="empty">{{ t('initiative.empty') }}</p>

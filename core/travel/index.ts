@@ -4,7 +4,8 @@ import type { TravelRules } from '../validation/schemas/system-profile.ts'
 
 export type Pace = 'slow' | 'normal' | 'fast'
 
-export type JourneyLeg = { distance: number; unit: DistanceUnit; terrain: string }
+// Si un tramo no indica ritmo, usa el del grupo
+export type JourneyLeg = { distance: number; unit: DistanceUnit; terrain: string; pace?: Pace }
 
 export type JourneyInput = {
   legs: JourneyLeg[]
@@ -51,13 +52,16 @@ export function planJourney(rules: TravelRules, input: JourneyInput): JourneyPla
   }
 
   // perDay está definido para rules.hoursPerDay (la tabla SRD redondea perHour*8, p. ej. 2 mph = 18 mi); perHour es informativo
-  const distancePerDay = (pace.perDay * hoursPerDay) / rules.hoursPerDay
+  const perDayFor = (perDay: number) => (perDay * hoursPerDay) / rules.hoursPerDay
+  const distancePerDay = perDayFor(pace.perDay)
 
   const segments = input.legs.map((leg, legIndex) => {
     const terrain = rules.terrains.find((t) => t.id === leg.terrain)
     if (!terrain) throw new RangeError(`Unknown terrain: ${String(leg.terrain)}`)
+    const legPace = leg.pace === undefined ? pace : rules.paces[leg.pace]
+    if (!legPace) throw new RangeError(`Unknown pace: ${String(leg.pace)}`)
     const distance = convertDistance(leg.distance, leg.unit, rules.unit)
-    return { legIndex, distance, days: distance / terrain.multiplier / distancePerDay }
+    return { legIndex, distance, days: distance / terrain.multiplier / perDayFor(legPace.perDay) }
   })
 
   const fractionalDays = segments.reduce((sum, s) => sum + s.days, 0)

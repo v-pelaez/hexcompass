@@ -10,6 +10,8 @@ const legSchema = z.object({
   distance: z.number().finite(),
   unit: z.enum(DISTANCE_UNITS),
   terrain: z.string(),
+  // Ritmo propio del tramo; sin él se usa el del grupo (los guardados antiguos no lo tienen)
+  pace: z.enum(PACES).optional(),
 })
 
 // El esquema acepta cualquier número finito que la interfaz pueda escribir: los valores fuera de rango
@@ -78,7 +80,7 @@ export function toJourneyInput(state: TravelState, rules: TravelRules): JourneyI
   // Un terreno desconocido (archivo importado de otro perfil) vuelve a "normal"
   const known = new Set(rules.terrains.map(terrain => terrain.id))
   return {
-    legs: state.legs.map(leg => ({ distance: leg.distance, unit: leg.unit, terrain: known.has(leg.terrain) ? leg.terrain : 'normal' })),
+    legs: state.legs.map(leg => ({ distance: leg.distance, unit: leg.unit, terrain: known.has(leg.terrain) ? leg.terrain : 'normal', pace: leg.pace })),
     pace: state.pace as Pace,
     hoursPerDay: state.hoursPerDay,
     partySize: state.partySize,

@@ -45,7 +45,7 @@ function setNumber(event: Event, apply: (value: number) => void, max = 99, integ
 }
 
 const inputClass = 'min-h-11 w-24 rounded-lg border border-line bg-raised px-3'
-const buttonClass = 'flex min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
+const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
 </script>
 
 <template>
@@ -53,6 +53,7 @@ const buttonClass = 'flex min-h-11 items-center justify-center rounded-lg border
     :title="t('tools.encounterDifficulty.name')"
     :lead="t('tools.encounterDifficulty.description')"
     audience-key="nav.gms"
+    tool-id="encounterDifficulty"
     :systems="systems"
     :system-id="systemId"
     :import-error="state.importError.value"
@@ -70,7 +71,7 @@ const buttonClass = 'flex min-h-11 items-center justify-center rounded-lg border
     </template>
 
     <section aria-labelledby="enc-party-title">
-      <h2 id="enc-party-title" class="mb-2 font-semibold">{{ t('encounter.party') }}</h2>
+      <h2 id="enc-party-title" class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="both" :size="18" class="shrink-0 text-accent-ink" />{{ t('encounter.party') }}</h2>
       <ul class="space-y-2" data-testid="party">
         <li v-for="(group, index) in state.data.value.party" :key="index" class="flex flex-wrap items-end gap-2">
           <div>
@@ -81,16 +82,16 @@ const buttonClass = 'flex min-h-11 items-center justify-center rounded-lg border
             <label :for="`enc-pcount-${index}`" class="block text-sm text-muted">{{ t('encounter.characters') }}</label>
             <input :id="`enc-pcount-${index}`" type="number" inputmode="numeric" min="0" :value="group.count" :class="inputClass" @input="setNumber($event, v => group.count = v)">
           </div>
-          <button type="button" :class="buttonClass" @click="removeParty(index)">
+          <button type="button" :class="buttonClass" @click="removeParty(index)"><AppIcon name="x" :size="16" class="shrink-0" />
             {{ t('encounter.remove') }}<span class="sr-only">{{ ` ${t('encounter.partyGroup', { n: index + 1 })}` }}</span>
           </button>
         </li>
       </ul>
-      <button type="button" :class="[buttonClass, 'mt-2']" data-testid="add-party" @click="addParty">{{ t('encounter.addParty') }}</button>
+      <button type="button" :class="[buttonClass, 'mt-2']" data-testid="add-party" @click="addParty"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addParty') }}</button>
     </section>
 
     <section class="mt-6" aria-labelledby="enc-enemies-title">
-      <h2 id="enc-enemies-title" class="mb-2 font-semibold">{{ t('encounter.enemies') }}</h2>
+      <h2 id="enc-enemies-title" class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="encounter" :size="18" class="shrink-0 text-accent-ink" />{{ t('encounter.enemies') }}</h2>
       <p v-if="!state.data.value.enemies.length" class="mb-2 text-sm text-muted">{{ t('encounter.noEnemies') }}</p>
       <ul class="space-y-2" data-testid="enemies">
         <li v-for="(enemy, index) in state.data.value.enemies" :key="index" class="flex flex-wrap items-end gap-2">
@@ -115,12 +116,12 @@ const buttonClass = 'flex min-h-11 items-center justify-center rounded-lg border
             <label :for="`enc-ecount-${index}`" class="block text-sm text-muted">{{ t('encounter.count') }}</label>
             <input :id="`enc-ecount-${index}`" type="number" inputmode="numeric" min="0" :value="enemy.count" :class="inputClass" @input="setNumber($event, v => enemy.count = v)">
           </div>
-          <button type="button" :class="buttonClass" @click="removeEnemy(index)">
+          <button type="button" :class="buttonClass" @click="removeEnemy(index)"><AppIcon name="x" :size="16" class="shrink-0" />
             {{ t('encounter.remove') }}<span class="sr-only">{{ ` ${t('encounter.enemyGroup', { n: index + 1 })}` }}</span>
           </button>
         </li>
       </ul>
-      <button type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy">{{ t('encounter.addEnemy') }}</button>
+      <button type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addEnemy') }}</button>
     </section>
   </ToolPage>
 </template>

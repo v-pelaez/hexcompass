@@ -81,4 +81,20 @@ describe('planJourney', () => {
     const r = { ...rules(), waterPerCharacterPerDay: undefined }
     expect(planJourney(r, { legs: [leg(24)], pace: 'normal', partySize: 1 }).water).toBeUndefined()
   })
+
+  it('cada tramo puede llevar su propio ritmo y, sin él, usa el del grupo', () => {
+    // 18 mi lento = 1 día; 30 mi rápido = 1 día; el tramo sin ritmo usa el normal del grupo (24 mi = 1 día)
+    const plan = planJourney(rules(), {
+      legs: [{ ...leg(18), pace: 'slow' }, { ...leg(30), pace: 'fast' }, leg(24)],
+      pace: 'normal',
+      partySize: 1,
+    })
+    expect(plan.fractionalDays).toBeCloseTo(3)
+    expect(plan.distancePerDay).toBe(24)
+  })
+
+  it('rechaza un ritmo de tramo desconocido', () => {
+    const bad = { ...leg(1), pace: 'sprint' as never }
+    expect(() => planJourney(rules(), { legs: [bad], pace: 'normal', partySize: 1 })).toThrow(RangeError)
+  })
 })

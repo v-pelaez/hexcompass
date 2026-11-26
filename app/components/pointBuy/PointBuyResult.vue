@@ -11,7 +11,7 @@ const over = computed(() => props.remaining !== undefined && props.remaining < 0
 
 <template>
   <div>
-    <h2 class="text-lg font-semibold">{{ t('pointBuy.resultTitle') }}</h2>
+    <h2 class="text-lg font-semibold flex items-center gap-2"><AppIcon name="sparkles" :size="18" class="shrink-0 text-accent-ink" />{{ t('pointBuy.resultTitle') }}</h2>
     <p v-if="budget === undefined" class="mt-2 text-muted" data-testid="invalid-result">{{ t('pointBuy.invalid') }}</p>
     <dl v-else class="mt-2 space-y-2">
       <div>
@@ -27,6 +27,6 @@ const over = computed(() => props.remaining !== undefined && props.remaining < 0
         <dd data-testid="budget-total">{{ budget }}</dd>
       </div>
     </dl>
-    <p v-if="over" role="alert" class="mt-2 text-sm text-danger" data-testid="over-budget">{{ t('pointBuy.overBudget') }}</p>
+    <p v-if="over" role="alert" class="mt-2 text-sm text-danger flex items-start gap-1.5" data-testid="over-budget"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ t('pointBuy.overBudget') }}</p>
   </div>
 </template>

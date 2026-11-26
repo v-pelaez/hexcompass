@@ -44,6 +44,29 @@ describe('TravelPlanner', () => {
     expect(wrapper.get('[data-testid="rations"]').text()).toBe('32')
   })
 
+  it('un tramo con ritmo propio cambia los días sin tocar el ritmo del grupo', async () => {
+    const wrapper = await mountFor('dnd5e-2014')
+    await wrapper.get('[data-testid="leg-distance"]').setValue('36')
+    // Ritmo normal (24 mi/día): 36 mi = 1,5 días -> 2 días
+    expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
+    await wrapper.get('[data-testid="leg-pace"]').setValue('slow')
+    // Ritmo lento (18 mi/día): 36 mi = 2 días
+    expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
+    await wrapper.get('[data-testid="leg-pace"]').setValue('fast')
+    // Ritmo rápido (30 mi/día): 36 mi = 1,2 días -> 2 días; con 60 mi, 2 días frente a 3 con el ritmo normal
+    await wrapper.get('[data-testid="leg-distance"]').setValue('60')
+    expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
+    await wrapper.get('[data-testid="leg-pace"]').setValue('')
+    expect(wrapper.get('[data-testid="total-days"]').text()).toBe('3')
+  })
+
+  it('las etiquetas de los campos de un tramo no repiten "Tramo N"', async () => {
+    const wrapper = await mountFor('dnd5e-2014')
+    const labels = wrapper.findAll('[data-testid="leg"] label').map(label => label.text())
+    expect(labels.some(text => /leg|tramo/i.test(text))).toBe(false)
+    expect(wrapper.get('[data-testid="leg"]').attributes('role')).toBe('group')
+  })
+
   it('persiste el estado y lo restablece', async () => {
     const wrapper = await mountFor('dnd5e-2024')
     await wrapper.get('[data-testid="leg-distance"]').setValue('30')

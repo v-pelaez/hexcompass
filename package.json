@@ -1,5 +1,5 @@
 {
-  "name": "rpg-tools",
+  "name": "hexcompass",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -21,6 +21,7 @@
     "pregenerate": "npm run validate"
   },
   "dependencies": {
+    "@lucide/vue": "^1.76.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxtjs/color-mode": "^4.1.0",
     "@nuxtjs/i18n": "^10.6.0",

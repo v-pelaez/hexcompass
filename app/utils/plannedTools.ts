@@ -1,7 +1,10 @@
 // Única lista de herramientas: la usan la home, los desplegables y la hoja del menú
 import { STANDALONE_TOOLS, TOOLS } from '~~/core/routes/tools'
 
-export type ToolAudience = 'players' | 'gms'
+import type { IconName } from '~/utils/icons'
+
+export type ToolAudience = 'players' | 'gms' | 'both'
+export type ToolFilterValue = 'all' | 'players' | 'gms'
 
 // Enlace de una herramienta: de perfil (por sistema) o suelta
 export type ToolTarget = { kind: 'profile', toolId: string } | { kind: 'standalone', toolId: string }
@@ -9,6 +12,7 @@ export type ToolTarget = { kind: 'profile', toolId: string } | { kind: 'standalo
 export interface PlannedTool {
   id: string
   audience: ToolAudience
+  icon: IconName
   // Claves i18n del nombre y de la descripción de una línea
   nameKey: string
   descriptionKey: string
@@ -20,24 +24,26 @@ export interface PlannedTool {
 // Sistema al que enlazan las herramientas de perfil desde la home y los menús
 export const DEFAULT_SYSTEM_ID = 'dnd5e-2024'
 
-function tool(id: string, audience: ToolAudience, target: ToolTarget, available = false): PlannedTool {
-  return { id, audience, nameKey: `tools.${id}.name`, descriptionKey: `tools.${id}.description`, target, available }
+function tool(id: string, audience: ToolAudience, icon: IconName, target: ToolTarget, available = false): PlannedTool {
+  return { id, audience, icon, nameKey: `tools.${id}.name`, descriptionKey: `tools.${id}.description`, target, available }
 }
 
 export const plannedTools: readonly PlannedTool[] = [
-  tool('pointBuy', 'players', { kind: 'profile', toolId: 'pointBuy' }, true),
-  tool('diceRoller', 'players', { kind: 'standalone', toolId: 'dice' }, true),
-  tool('scaleConverter', 'players', { kind: 'standalone', toolId: 'converter' }, true),
-  tool('prices', 'players', { kind: 'standalone', toolId: 'prices' }, true),
-  tool('encounterDifficulty', 'gms', { kind: 'profile', toolId: 'encounter' }, true),
-  tool('travelSupplies', 'gms', { kind: 'profile', toolId: 'travel' }, true),
-  tool('tableGenerators', 'gms', { kind: 'standalone', toolId: 'generators' }, true),
-  tool('initiativeConditions', 'gms', { kind: 'standalone', toolId: 'initiative' }, true),
-  tool('progressClocks', 'gms', { kind: 'standalone', toolId: 'clocks' }, true),
+  tool('pointBuy', 'players', 'pointBuy', { kind: 'profile', toolId: 'pointBuy' }, true),
+  tool('diceRoller', 'both', 'dice', { kind: 'standalone', toolId: 'dice' }, true),
+  tool('scaleConverter', 'both', 'scale', { kind: 'standalone', toolId: 'converter' }, true),
+  tool('prices', 'both', 'prices', { kind: 'standalone', toolId: 'prices' }, true),
+  tool('encounterDifficulty', 'gms', 'encounter', { kind: 'profile', toolId: 'encounter' }, true),
+  tool('travelSupplies', 'gms', 'travel', { kind: 'profile', toolId: 'travel' }, true),
+  tool('tableGenerators', 'gms', 'generators', { kind: 'standalone', toolId: 'generators' }, true),
+  tool('initiativeConditions', 'gms', 'initiative', { kind: 'standalone', toolId: 'initiative' }, true),
+  tool('progressClocks', 'gms', 'clocks', { kind: 'standalone', toolId: 'clocks' }, true),
 ]
 
-export function toolsFor(audience: ToolAudience): PlannedTool[] {
-  return plannedTools.filter(item => item.audience === audience)
+// Todas las herramientas, o las de una audiencia más las de ambas
+export function toolsFor(filter: ToolFilterValue): PlannedTool[] {
+  if (filter === 'all') return [...plannedTools]
+  return plannedTools.filter(item => item.audience === filter || item.audience === 'both')
 }
 
 // Ruta de la herramienta en un idioma (el inglés sin prefijo); undefined si no hay slug

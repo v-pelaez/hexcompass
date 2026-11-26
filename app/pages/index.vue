@@ -1,40 +1,66 @@
 <script setup lang="ts">
-import { siteConfig } from '~~/site.config'
-
 const { t, locale } = useI18n()
 
 usePageSeo({ titleKey: 'home.title', descriptionKey: 'home.lead' })
 // El WebSite JSON-LD (nombre y URL desde site.config) lo emite nuxt-schema-org en cada página, portada incluida
 
-const audiences = ['players', 'gms'] as const
+const kicker = [
+  { key: 'free', icon: 'heart' },
+  { key: 'open', icon: 'code' },
+  { key: 'any', icon: 'hexagon' },
+] as const
+
+// Filtro de la rejilla: no se guarda, siempre arranca en "Todas"
+const filter = ref<ToolFilterValue>('all')
+const visibleTools = computed(() => toolsFor(filter.value))
+const counts = { all: toolsFor('all').length, players: toolsFor('players').length, gms: toolsFor('gms').length }
+
 const systemName = (names: { en: string, es?: string }) => (locale.value === 'es' ? names.es : undefined) ?? names.en
 </script>
 
 <template>
-  <main class="mx-auto max-w-6xl px-4 py-12 lg:py-20">
+  <main class="mx-auto max-w-6xl px-4 py-8 lg:py-12">
     <section>
-      <p class="text-sm font-semibold uppercase tracking-wide text-accent">{{ t('home.kicker') }}</p>
-      <h1 class="mt-3 max-w-3xl text-4xl font-bold leading-tight lg:text-6xl">{{ t('home.title') }}</h1>
-      <p class="mt-5 max-w-2xl text-lg text-muted">{{ t('home.lead') }}</p>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#tools" class="flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-bg">{{ t('home.browse') }}</a>
-        <a :href="siteConfig.repoUrl" rel="noopener" class="flex min-h-11 items-center rounded-lg border border-line bg-raised px-5 font-medium">{{ t('home.github') }}</a>
-      </div>
-    </section>
-
-    <section id="tools" class="mt-16 grid gap-6 md:grid-cols-2">
-      <article v-for="audience in audiences" :key="audience" class="rounded-2xl border border-line bg-panel p-6">
-        <h2 class="mb-3 text-2xl font-semibold">{{ t(`nav.${audience}`) }}</h2>
-        <PlannedToolList :tools="toolsFor(audience)" long-chip />
-      </article>
-    </section>
-
-    <section class="mt-16">
-      <h2 class="text-2xl font-semibold">{{ t('home.systems') }}</h2>
-      <ul class="mt-4 flex flex-wrap gap-2">
-        <li v-for="system in systems" :key="system.id" class="rounded-full border border-line bg-raised px-4 py-1.5 text-sm">{{ systemName(system.names) }}</li>
+      <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold uppercase tracking-wide text-accent-ink">
+        <li v-for="item in kicker" :key="item.key" class="inline-flex items-center gap-1.5">
+          <AppIcon :name="item.icon" :size="16" />
+          {{ t(`home.kicker.${item.key}`) }}
+        </li>
       </ul>
-      <a :href="contributingUrl" rel="noopener" class="mt-4 inline-flex min-h-11 items-center text-accent underline">{{ t('home.missingSystem') }}</a>
+      <h1 class="mt-3 max-w-3xl text-3xl font-bold leading-tight lg:text-5xl">{{ t('home.title') }}</h1>
+      <p class="mt-3 max-w-2xl text-base text-muted lg:text-lg">{{ t('home.lead') }}</p>
+    </section>
+
+    <section id="tools" class="mt-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="flex items-center gap-2 text-2xl font-semibold">
+          <AppIcon name="tools" :size="24" class="text-accent" />
+          {{ t('home.allTools') }}
+        </h2>
+        <ToolFilter v-model="filter" :counts="counts" />
+      </div>
+      <ul class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+        <li v-for="item in visibleTools" :key="item.id" class="flex">
+          <ToolCard :tool="item" class="w-full" />
+        </li>
+      </ul>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="flex items-center gap-2 text-2xl font-semibold">
+        <AppIcon name="book-open" :size="24" class="text-accent" />
+        {{ t('home.systems') }}
+      </h2>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        <li v-for="system in systems" :key="system.id" class="inline-flex items-center gap-1.5 rounded-full border border-line bg-raised px-4 py-1.5 text-sm">
+          <AppIcon name="hexagon" :size="14" class="text-accent" />
+          {{ systemName(system.names) }}
+        </li>
+      </ul>
+      <a :href="contributingUrl" rel="noopener" class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-accent-ink underline">
+        <AppIcon name="plus" :size="16" />
+        {{ t('home.missingSystem') }}
+      </a>
     </section>
   </main>
 </template>

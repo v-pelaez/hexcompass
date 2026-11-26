@@ -13,6 +13,8 @@ export const pricingGroupSchema = z
   .object({
     id: idSchema,
     names: localizedTextSchema,
+    // Explicación breve de qué representa el grupo y cómo mueve los precios
+    description: localizedTextSchema.optional(),
     kind: z.enum(['single', 'toggle']),
     default: idSchema.optional(),
     options: z.array(pricingOptionSchema).min(1),

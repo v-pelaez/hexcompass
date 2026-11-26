@@ -106,6 +106,33 @@ describe('validateData', () => {
     })
   })
 
+  describe('nombres de etiquetas', () => {
+    const tag = 'brand-new'
+    beforeEach(() => {
+      edit('data/generators/tavern-names.json', (j) => {
+        const entries = j.entries as { tags?: string[] }[]
+        entries[0]!.tags = [tag]
+      })
+    })
+
+    it('una etiqueta sin nombre en inglés es un error', () => {
+      const result = validateData({ root })
+      expect(result.exitCode).toBe(1)
+      expect(result.errors.some((e) => e.startsWith(`i18n/locales/en.json › generators.tagNames.${tag}:`))).toBe(true)
+    })
+
+    it('con nombre en inglés pero sin español avisa y cuenta en la cobertura', () => {
+      const withEnglish = (j: Record<string, unknown>) => {
+        ;((j.generators as Record<string, unknown>).tagNames as Record<string, string>)[tag] = 'Brand new'
+      }
+      edit('i18n/locales/en.json', withEnglish)
+      const result = validateData({ root })
+      expect(result.errors.some((e) => e.includes('generators.tagNames.brand-new'))).toBe(true) // paridad en/es
+      expect(result.warnings).toContain(`i18n/locales/es.json › generators.tagNames.${tag}: missing es translation`)
+      expect(result.info.some((l) => l.startsWith('coverage es:') && !l.includes('100.0%'))).toBe(true)
+    })
+  })
+
   it('--check-schemas detecta schemas desactualizados', () => {
     writeFileSync(join(root, 'schemas/preset.schema.json'), '{}\n')
     expect(validateData({ root }).exitCode).toBe(0)

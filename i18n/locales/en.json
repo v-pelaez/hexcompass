@@ -8,9 +8,10 @@
     "mainLabel": "Main navigation",
     "players": "For players",
     "gms": "For GMs",
+    "tools": "Tools",
+    "star": "Star",
     "menu": "Menu",
     "closeMenu": "Close menu",
-    "github": "GitHub",
     "starOnGithub": "Star on GitHub"
   },
   "footer": {
@@ -31,6 +32,7 @@
     "system": "System"
   },
   "language": {
+    "view": { "en": "View in English", "es": "Ver en español" },
     "label": "Language",
     "bannerPrompt": "¿Prefieres español?",
     "bannerAction": "Ver en español",
@@ -39,33 +41,10 @@
   "tools": {
     "soon": "Soon",
     "comingSoon": "Coming soon",
-    "converter": {
-    "stateLabel": "scale converter",
-    "distance": "Distance",
-    "mapScale": "Map scale",
-    "value": "Value",
-    "unit": "Unit",
-    "preset": "Grid preset",
-    "gridSize": "Grid size",
-    "gridUnit": "Grid unit",
-    "cells": "Cells",
-    "distanceInput": "Distance",
-    "cellsToDistance": "Cells to distance ({unit})",
-    "distanceToCells": "Distance to cells",
-    "invalid": "Enter a valid number to see the conversions.",
-    "dash": "-",
-    "units": { "ft": "Feet", "m": "Meters", "km": "Kilometers", "mi": "Miles" },
-    "presets": { "ft5": "5 ft square", "m15": "1.5 m square", "mi6": "6 mi hex", "mi1": "1 mi hex", "custom": "Custom" },
-    "errors": {
-      "value": "Enter a number of zero or more.",
-      "grid": "Grid size must be greater than zero.",
-      "cells": "Enter a number of cells of zero or more."
-    }
-  },
   "prices": { "name": "Price list", "description": "Look up prices for gear and services." },
     "pointBuy": { "name": "Point buy", "description": "Build ability scores with a budget." },
     "diceRoller": { "name": "Dice roller", "description": "Roll any dice and keep the history." },
-    "scaleConverter": { "name": "Scale converter", "description": "Convert distances and weights between units." },
+    "scaleConverter": { "name": "Scale converter", "description": "Convert distances and map grid cells." },
     "encounterDifficulty": { "name": "Encounter difficulty", "description": "Check how tough an encounter is for your party." },
     "travelSupplies": { "name": "Travel time and supplies", "description": "Estimate journey length and food needed." },
     "tableGenerators": { "name": "Table generators", "description": "Names, NPCs, loot and hooks on demand." },
@@ -73,6 +52,7 @@
     "progressClocks": { "name": "Progress clocks", "description": "Visual clocks for threats and projects." }
   },
   "toolPage": {
+    "home": "Home",
     "breadcrumb": "Breadcrumb",
     "export": "Export",
     "import": "Import",
@@ -86,12 +66,13 @@
     "result": "Result",
     "attribution": "Attribution"
   },
+  "audience": { "players": "Players", "gms": "GMs", "both": "Players & GMs" },
   "home": {
-    "kicker": "Free · Open source · Any system",
+    "kicker": { "free": "Free", "open": "Open source", "any": "Any system" },
+    "allTools": "All tools",
+    "filter": { "all": "All", "players": "Players", "gms": "GMs" },
     "title": "Tools for the whole table, players and game masters.",
     "lead": "Small, fast and ad-free utilities for tabletop role-playing games, built in the open and easy to extend with a JSON file.",
-    "browse": "Browse tools",
-    "github": "View on GitHub",
     "systems": "Supported systems",
     "missingSystem": "Missing your system? Add it with a JSON PR →"
   },
@@ -149,6 +130,19 @@
     "breakdown": "Breakdown",
     "modifier": "Modifier",
     "noModifiers": "No modifiers applied.",
+    "multipliers": "buy ×{buy} · sell ×{sell}",
+    "custom": {
+      "group": "Custom",
+      "title": "Custom modifiers",
+      "help": "Add your own modifier, for example a guild discount. A multiplier above 1 raises the price and below 1 lowers it; buy is what the party pays, sell is what they receive.",
+      "name": "Name",
+      "buy": "Buy ×",
+      "sell": "Sell ×",
+      "add": "Add modifier",
+      "removeText": "Remove",
+      "remove": "Remove custom modifier {n}",
+      "error": "Enter multipliers above 0, for example 0.9 or 1.25. This modifier is ignored until they are valid."
+    },
     "invalid": "Fix the highlighted fields to see the prices.",
     "errors": {
       "base": "Enter a base price of 0 or more, for example 15 or 2.5.",
@@ -159,6 +153,21 @@
     "stateLabel": "generator results",
     "result": "Result",
     "empty": "Roll to see a result here.",
+    "howTitle": "How it works",
+    "howStep1": "Pick what you want to generate.",
+    "howStep2": "Press Roll.",
+    "howStep3": "Lock the parts you like and roll again: only the rest changes.",
+    "howTags": "Tags narrow what can come up, for example only humorous hooks.",
+    "modeLabel": "Mode",
+    "mode": { "recipe": "Full result", "list": "One list" },
+    "categoryHelp": "What kind of thing you need at the table.",
+    "recipeHelp": "A recipe rolls several lists at once and gives you a complete result.",
+    "listHelp": "Rolls one entry from a single list, with no recipe.",
+    "lockTip": "Keep this when re-rolling",
+    "lockHelp": "Locked parts stay the same when you roll again.",
+    "rollAgain": "Roll again",
+    "emptyRecipe": "You will get: {fields}. Each part can be locked.",
+    "emptyList": "You will get one entry from {list}.",
     "roll": "Roll",
     "copy": "Copy",
     "copied": "Copied to the clipboard.",
@@ -169,7 +178,6 @@
     "noRecipes": "There are no recipes in this category.",
     "tags": "Tags",
     "tagsHelp": "Only entries with at least one selected tag are picked. Lists without matching entries ignore the filter.",
-    "single": "Roll a single list",
     "list": "List",
     "rollList": "Roll list",
     "categories": {
@@ -180,6 +188,39 @@
       "tavern": "Taverns",
       "hook": "Hooks",
       "other": "Other"
+    },
+    "tagNames": {
+      "travel": "Travel",
+      "mystery": "Mystery",
+      "exploration": "Exploration",
+      "quest": "Quest",
+      "intrigue": "Intrigue",
+      "humorous": "Humorous",
+      "common": "Common",
+      "noble": "Noble",
+      "nickname": "Nickname",
+      "nature": "Nature",
+      "craft": "Craft",
+      "humble": "Humble",
+      "civic": "Civic",
+      "scholarly": "Scholarly",
+      "entertainer": "Entertainer",
+      "shady": "Shady",
+      "trade": "Trade",
+      "verbal": "Verbal",
+      "habit": "Habit",
+      "accessory": "Accessory",
+      "appearance": "Appearance",
+      "kind": "Kind",
+      "wary": "Wary",
+      "reckless": "Reckless",
+      "gloomy": "Gloomy",
+      "blunt": "Blunt",
+      "eerie": "Eerie",
+      "political": "Political",
+      "treasure": "Treasure",
+      "sinister": "Sinister",
+      "upscale": "Upscale"
     }
   },
   "dice": {
@@ -228,6 +269,7 @@
     "addLeg": "Add leg",
     "party": "Party and pace",
     "pace": "Pace",
+    "partyPace": "Party pace ({pace})",
     "paces": { "slow": "Slow", "normal": "Normal", "fast": "Fast" },
     "hoursPerDay": "Hours of travel per day",
     "partySize": "Party size",
@@ -277,6 +319,29 @@
     "thresholds": "Party thresholds (adjusted XP)",
     "budgets": "Party XP budgets"
   },
+  "converter": {
+    "stateLabel": "scale converter",
+    "distance": "Distance",
+    "mapScale": "Map scale",
+    "value": "Value",
+    "unit": "Unit",
+    "preset": "Grid preset",
+    "gridSize": "Grid size",
+    "gridUnit": "Grid unit",
+    "cells": "Cells",
+    "distanceInput": "Distance",
+    "cellsToDistance": "Cells to distance ({unit})",
+    "distanceToCells": "Distance to cells",
+    "invalid": "Enter a valid number to see the conversions.",
+    "dash": "-",
+    "units": { "ft": "Feet", "m": "Meters", "km": "Kilometers", "mi": "Miles" },
+    "presets": { "ft5": "5 ft square", "m15": "1.5 m square", "mi6": "6 mi hex", "mi1": "1 mi hex", "custom": "Custom" },
+    "errors": {
+      "value": "Enter a number of zero or more.",
+      "grid": "Grid size must be greater than zero.",
+      "cells": "Enter a number of cells of zero or more."
+    }
+  },
   "clocks": {
     "stateLabel": "progress clocks",
     "addClock": "Add a clock",
@@ -289,8 +354,10 @@
     "progress": "{filled} of {segments}",
     "add": "Fill one segment",
     "remove": "Empty one segment",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
+    "advanceAll": "Advance all",
+    "rewindAll": "Rewind all",
+    "reorder": "Reorder {name}",
+    "moved": "{name} moved to position {position} of {total}",
     "delete": "Delete clock",
     "empty": "No clocks yet. Add one above."
   },
@@ -313,6 +380,7 @@
     "licensesTitle": "Licenses and attribution",
     "licenseCode": "Code: MIT License.",
     "licenseData": "Project data: CC-BY-4.0.",
+    "licenseIcons": "Icons: Lucide (ISC License) and the GitHub mark from Simple Icons (CC0).",
     "notAffiliated": "This project is not affiliated with, endorsed by or sponsored by Wizards of the Coast."
   },
   "initiative": {

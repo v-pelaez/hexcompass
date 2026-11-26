@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { planJourney, type JourneyPlan } from '~~/core/travel'
+import { planJourney, type JourneyPlan, type Pace } from '~~/core/travel'
 import { DISTANCE_UNITS } from '~~/types'
 import { EDITABLE_TRAVEL_SYSTEM, travelProfiles } from '~/utils/travelProfiles'
 import { defaultTravelState, effectiveRules, PACES, toJourneyInput, travelStateSchema } from './travelState'
@@ -58,6 +58,10 @@ function addLeg() {
   const last = data.value.legs[data.value.legs.length - 1]
   data.value.legs.push({ id: data.value.nextLegId++, distance: 0, unit: last?.unit ?? base.unit, terrain: 'normal' })
 }
+// Cadena vacía = usar el ritmo del grupo
+function setLegPace(leg: { pace?: Pace }, value: string) {
+  leg.pace = (PACES as readonly string[]).includes(value) ? (value as Pace) : undefined
+}
 function removeLeg(index: number) {
   data.value.legs.splice(index, 1)
 }
@@ -77,7 +81,7 @@ function changeSystem(id: string) {
 const arrowUp = '↑'
 const arrowDown = '↓'
 const fieldClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3'
-const buttonClass = 'flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-raised px-3 text-sm font-medium hover:bg-panel disabled:opacity-40'
+const buttonClass = 'flex gap-2 min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-raised px-3 text-sm font-medium hover:bg-panel disabled:opacity-40'
 const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' : undefined
 </script>
 
@@ -86,6 +90,7 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
     :title="t('tools.travelSupplies.name')"
     :lead="t('tools.travelSupplies.description')"
     audience-key="nav.gms"
+    tool-id="travelSupplies"
     :systems="travelProfiles"
     :system-id="systemId"
     :import-error="state.importError.value"
@@ -98,7 +103,7 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
   >
     <template #result>
       <div aria-live="polite" data-testid="result-card">
-        <p v-if="result.error" class="text-danger" role="alert" data-testid="result-error">{{ result.error }}</p>
+        <p v-if="result.error" class="text-danger flex items-start gap-1.5" role="alert" data-testid="result-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ result.error }}</p>
         <dl v-else-if="result.plan" class="space-y-2">
           <div>
             <dt class="text-sm text-muted">{{ t('travel.days') }}</dt>
@@ -126,13 +131,13 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
 
     <div class="space-y-6">
       <section aria-labelledby="travel-legs">
-        <h2 id="travel-legs" class="text-xl font-semibold">{{ t('travel.legs') }}</h2>
+        <h2 id="travel-legs" class="text-xl font-semibold flex items-center gap-2"><AppIcon name="route" :size="18" class="shrink-0 text-accent-ink" />{{ t('travel.legs') }}</h2>
         <ol class="mt-3 space-y-3" data-testid="legs">
-          <li v-for="(leg, index) in data.legs" :key="leg.id" class="rounded-xl border border-line bg-raised p-3" data-testid="leg">
-            <p class="mb-2 font-medium">{{ t('travel.legN', { n: index + 1 }) }}</p>
-            <div class="grid gap-3 sm:grid-cols-3">
+          <li v-for="(leg, index) in data.legs" :key="leg.id" role="group" :aria-labelledby="`leg-title-${leg.id}`" class="rounded-xl border border-line bg-raised p-3" data-testid="leg">
+            <p :id="`leg-title-${leg.id}`" class="mb-2 font-medium">{{ t('travel.legN', { n: index + 1 }) }}</p>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label :for="`leg-distance-${leg.id}`" class="mb-1 block text-sm text-muted">{{ t('travel.distance') }} ({{ t('travel.legN', { n: index + 1 }) }})</label>
+                <label :for="`leg-distance-${leg.id}`" class="mb-1 block text-sm text-muted">{{ t('travel.distance') }}</label>
                 <input
                   :id="`leg-distance-${leg.id}`"
                   :value="leg.distance"
@@ -146,30 +151,37 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
                 >
               </div>
               <div>
-                <label :for="`leg-unit-${leg.id}`" class="mb-1 block text-sm text-muted">{{ t('travel.unit') }} ({{ t('travel.legN', { n: index + 1 }) }})</label>
+                <label :for="`leg-unit-${leg.id}`" class="mb-1 block text-sm text-muted">{{ t('travel.unit') }}</label>
                 <select :id="`leg-unit-${leg.id}`" v-model="leg.unit" :class="fieldClass" data-testid="leg-unit">
                   <option v-for="unit in DISTANCE_UNITS" :key="unit" :value="unit">{{ unit }}</option>
                 </select>
               </div>
               <div>
-                <label :for="`leg-terrain-${leg.id}`" class="mb-1 block text-sm text-muted">{{ t('travel.terrain') }} ({{ t('travel.legN', { n: index + 1 }) }})</label>
+                <label :for="`leg-terrain-${leg.id}`" class="mb-1 block text-sm text-muted">{{ t('travel.terrain') }}</label>
                 <select :id="`leg-terrain-${leg.id}`" v-model="leg.terrain" :class="fieldClass" data-testid="leg-terrain">
                   <option v-for="terrain in base.terrains" :key="terrain.id" :value="terrain.id">{{ localized(terrain.name) }}</option>
+                </select>
+              </div>
+              <div>
+                <label :for="`leg-pace-${leg.id}`" class="mb-1 block text-sm text-muted">{{ t('travel.pace') }}</label>
+                <select :id="`leg-pace-${leg.id}`" :value="leg.pace ?? ''" :class="fieldClass" data-testid="leg-pace" @change="setLegPace(leg, ($event.target as HTMLSelectElement).value)">
+                  <option value="">{{ t('travel.partyPace', { pace: t(`travel.paces.${data.pace}`) }) }}</option>
+                  <option v-for="pace in PACES" :key="pace" :value="pace">{{ t(`travel.paces.${pace}`) }}</option>
                 </select>
               </div>
             </div>
             <div class="mt-3 flex flex-wrap gap-2">
               <button type="button" :class="buttonClass" :disabled="index === 0" :aria-label="t('travel.moveUp', { n: index + 1 })" data-testid="leg-up" @click="moveLeg(index, -1)">{{ arrowUp }}</button>
               <button type="button" :class="buttonClass" :disabled="index === data.legs.length - 1" :aria-label="t('travel.moveDown', { n: index + 1 })" data-testid="leg-down" @click="moveLeg(index, 1)">{{ arrowDown }}</button>
-              <button type="button" :class="buttonClass" :disabled="data.legs.length === 1" :aria-label="t('travel.removeLeg', { n: index + 1 })" data-testid="leg-remove" @click="removeLeg(index)">{{ t('travel.remove') }}</button>
+              <button type="button" :class="buttonClass" :disabled="data.legs.length === 1" :aria-label="t('travel.removeLeg', { n: index + 1 })" data-testid="leg-remove" @click="removeLeg(index)"><AppIcon name="trash-2" :size="16" class="shrink-0" />{{ t('travel.remove') }}</button>
             </div>
           </li>
         </ol>
-        <button type="button" :class="[buttonClass, 'mt-3']" data-testid="add-leg" @click="addLeg">{{ t('travel.addLeg') }}</button>
+        <button type="button" :class="[buttonClass, 'mt-3']" data-testid="add-leg" @click="addLeg"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('travel.addLeg') }}</button>
       </section>
 
       <section aria-labelledby="travel-party" class="grid gap-3 sm:grid-cols-3">
-        <h2 id="travel-party" class="text-xl font-semibold sm:col-span-3">{{ t('travel.party') }}</h2>
+        <h2 id="travel-party" class="text-xl font-semibold sm:col-span-3 flex items-center gap-2"><AppIcon name="users" :size="18" class="shrink-0 text-accent-ink" />{{ t('travel.party') }}</h2>
         <div>
           <label for="travel-pace" class="mb-1 block text-sm text-muted">{{ t('travel.pace') }}</label>
           <select id="travel-pace" v-model="data.pace" :class="fieldClass" data-testid="pace">
@@ -208,7 +220,7 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
       </section>
 
       <section v-if="editable" aria-labelledby="travel-rules" data-testid="rules">
-        <h2 id="travel-rules" class="text-xl font-semibold">{{ t('travel.rules') }}</h2>
+        <h2 id="travel-rules" class="text-xl font-semibold flex items-center gap-2"><AppIcon name="sliders-horizontal" :size="18" class="shrink-0 text-accent-ink" />{{ t('travel.rules') }}</h2>
         <p class="text-sm text-muted">{{ t('travel.rulesHelp', { unit: base.unit }) }}</p>
         <div class="mt-3 grid gap-3 sm:grid-cols-3">
           <div v-for="pace in PACES" :key="pace">
@@ -251,7 +263,7 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
       </section>
 
       <section aria-labelledby="travel-timeline">
-        <h2 id="travel-timeline" class="text-xl font-semibold">{{ t('travel.timeline') }}</h2>
+        <h2 id="travel-timeline" class="text-xl font-semibold flex items-center gap-2"><AppIcon name="calendar-days" :size="18" class="shrink-0 text-accent-ink" />{{ t('travel.timeline') }}</h2>
         <p v-if="!days.length" class="mt-2 text-muted" data-testid="timeline-empty">{{ t('travel.timelineEmpty') }}</p>
         <ol v-else class="mt-3 space-y-2" data-testid="timeline">
           <li v-for="day in days" :key="day.day" class="rounded-xl border border-line bg-raised p-3" data-testid="timeline-day">

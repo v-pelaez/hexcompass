@@ -35,7 +35,7 @@ onMounted(() => {
   <!-- El texto está en el idioma ofrecido, por eso el atributo lang -->
   <div v-if="visible" :lang="code" data-testid="language-banner" class="flex items-center justify-center gap-3 border-b border-line bg-panel px-4 py-2 text-sm">
     <span>{{ t('language.bannerPrompt') }}</span>
-    <NuxtLink :to="path" class="font-medium text-accent underline">{{ t('language.bannerAction') }}</NuxtLink>
+    <NuxtLink :to="path" class="font-medium text-accent-ink underline">{{ t('language.bannerAction') }}</NuxtLink>
     <button type="button" data-testid="language-banner-dismiss" class="flex size-11 items-center justify-center rounded-lg hover:bg-raised lg:size-8" :aria-label="t('language.bannerDismiss')" @click="dismiss">
       <span aria-hidden="true">&times;</span>
     </button>

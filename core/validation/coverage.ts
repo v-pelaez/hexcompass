@@ -33,6 +33,8 @@ export interface UiLocales {
   en: unknown
   es: unknown
   files?: { en: string; es: string }
+  // Claves de UI que deben existir aunque ningún idioma las tenga todavía (p. ej. nombres de etiquetas)
+  requiredKeys?: readonly string[]
 }
 
 // Cobertura por idioma sobre todos los LocalizedText de los datos y sobre las claves de UI
@@ -43,7 +45,7 @@ export function computeCoverage(docs: DataDoc[], ui: UiLocales): LocaleCoverage[
     es: flattenKeys(ui.es),
   }
   // La lista de claves de referencia es la unión de ambos idiomas
-  const uiKeys = [...new Set([...Object.keys(uiTexts.en), ...Object.keys(uiTexts.es)])]
+  const uiKeys = [...new Set([...Object.keys(uiTexts.en), ...Object.keys(uiTexts.es), ...(ui.requiredKeys ?? [])])]
 
   return LOCALES.map((locale) => {
     let total = 0

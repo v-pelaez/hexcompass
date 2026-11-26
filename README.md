@@ -1,4 +1,4 @@
-# RPG Tools
+# HexCompass
 
 Free, static and bilingual (English/Spanish) tools for tabletop RPG game masters: generators, calculators and system profiles, driven by open data files that anyone can contribute to.
 

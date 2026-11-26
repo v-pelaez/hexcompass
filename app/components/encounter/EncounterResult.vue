@@ -35,7 +35,7 @@ const progress = computed(() => {
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-label="t('encounter.progress', { band: label(result.next.id) })"
-          class="h-2 overflow-hidden rounded bg-raised"
+          class="h-2 overflow-hidden rounded border border-line bg-raised"
         >
           <div class="h-full bg-accent" :style="{ width: `${progress}%` }" />
         </div>
@@ -58,7 +58,7 @@ const progress = computed(() => {
       </div>
     </dl>
 
-    <h3 class="mt-4 text-sm font-semibold">{{ result.model === 'xp-thresholds-multiplier' ? t('encounter.thresholds') : t('encounter.budgets') }}</h3>
+    <h3 class="mt-4 text-sm font-semibold flex items-center gap-2"><AppIcon name="gauge" :size="18" class="shrink-0 text-accent-ink" />{{ result.model === 'xp-thresholds-multiplier' ? t('encounter.thresholds') : t('encounter.budgets') }}</h3>
     <ul class="mt-1 space-y-1 text-sm" data-testid="thresholds">
       <li v-for="item in result.thresholds" :key="item.id" class="flex justify-between gap-3" :class="{ 'font-semibold': item.id === result.band }">
         <span>{{ label(item.id) }}</span>

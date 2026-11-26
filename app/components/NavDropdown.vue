@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import type { PlannedTool } from '~/utils/plannedTools'
-
-defineProps<{ label: string, tools: readonly PlannedTool[] }>()
+const { t } = useI18n()
+const route = useRoute()
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+const trigger = ref<HTMLButtonElement | null>(null)
 
 function onDocumentClick(event: MouseEvent) {
   if (root.value && !root.value.contains(event.target as Node)) open.value = false
 }
+// Escape cierra y devuelve el foco al botón, para no perder el sitio con el teclado
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') open.value = false
+  if (event.key === 'Escape' && open.value) {
+    open.value = false
+    trigger.value?.focus()
+  }
 }
+
+watch(() => route.fullPath, () => { open.value = false })
 
 onMounted(() => {
   document.addEventListener('click', onDocumentClick)
@@ -26,16 +32,20 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="relative">
     <button
+      ref="trigger"
       type="button"
-      class="flex items-center gap-1 rounded-lg px-3 py-2 hover:bg-panel"
+      class="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-panel lg:min-h-9"
+      aria-haspopup="true"
       :aria-expanded="open"
+      data-testid="tools-trigger"
       @click="open = !open"
     >
-      {{ label }}
-      <svg viewBox="0 0 20 20" class="size-4" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      <AppIcon name="tools" :size="18" />
+      {{ t('nav.tools') }}
+      <AppIcon name="chevron-down" :size="16" />
     </button>
-    <div v-if="open" class="absolute left-0 top-full z-30 mt-2 w-80 rounded-xl border border-line bg-raised p-2 shadow-lg">
-      <PlannedToolList :tools="tools" show-description />
+    <div v-if="open" class="absolute left-0 top-full z-30 mt-2 w-[640px] max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-raised p-3 shadow-lg" data-testid="tools-panel">
+      <ToolMenuList columns="two" />
     </div>
   </div>
 </template>

@@ -8,9 +8,10 @@
     "mainLabel": "Navegación principal",
     "players": "Para jugadores",
     "gms": "Para DMs",
+    "tools": "Herramientas",
+    "star": "Estrella",
     "menu": "Menú",
     "closeMenu": "Cerrar menú",
-    "github": "GitHub",
     "starOnGithub": "Dale una estrella en GitHub"
   },
   "footer": {
@@ -31,6 +32,7 @@
     "system": "Sistema"
   },
   "language": {
+    "view": { "en": "View in English", "es": "Ver en español" },
     "label": "Idioma",
     "bannerPrompt": "Prefer English?",
     "bannerAction": "View in English",
@@ -39,33 +41,10 @@
   "tools": {
     "soon": "Pronto",
     "comingSoon": "Próximamente",
-    "converter": {
-    "stateLabel": "conversor de escala",
-    "distance": "Distancia",
-    "mapScale": "Escala del mapa",
-    "value": "Valor",
-    "unit": "Unidad",
-    "preset": "Cuadrícula predefinida",
-    "gridSize": "Tamaño de la cuadrícula",
-    "gridUnit": "Unidad de la cuadrícula",
-    "cells": "Casillas",
-    "distanceInput": "Distancia",
-    "cellsToDistance": "Casillas a distancia ({unit})",
-    "distanceToCells": "Distancia a casillas",
-    "invalid": "Escribe un número válido para ver las conversiones.",
-    "dash": "-",
-    "units": { "ft": "Pies", "m": "Metros", "km": "Kilómetros", "mi": "Millas" },
-    "presets": { "ft5": "Cuadrada de 5 pies", "m15": "Cuadrada de 1,5 m", "mi6": "Hexagonal de 6 mi", "mi1": "Hexagonal de 1 mi", "custom": "Personalizada" },
-    "errors": {
-      "value": "Escribe un número igual o mayor que cero.",
-      "grid": "El tamaño de la cuadrícula debe ser mayor que cero.",
-      "cells": "Escribe un número de casillas igual o mayor que cero."
-    }
-  },
   "prices": { "name": "Lista de precios", "description": "Consulta precios de equipo y servicios." },
     "pointBuy": { "name": "Compra de puntos", "description": "Crea las puntuaciones de característica con un presupuesto." },
     "diceRoller": { "name": "Lanzador de dados", "description": "Lanza cualquier dado y guarda el historial." },
-    "scaleConverter": { "name": "Conversor de escala", "description": "Convierte distancias y pesos entre unidades." },
+    "scaleConverter": { "name": "Conversor de escala", "description": "Convierte distancias y casillas del mapa." },
     "encounterDifficulty": { "name": "Dificultad de encuentros", "description": "Comprueba lo duro que es un encuentro para tu grupo." },
     "travelSupplies": { "name": "Tiempo de viaje y suministros", "description": "Estima la duración del viaje y la comida necesaria." },
     "tableGenerators": { "name": "Generadores de tablas", "description": "Nombres, PNJ, botín y ganchos al instante." },
@@ -73,6 +52,7 @@
     "progressClocks": { "name": "Relojes de progreso", "description": "Relojes visuales para amenazas y proyectos." }
   },
   "toolPage": {
+    "home": "Inicio",
     "breadcrumb": "Ruta de navegación",
     "export": "Exportar",
     "import": "Importar",
@@ -86,12 +66,13 @@
     "result": "Resultado",
     "attribution": "Atribución"
   },
+  "audience": { "players": "Jugadores", "gms": "DJ", "both": "Jugadores y DJ" },
   "home": {
-    "kicker": "Gratis · Código abierto · Cualquier sistema",
+    "kicker": { "free": "Gratis", "open": "Código abierto", "any": "Cualquier sistema" },
+    "allTools": "Todas las herramientas",
+    "filter": { "all": "Todas", "players": "Jugadores", "gms": "DJ" },
     "title": "Herramientas para toda la mesa, jugadores y directores de juego.",
     "lead": "Utilidades pequeñas, rápidas y sin anuncios para juegos de rol de mesa, hechas en abierto y fáciles de ampliar con un archivo JSON.",
-    "browse": "Ver herramientas",
-    "github": "Ver en GitHub",
     "systems": "Sistemas compatibles",
     "missingSystem": "¿Falta tu sistema? Añádelo con un PR de JSON →"
   },
@@ -149,6 +130,19 @@
     "breakdown": "Desglose",
     "modifier": "Modificador",
     "noModifiers": "Sin modificadores aplicados.",
+    "multipliers": "compra ×{buy} · venta ×{sell}",
+    "custom": {
+      "group": "Personalizado",
+      "title": "Modificadores propios",
+      "help": "Añade tu propio modificador, por ejemplo un descuento de gremio. Un multiplicador mayor que 1 sube el precio y uno menor que 1 lo baja; compra es lo que paga el grupo y venta lo que recibe.",
+      "name": "Nombre",
+      "buy": "Compra ×",
+      "sell": "Venta ×",
+      "add": "Añadir modificador",
+      "removeText": "Quitar",
+      "remove": "Quitar modificador propio {n}",
+      "error": "Escribe multiplicadores mayores que 0, por ejemplo 0,9 o 1,25. Este modificador se ignora hasta que sean válidos."
+    },
     "invalid": "Corrige los campos marcados para ver los precios.",
     "errors": {
       "base": "Introduce un precio base de 0 o más, por ejemplo 15 o 2,5.",
@@ -159,6 +153,21 @@
     "stateLabel": "resultados de generadores",
     "result": "Resultado",
     "empty": "Tira para ver un resultado aquí.",
+    "howTitle": "Cómo funciona",
+    "howStep1": "Elige qué quieres generar.",
+    "howStep2": "Pulsa Tirar.",
+    "howStep3": "Bloquea las partes que te gusten y vuelve a tirar: solo cambia el resto.",
+    "howTags": "Las etiquetas limitan lo que puede salir, por ejemplo solo ganchos con humor.",
+    "modeLabel": "Modo",
+    "mode": { "recipe": "Resultado completo", "list": "Una lista" },
+    "categoryHelp": "Qué tipo de cosa necesitas en la mesa.",
+    "recipeHelp": "Una receta tira varias listas a la vez y te da un resultado completo.",
+    "listHelp": "Tira una entrada de una sola lista, sin receta.",
+    "lockTip": "Conservar esto al volver a tirar",
+    "lockHelp": "Las partes bloqueadas no cambian al volver a tirar.",
+    "rollAgain": "Volver a tirar",
+    "emptyRecipe": "Obtendrás: {fields}. Cada parte se puede bloquear.",
+    "emptyList": "Obtendrás una entrada de {list}.",
     "roll": "Tirar",
     "copy": "Copiar",
     "copied": "Copiado al portapapeles.",
@@ -169,7 +178,6 @@
     "noRecipes": "No hay recetas en esta categoría.",
     "tags": "Etiquetas",
     "tagsHelp": "Solo se eligen entradas con al menos una etiqueta marcada. Las listas sin entradas coincidentes ignoran el filtro.",
-    "single": "Tirar una sola lista",
     "list": "Lista",
     "rollList": "Tirar lista",
     "categories": {
@@ -180,6 +188,39 @@
       "tavern": "Tabernas",
       "hook": "Ganchos",
       "other": "Otros"
+    },
+    "tagNames": {
+      "travel": "Viajes",
+      "mystery": "Misterio",
+      "exploration": "Exploración",
+      "quest": "Misión",
+      "intrigue": "Intriga",
+      "humorous": "Humor",
+      "common": "Común",
+      "noble": "Noble",
+      "nickname": "Apodo",
+      "nature": "Naturaleza",
+      "craft": "Artesanía",
+      "humble": "Humilde",
+      "civic": "Cívico",
+      "scholarly": "Erudito",
+      "entertainer": "Artista",
+      "shady": "Turbio",
+      "trade": "Comercio",
+      "verbal": "Verbal",
+      "habit": "Hábito",
+      "accessory": "Accesorio",
+      "appearance": "Apariencia",
+      "kind": "Amable",
+      "wary": "Receloso",
+      "reckless": "Temerario",
+      "gloomy": "Sombrío",
+      "blunt": "Franco",
+      "eerie": "Inquietante",
+      "political": "Político",
+      "treasure": "Tesoro",
+      "sinister": "Siniestro",
+      "upscale": "Elegante"
     }
   },
   "dice": {
@@ -228,6 +269,7 @@
     "addLeg": "Añadir tramo",
     "party": "Grupo y ritmo",
     "pace": "Ritmo",
+    "partyPace": "Ritmo del grupo ({pace})",
     "paces": { "slow": "Lento", "normal": "Normal", "fast": "Rápido" },
     "hoursPerDay": "Horas de viaje al día",
     "partySize": "Tamaño del grupo",
@@ -277,6 +319,29 @@
     "thresholds": "Umbrales del grupo (XP ajustada)",
     "budgets": "Presupuestos de XP del grupo"
   },
+  "converter": {
+    "stateLabel": "conversor de escala",
+    "distance": "Distancia",
+    "mapScale": "Escala del mapa",
+    "value": "Valor",
+    "unit": "Unidad",
+    "preset": "Cuadrícula predefinida",
+    "gridSize": "Tamaño de la cuadrícula",
+    "gridUnit": "Unidad de la cuadrícula",
+    "cells": "Casillas",
+    "distanceInput": "Distancia",
+    "cellsToDistance": "Casillas a distancia ({unit})",
+    "distanceToCells": "Distancia a casillas",
+    "invalid": "Escribe un número válido para ver las conversiones.",
+    "dash": "-",
+    "units": { "ft": "Pies", "m": "Metros", "km": "Kilómetros", "mi": "Millas" },
+    "presets": { "ft5": "Cuadrada de 5 pies", "m15": "Cuadrada de 1,5 m", "mi6": "Hexagonal de 6 mi", "mi1": "Hexagonal de 1 mi", "custom": "Personalizada" },
+    "errors": {
+      "value": "Escribe un número igual o mayor que cero.",
+      "grid": "El tamaño de la cuadrícula debe ser mayor que cero.",
+      "cells": "Escribe un número de casillas igual o mayor que cero."
+    }
+  },
   "clocks": {
     "stateLabel": "relojes de progreso",
     "addClock": "Añadir un reloj",
@@ -289,8 +354,10 @@
     "progress": "{filled} de {segments}",
     "add": "Rellenar un segmento",
     "remove": "Vaciar un segmento",
-    "moveUp": "Subir",
-    "moveDown": "Bajar",
+    "advanceAll": "Avanzar todos",
+    "rewindAll": "Retroceder todos",
+    "reorder": "Reordenar {name}",
+    "moved": "{name} movido a la posición {position} de {total}",
     "delete": "Eliminar reloj",
     "empty": "Aún no hay relojes. Añade uno arriba."
   },
@@ -313,6 +380,7 @@
     "licensesTitle": "Licencias y atribución",
     "licenseCode": "Código: licencia MIT.",
     "licenseData": "Datos del proyecto: CC-BY-4.0.",
+    "licenseIcons": "Iconos: Lucide (licencia ISC) y la marca de GitHub de Simple Icons (CC0).",
     "notAffiliated": "Este proyecto no está afiliado, respaldado ni patrocinado por Wizards of the Coast."
   },
   "initiative": {
