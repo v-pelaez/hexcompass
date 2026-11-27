@@ -16,6 +16,10 @@
   --on-accent: #1c1917;
   --soft: #fef3c7;
   --danger: #b91c1c;
+  --band-1: #15803d;
+  --band-2: #854d0e;
+  --band-3: #c2410c;
+  --band-4: #b91c1c;
 }
 
 .dark {
@@ -30,6 +34,10 @@
   --on-accent: #020617;
   --soft: #1e293b;
   --danger: #f87171;
+  --band-1: #4ade80;
+  --band-2: #facc15;
+  --band-3: #fb923c;
+  --band-4: #f87171;
 }
 
 @theme inline {
@@ -44,6 +52,10 @@
   --color-on-accent: var(--on-accent);
   --color-soft: var(--soft);
   --color-danger: var(--danger);
+  --color-band-1: var(--band-1);
+  --color-band-2: var(--band-2);
+  --color-band-3: var(--band-3);
+  --color-band-4: var(--band-4);
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 

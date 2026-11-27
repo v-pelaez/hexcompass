@@ -8,7 +8,7 @@ function tokens(selector: string): Record<string, string> {
   if (start < 0) throw new Error(`Block ${selector} not found`)
   const body = css.slice(start, css.indexOf('}', start))
   const out: Record<string, string> = {}
-  for (const m of body.matchAll(/--([a-z-]+):\s*(#[0-9a-fA-F]{3,6})\s*;/g)) out[m[1]!] = m[2]!
+  for (const m of body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{3,6})\s*;/g)) out[m[1]!] = m[2]!
   return out
 }
 
@@ -30,7 +30,7 @@ function contrast(a: string, b: string): number {
 describe.each([[':root', 'light'], ['.dark', 'dark']])('%s (%s theme) contrast', (selector) => {
   const t = tokens(selector)
   const pairs: [string, string][] = []
-  for (const fg of ['fg', 'muted', 'accent-ink']) {
+  for (const fg of ['fg', 'muted', 'accent-ink', 'band-1', 'band-2', 'band-3', 'band-4']) {
     for (const bg of ['bg', 'panel', 'raised']) pairs.push([fg, bg])
   }
   pairs.push(['on-accent', 'accent'])

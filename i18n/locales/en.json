@@ -298,7 +298,7 @@
     "addParty": "Add party group",
     "enemies": "Enemies",
     "enemyGroup": "enemy group {n}",
-    "noEnemies": "No enemies yet. Add one to see the difficulty.",
+    "noEnemies": "No enemies yet. Search the bestiary or add a custom creature to see the difficulty.",
     "source": "XP source",
     "byCr": "Challenge rating",
     "byXp": "Custom XP",
@@ -317,7 +317,23 @@
     "multiplier": "Group multiplier",
     "adjustedXp": "Adjusted XP",
     "thresholds": "Party thresholds (adjusted XP)",
-    "budgets": "Party XP budgets"
+    "budgets": "Party XP budgets",
+    "addCreature": "Add creature",
+    "searchPlaceholder": "Search creatures by name",
+    "customCreature": "Custom creature",
+    "customName": "Name",
+    "customAdd": "Add",
+    "customCancel": "Cancel",
+    "rowCr": "CR {cr} · {xp} XP",
+    "rowCustomCr": "Custom · CR {cr} · {xp} XP",
+    "rowCustomXp": "Custom · {xp} XP",
+    "rowManual": "Manual · {xp} XP",
+    "manualCr": "CR {cr}",
+    "manualXp": "XP {xp}",
+    "numberOf": "Number of {name}",
+    "fewer": "Fewer {name}",
+    "more": "More {name}",
+    "removeNamed": "Remove {name}"
   },
   "converter": {
     "stateLabel": "scale converter",
@@ -414,5 +430,11 @@
       "initiative": "Enter a whole number, for example 14.",
       "hp": "Enter a whole number of 0 or more."
     }
+  },
+  "searchSelect": {
+    "matches": "{n} matches | {n} match | {n} matches",
+    "noResults": "No matches",
+    "keepTyping": "Showing the first {n}. Keep typing to narrow it down.",
+    "keys": "↑ ↓ move · Enter pick · Esc close"
   }
 }

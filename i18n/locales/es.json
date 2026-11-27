@@ -298,7 +298,7 @@
     "addParty": "Añadir grupo de personajes",
     "enemies": "Enemigos",
     "enemyGroup": "grupo de enemigos {n}",
-    "noEnemies": "Aún no hay enemigos. Añade uno para ver la dificultad.",
+    "noEnemies": "Aún no hay enemigos. Busca en el bestiario o añade una criatura propia para ver la dificultad.",
     "source": "Origen de la XP",
     "byCr": "Valor de desafío",
     "byXp": "XP propia",
@@ -317,7 +317,23 @@
     "multiplier": "Multiplicador de grupo",
     "adjustedXp": "XP ajustada",
     "thresholds": "Umbrales del grupo (XP ajustada)",
-    "budgets": "Presupuestos de XP del grupo"
+    "budgets": "Presupuestos de XP del grupo",
+    "addCreature": "Añadir criatura",
+    "searchPlaceholder": "Buscar criaturas por nombre",
+    "customCreature": "Criatura propia",
+    "customName": "Nombre",
+    "customAdd": "Añadir",
+    "customCancel": "Cancelar",
+    "rowCr": "VD {cr} · {xp} XP",
+    "rowCustomCr": "Propia · VD {cr} · {xp} XP",
+    "rowCustomXp": "Propia · {xp} XP",
+    "rowManual": "Manual · {xp} XP",
+    "manualCr": "VD {cr}",
+    "manualXp": "XP {xp}",
+    "numberOf": "Cantidad de {name}",
+    "fewer": "Menos {name}",
+    "more": "Más {name}",
+    "removeNamed": "Quitar {name}"
   },
   "converter": {
     "stateLabel": "conversor de escala",
@@ -414,5 +430,11 @@
       "initiative": "Introduce un número entero, por ejemplo 14.",
       "hp": "Introduce un número entero de 0 o más."
     }
+  },
+  "searchSelect": {
+    "matches": "{n} resultados | {n} resultado | {n} resultados",
+    "noResults": "Sin resultados",
+    "keepTyping": "Se muestran los primeros {n}. Sigue escribiendo para acotar.",
+    "keys": "↑ ↓ mover · Intro elegir · Esc cerrar"
   }
 }

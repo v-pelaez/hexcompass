@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { generatorSchema, localizedTextSchema, presetSchema, recipeSchema, systemProfileSchema } from './index.ts'
+import { bestiaryFixture } from './fixtures/bestiary.ts'
+import { bestiarySchema, generatorSchema, localizedTextSchema, presetSchema, recipeSchema, systemProfileSchema } from './index.ts'
 
 const dataDir = join(process.cwd(), 'data')
 
@@ -175,5 +176,38 @@ describe('Travel', () => {
     const u = travel()
     delete u.paces.fast
     expect(parse(u).success).toBe(false)
+  })
+})
+
+describe('Bestiary', () => {
+  const messages = (value: unknown): string[] => {
+    const result = bestiarySchema.safeParse(value)
+    return result.success ? [] : result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)
+  }
+  const withCreature = (patch: Record<string, unknown>) => ({
+    ...bestiaryFixture,
+    creatures: [{ ...bestiaryFixture.creatures[0], ...patch }],
+  })
+
+  it('accepts the fixture', () => {
+    expect(bestiarySchema.safeParse(bestiaryFixture).success).toBe(true)
+  })
+
+  it('rejects a creature without a Spanish name', () => {
+    const issues = messages(withCreature({ name: { en: 'Wolf' } }))
+    expect(issues.some((m) => m.startsWith('creatures.0.name.es'))).toBe(true)
+  })
+
+  it('rejects an unknown type', () => {
+    expect(messages(withCreature({ type: 'dinosaur' })).some((m) => m.startsWith('creatures.0.type'))).toBe(true)
+  })
+
+  it('rejects an extra field such as xp', () => {
+    expect(messages(withCreature({ xp: 50 })).join(' | ')).toContain('Unrecognized key')
+  })
+
+  it('rejects a bad id and a bad cr', () => {
+    expect(messages(withCreature({ id: 'Wolf Pack' })).some((m) => m.startsWith('creatures.0.id'))).toBe(true)
+    expect(messages(withCreature({ cr: 'high' })).join(' | ')).toContain('cr must be')
   })
 })
