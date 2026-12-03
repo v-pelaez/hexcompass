@@ -44,3 +44,8 @@ __screenshots__/
 .data
 .nitro
 .cache
+
+# Env files (secrets)
+.env
+.env.*
+!.env.example
