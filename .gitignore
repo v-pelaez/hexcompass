@@ -49,3 +49,6 @@ __screenshots__/
 .env
 .env.*
 !.env.example
+
+# Local link to the planning app; never committed
+agora.json
