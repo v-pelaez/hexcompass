@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { quote as computeQuote, type PricingSelection, type Quote } from '~~/core/pricing'
-import { cleanSelection, defaultPriceState, parseNumber, priceStateSchema, pricingFile, STEPS } from './priceState'
+import { cleanSelection, customGroups, MAX_CUSTOM, defaultPriceState, parseMultiplier, parseNumber, priceStateSchema, pricingFile, STEPS } from './priceState'
 
 const { t, locale } = useI18n()
 const state = useToolState('prices', undefined, {
@@ -9,7 +9,7 @@ const state = useToolState('prices', undefined, {
   label: t('prices.stateLabel'),
 })
 
-const groups = pricingFile.groups
+const fileGroups = pricingFile.groups
 const lang = computed(() => (locale.value === 'es' ? 'es' : 'en'))
 const data = state.data
 
@@ -25,16 +25,28 @@ const stepValue = computed(() => {
 const baseError = computed(() => (baseValue.value === undefined ? t('prices.errors.base') : ''))
 const ratioError = computed(() => (ratioValue.value === undefined ? t('prices.errors.sellRatio') : ''))
 
+const custom = computed(() => customGroups(data.value.custom, { en: t('prices.custom.group'), es: t('prices.custom.group') }))
+// Los modificadores del archivo de datos más los propios, para calcular y para el desglose
+const groups = computed(() => [...fileGroups, ...custom.value.groups])
+const selection = computed(() => cleanSelection(data.value.selection as PricingSelection, fileGroups))
+
 const quote = computed<Quote | null>(() => {
   if (baseValue.value === undefined || ratioValue.value === undefined || stepValue.value === undefined) return null
   return computeQuote(
     { base: baseValue.value, sellRatio: ratioValue.value, step: stepValue.value },
-    groups,
-    cleanSelection(data.value.selection as PricingSelection, groups),
+    groups.value,
+    { ...selection.value, ...custom.value.selection },
   )
 })
 
-const selection = computed(() => cleanSelection(data.value.selection as PricingSelection, groups))
+function addCustom() {
+  if (data.value.custom.length >= MAX_CUSTOM) return
+  data.value.custom.push({ id: data.value.nextCustomId++, name: '', buy: '1', sell: '1' })
+}
+function removeCustom(index: number) {
+  data.value.custom.splice(index, 1)
+}
+const multiplierLabel = (option: { buyMultiplier: number, sellMultiplier: number }) => t('prices.multipliers', { buy: option.buyMultiplier, sell: option.sellMultiplier })
 const chosen = (groupId: string, fallback?: string) => (selection.value[groupId] as string | undefined) ?? fallback
 function setOption(groupId: string, value: string | boolean) {
   data.value.selection = { ...data.value.selection, [groupId]: value }
@@ -49,7 +61,8 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
   <ToolPage
     :title="t('tools.prices.name')"
     :lead="t('tools.prices.description')"
-    audience-key="nav.players"
+    audience-key="audience.both"
+    tool-id="prices"
     :import-error="state.importError.value"
     :reset-label="t('prices.stateLabel')"
     @export="state.exportJson"
@@ -80,7 +93,7 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             :class="inputClass"
             data-testid="base"
           >
-          <p v-if="baseError" id="price-base-error" role="alert" class="text-sm text-danger" data-testid="base-error">{{ baseError }}</p>
+          <p v-if="baseError" id="price-base-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="base-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ baseError }}</p>
         </div>
         <div>
           <label for="price-currency" class="block text-sm text-muted">{{ t('prices.currency') }}</label>
@@ -99,7 +112,7 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             :class="inputClass"
             data-testid="sell-ratio"
           >
-          <p v-if="ratioError" id="price-ratio-error" role="alert" class="text-sm text-danger" data-testid="ratio-error">{{ ratioError }}</p>
+          <p v-if="ratioError" id="price-ratio-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="ratio-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ ratioError }}</p>
         </div>
         <div>
           <label for="price-step" class="block text-sm text-muted">{{ t('prices.step') }}</label>
@@ -109,8 +122,9 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
         </div>
       </div>
 
-      <fieldset v-for="group in groups" :key="group.id" class="space-y-2">
-        <legend class="mb-1 font-semibold">{{ name(group.names) }}</legend>
+      <fieldset v-for="group in fileGroups" :key="group.id" class="space-y-2" :aria-describedby="group.description ? `price-help-${group.id}` : undefined">
+        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="prices" :size="18" class="shrink-0 text-accent-ink" />{{ name(group.names) }}</legend>
+        <p v-if="group.description" :id="`price-help-${group.id}`" class="text-sm text-muted" :data-testid="`help-${group.id}`">{{ name(group.description) }}</p>
         <label v-if="group.kind === 'toggle'" :class="optionClass">
           <input
             type="checkbox"
@@ -120,6 +134,7 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             @change="setOption(group.id, ($event.target as HTMLInputElement).checked)"
           >
           {{ name(group.options[0]!.names) }}
+          <span class="ml-auto text-sm text-muted">{{ multiplierLabel(group.options[0]!) }}</span>
         </label>
         <div v-else class="flex flex-wrap gap-2">
           <label v-for="option in group.options" :key="option.id" :class="optionClass">
@@ -132,8 +147,51 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
               @change="setOption(group.id, option.id)"
             >
             {{ name(option.names) }}
+            <span class="text-sm text-muted">{{ multiplierLabel(option) }}</span>
           </label>
         </div>
+      </fieldset>
+
+      <fieldset class="space-y-2" aria-describedby="price-custom-help">
+        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="plus" :size="18" class="shrink-0 text-accent-ink" />{{ t('prices.custom.title') }}</legend>
+        <p id="price-custom-help" class="text-sm text-muted">{{ t('prices.custom.help') }}</p>
+        <ul class="space-y-2" data-testid="custom-list">
+          <li v-for="(item, index) in data.custom" :key="item.id" class="grid gap-2 rounded-xl border border-line bg-raised p-3 sm:grid-cols-[1fr_7rem_7rem_auto]" data-testid="custom-item">
+            <div>
+              <label :for="`custom-name-${item.id}`" class="block text-sm text-muted">{{ t('prices.custom.name') }}</label>
+              <input :id="`custom-name-${item.id}`" v-model="item.name" type="text" autocomplete="off" :class="inputClass" data-testid="custom-name">
+            </div>
+            <div>
+              <label :for="`custom-buy-${item.id}`" class="block text-sm text-muted">{{ t('prices.custom.buy') }}</label>
+              <input
+                :id="`custom-buy-${item.id}`"
+                v-model="item.buy"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                :aria-invalid="parseMultiplier(item.buy) === undefined ? 'true' : undefined"
+                :class="inputClass"
+                data-testid="custom-buy"
+              >
+            </div>
+            <div>
+              <label :for="`custom-sell-${item.id}`" class="block text-sm text-muted">{{ t('prices.custom.sell') }}</label>
+              <input
+                :id="`custom-sell-${item.id}`"
+                v-model="item.sell"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                :aria-invalid="parseMultiplier(item.sell) === undefined ? 'true' : undefined"
+                :class="inputClass"
+                data-testid="custom-sell"
+              >
+            </div>
+            <button type="button" :class="[optionClass, 'self-end justify-center text-sm font-medium hover:bg-panel']" :aria-label="t('prices.custom.remove', { n: index + 1 })" data-testid="custom-remove" @click="removeCustom(index)"><AppIcon name="trash-2" :size="16" class="shrink-0" />{{ t('prices.custom.removeText') }}</button>
+            <p v-if="parseMultiplier(item.buy) === undefined || parseMultiplier(item.sell) === undefined" role="alert" class="text-sm text-danger sm:col-span-4" data-testid="custom-error">{{ t('prices.custom.error') }}</p>
+          </li>
+        </ul>
+        <button type="button" :class="[optionClass, 'text-sm font-medium hover:bg-panel']" data-testid="add-custom" :disabled="data.custom.length >= MAX_CUSTOM" @click="addCustom"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('prices.custom.add') }}</button>
       </fieldset>
     </form>
   </ToolPage>

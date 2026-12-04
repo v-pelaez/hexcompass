@@ -3,16 +3,16 @@ import { siteConfig } from '~~/site.config'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const link = 'flex min-h-11 items-center hover:text-accent lg:min-h-0'
+const link = 'flex min-h-11 items-center hover:text-accent-ink lg:min-h-0'
 </script>
 
 <template>
   <footer class="border-t border-line bg-panel">
     <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
       <div>
-        <p class="flex items-center gap-2 font-serif text-lg font-semibold"><BrandMark />{{ siteConfig.brandName }}</p>
+        <p class="flex items-center gap-2 text-lg font-semibold"><BrandMark />{{ siteConfig.brandName }}</p>
         <p class="mt-2 text-sm text-muted">
-          <a :href="siteConfig.portfolioUrl" rel="noopener" class="hover:text-accent">{{ t('footer.madeBy') }}</a>
+          <a :href="siteConfig.portfolioUrl" rel="noopener" class="hover:text-accent-ink">{{ t('footer.madeBy') }}</a>
         </p>
       </div>
       <div>

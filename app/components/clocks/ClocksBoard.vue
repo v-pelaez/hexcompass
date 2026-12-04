@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { clampSegments, createClock, deleteClock, moveClock, MAX_SEGMENTS, MIN_SEGMENTS, type Clock } from '~~/core/clocks'
+import { clampSegments, createClock, deleteClock, moveClock, stepAll, MAX_SEGMENTS, MIN_SEGMENTS, type Clock } from '~~/core/clocks'
 import { clocksStateSchema, defaultClocksState, newClockId, PRESETS } from './clocksState'
 
 const { t } = useI18n()
@@ -24,7 +24,70 @@ function update(next: Clock) {
   data.value.clocks = data.value.clocks.map(clock => (clock.id === next.id ? next : clock))
 }
 
-const buttonClass = 'flex min-h-11 items-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
+const canAdvance = computed(() => data.value.clocks.some(clock => clock.filled < clock.segments))
+const canRewind = computed(() => data.value.clocks.some(clock => clock.filled > 0))
+
+// Orden mostrado: durante un arrastre es un borrador local; se guarda al soltar
+const draft = ref<Clock[] | null>(null)
+const dragId = ref<string | null>(null)
+const shown = computed(() => draft.value ?? data.value.clocks)
+const announcement = ref('')
+const listEl = ref<HTMLElement | null>(null)
+
+function focusHandle(id: string) {
+  nextTick(() => listEl.value?.querySelector<HTMLElement>(`[data-handle-for="${id}"]`)?.focus())
+}
+function nudge(clock: Clock, delta: -1 | 1) {
+  const from = data.value.clocks.findIndex(item => item.id === clock.id)
+  const to = from + delta
+  if (to < 0 || to >= data.value.clocks.length) return
+  data.value.clocks = moveClock(data.value.clocks, from, to)
+  announcement.value = t('clocks.moved', { name: clock.name, position: to + 1, total: data.value.clocks.length })
+  focusHandle(clock.id)
+}
+const onPointerUp = () => dragEnd(true)
+const onPointerCancel = () => dragEnd(false)
+function stopListening() {
+  window.removeEventListener('pointermove', dragMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', onPointerCancel)
+}
+function dragStart(clock: Clock) {
+  dragId.value = clock.id
+  draft.value = [...data.value.clocks]
+  // Se escucha en window para seguir el arrastre aunque el puntero salga del asa o el <li> cambie de sitio
+  window.addEventListener('pointermove', dragMove)
+  window.addEventListener('pointerup', onPointerUp)
+  window.addEventListener('pointercancel', onPointerCancel)
+}
+onBeforeUnmount(stopListening)
+function dragMove(event: PointerEvent) {
+  const id = dragId.value
+  const list = draft.value
+  if (!id || !list || !listEl.value) return
+  const rects = [...listEl.value.querySelectorAll<HTMLElement>('[data-clock-id]')].map(el => el.getBoundingClientRect())
+  if (rects.length !== list.length) return
+  // El reloj destino es aquel cuya franja vertical contiene el puntero (o el extremo más cercano)
+  let to = rects.findIndex(rect => event.clientY < rect.bottom)
+  if (to < 0) to = rects.length - 1
+  const from = list.findIndex(clock => clock.id === id)
+  if (to !== from) draft.value = moveClock(list, from, to)
+}
+function dragEnd(commit: boolean) {
+  stopListening()
+  const id = dragId.value
+  const list = draft.value
+  dragId.value = null
+  draft.value = null
+  if (!id || !list) return
+  if (commit && list.some((clock, i) => clock.id !== data.value.clocks[i]?.id)) {
+    data.value.clocks = list
+    const clock = list.find(item => item.id === id)!
+    announcement.value = t('clocks.moved', { name: clock.name, position: list.indexOf(clock) + 1, total: list.length })
+  }
+}
+
+const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
 </script>
 
 <template>
@@ -32,6 +95,7 @@ const buttonClass = 'flex min-h-11 items-center rounded-lg border border-line bg
     :title="t('tools.progressClocks.name')"
     :lead="t('tools.progressClocks.description')"
     audience-key="nav.gms"
+    tool-id="progressClocks"
     :import-error="state.importError.value"
     :reset-label="t('clocks.stateLabel')"
     @export="state.exportJson"
@@ -41,8 +105,8 @@ const buttonClass = 'flex min-h-11 items-center rounded-lg border border-line bg
   >
     <div class="space-y-4">
       <fieldset class="flex flex-wrap items-end gap-2">
-        <legend class="mb-1 font-semibold">{{ t('clocks.addClock') }}</legend>
-        <button v-for="size in PRESETS" :key="size" type="button" :class="buttonClass" :data-testid="`add-${size}`" @click="add(size)">
+        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="plus" :size="18" class="shrink-0 text-accent-ink" />{{ t('clocks.addClock') }}</legend>
+        <button v-for="size in PRESETS" :key="size" type="button" :class="buttonClass" :data-testid="`add-${size}`" @click="add(size)"><AppIcon name="plus" :size="16" class="shrink-0" />
           {{ t('clocks.preset', { segments: size }) }}
         </button>
         <form class="flex items-end gap-2" novalidate @submit.prevent="addCustom">
@@ -59,23 +123,33 @@ const buttonClass = 'flex min-h-11 items-center rounded-lg border border-line bg
               data-testid="custom"
             >
           </div>
-          <button type="submit" :class="buttonClass" :disabled="!customValid" data-testid="add-custom">{{ t('clocks.addCustom') }}</button>
+          <button type="submit" :class="buttonClass" :disabled="!customValid" data-testid="add-custom"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('clocks.addCustom') }}</button>
         </form>
       </fieldset>
 
+      <div v-if="data.clocks.length > 0" class="flex flex-wrap gap-2">
+        <button type="button" :class="buttonClass" class="gap-2" :disabled="!canAdvance" data-testid="advance-all" @click="data.clocks = stepAll(data.clocks, 1)">
+          <AppIcon name="chevrons-up" :size="18" />{{ t('clocks.advanceAll') }}
+        </button>
+        <button type="button" :class="buttonClass" class="gap-2" :disabled="!canRewind" data-testid="rewind-all" @click="data.clocks = stepAll(data.clocks, -1)">
+          <AppIcon name="chevrons-down" :size="18" />{{ t('clocks.rewindAll') }}
+        </button>
+      </div>
+
       <p v-if="data.clocks.length === 0" class="text-muted" data-testid="empty">{{ t('clocks.empty') }}</p>
-      <ul v-else class="space-y-3">
+      <ul v-else ref="listEl" class="space-y-3">
         <ClocksClock
-          v-for="(clock, index) in data.clocks"
+          v-for="clock in shown"
           :key="clock.id"
           :clock="clock"
-          :index="index"
-          :count="data.clocks.length"
+          :dragging="dragId === clock.id"
           @update="update"
-          @move="data.clocks = moveClock(data.clocks, clock.id, $event)"
+          @nudge="nudge(clock, $event)"
+          @drag-start="dragStart(clock)"
           @delete="data.clocks = deleteClock(data.clocks, clock.id)"
         />
       </ul>
+      <p class="sr-only" role="status" aria-live="polite" data-testid="announcer">{{ announcement }}</p>
     </div>
   </ToolPage>
 </template>

@@ -9,8 +9,12 @@
     {
       "id": "settlement-size",
       "names": {
-        "en": "Settlement size",
-        "es": "Tamaño del asentamiento"
+        "en": "Size of the place",
+        "es": "Tamaño del lugar"
+      },
+      "description": {
+        "en": "Small places have few merchants: you pay more to buy and get less when you sell. Big cities have more competition and larger markets.",
+        "es": "Los lugares pequeños tienen pocos mercaderes: pagas más al comprar y recibes menos al vender. Las grandes ciudades tienen más competencia y mercados más grandes."
       },
       "kind": "single",
       "default": "town",
@@ -68,6 +72,10 @@
         "en": "Scarcity",
         "es": "Escasez"
       },
+      "description": {
+        "en": "How hard the item is to find. Scarce items cost more to buy and fetch more when sold.",
+        "es": "Lo difícil que es encontrar el objeto. Los objetos escasos cuestan más al comprarlos y se pagan mejor al venderlos."
+      },
       "kind": "single",
       "default": "common",
       "options": [
@@ -124,6 +132,10 @@
         "en": "Demand",
         "es": "Demanda"
       },
+      "description": {
+        "en": "How many people want the item right now. High demand raises both prices; low demand lowers them.",
+        "es": "Cuánta gente quiere el objeto ahora mismo. Con demanda alta suben ambos precios; con demanda baja, bajan."
+      },
       "kind": "single",
       "default": "normal",
       "options": [
@@ -162,6 +174,10 @@
         "en": "At war",
         "es": "En guerra"
       },
+      "description": {
+        "en": "Supplies go to the war effort, so goods cost more to buy and buyers pay more.",
+        "es": "Los suministros van al esfuerzo bélico, así que comprar sale más caro y los compradores pagan más."
+      },
       "kind": "toggle",
       "options": [
         {
@@ -181,6 +197,10 @@
         "en": "Trade route closed",
         "es": "Ruta comercial cortada"
       },
+      "description": {
+        "en": "Shipments can't arrive, so goods are costlier to buy and sell for more.",
+        "es": "Los envíos no llegan, así que comprar sale más caro y vender se paga mejor."
+      },
       "kind": "toggle",
       "options": [
         {
@@ -199,6 +219,10 @@
       "names": {
         "en": "Local reputation",
         "es": "Reputación local"
+      },
+      "description": {
+        "en": "How the locals see the party. Friendly merchants give discounts and better offers; hostile ones overcharge and lowball.",
+        "es": "Cómo ve la gente local al grupo. Los mercaderes amistosos dan descuentos y mejores ofertas; los hostiles cobran de más y pagan de menos."
       },
       "kind": "single",
       "default": "neutral",

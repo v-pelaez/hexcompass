@@ -54,7 +54,8 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
   <ToolPage
     :title="t('tools.scaleConverter.name')"
     :lead="t('tools.scaleConverter.description')"
-    audience-key="nav.players"
+    audience-key="audience.both"
+    tool-id="scaleConverter"
     :import-error="state.importError.value"
     :reset-label="t('converter.stateLabel')"
     @export="state.exportJson"
@@ -68,7 +69,7 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
 
     <form class="space-y-6" novalidate @submit.prevent>
       <fieldset class="space-y-2">
-        <legend class="mb-1 font-semibold">{{ t('converter.distance') }}</legend>
+        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="scale" :size="18" class="shrink-0 text-accent-ink" />{{ t('converter.distance') }}</legend>
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <label for="conv-value" class="block text-sm text-muted">{{ t('converter.value') }}</label>
@@ -83,7 +84,7 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
               :class="inputClass"
               data-testid="value"
             >
-            <p v-if="valueError" id="conv-value-error" role="alert" class="text-sm text-danger" data-testid="value-error">{{ valueError }}</p>
+            <p v-if="valueError" id="conv-value-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="value-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ valueError }}</p>
           </div>
           <div>
             <label for="conv-unit" class="block text-sm text-muted">{{ t('converter.unit') }}</label>
@@ -95,7 +96,7 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
       </fieldset>
 
       <fieldset class="space-y-2">
-        <legend class="mb-1 font-semibold">{{ t('converter.mapScale') }}</legend>
+        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="map" :size="18" class="shrink-0 text-accent-ink" />{{ t('converter.mapScale') }}</legend>
         <div class="grid gap-4 sm:grid-cols-3">
           <div>
             <label for="conv-preset" class="block text-sm text-muted">{{ t('converter.preset') }}</label>
@@ -118,7 +119,7 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
               data-testid="grid-size"
               @input="setGrid('gridSize', ($event.target as HTMLInputElement).value)"
             >
-            <p v-if="gridError" id="conv-grid-error" role="alert" class="text-sm text-danger" data-testid="grid-error">{{ gridError }}</p>
+            <p v-if="gridError" id="conv-grid-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="grid-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ gridError }}</p>
           </div>
           <div>
             <label for="conv-grid-unit" class="block text-sm text-muted">{{ t('converter.gridUnit') }}</label>
@@ -141,7 +142,7 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
               :class="inputClass"
               data-testid="cells"
             >
-            <p v-if="cellsError" id="conv-cells-error" role="alert" class="text-sm text-danger" data-testid="cells-error">{{ cellsError }}</p>
+            <p v-if="cellsError" id="conv-cells-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="cells-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ cellsError }}</p>
           </div>
           <div>
             <label for="conv-distance" class="block text-sm text-muted">{{ t('converter.distanceInput') }}</label>
@@ -156,7 +157,7 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
               :class="inputClass"
               data-testid="distance"
             >
-            <p v-if="distanceError" id="conv-distance-error" role="alert" class="text-sm text-danger" data-testid="distance-error">{{ distanceError }}</p>
+            <p v-if="distanceError" id="conv-distance-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="distance-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ distanceError }}</p>
           </div>
           <div>
             <label for="conv-distance-unit" class="block text-sm text-muted">{{ t('converter.unit') }}</label>

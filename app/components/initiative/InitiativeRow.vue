@@ -55,7 +55,7 @@ function setInitiative(event: Event) {
 }
 
 const inputClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'
-const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'
+const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-raised px-3'
 </script>
 
 <template>
@@ -81,7 +81,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'
           @change="setInitiative"
         >
       </label>
-      <button type="button" :class="buttonClass" :data-testid="`remove-${combatant.id}`" @click="emit('remove')">
+      <button type="button" :class="buttonClass" :data-testid="`remove-${combatant.id}`" @click="emit('remove')"><AppIcon name="x" :size="16" class="shrink-0" />
         {{ t('initiative.remove') }}<span class="sr-only"> {{ combatant.name }}</span>
       </button>
     </div>
@@ -114,7 +114,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'
           :aria-label="t('initiative.removeCondition', { name: conditionName(item.ref, item.custom) })"
           @click="emit('update', removeCondition(combatant, item.ref, item.custom))"
         >
-          &times;
+          <AppIcon name="x" :size="16" />
         </button>
       </li>
     </ul>
@@ -135,7 +135,7 @@ const buttonClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'
         <label :for="`${uid}-rounds`" class="block text-sm text-muted">{{ t('initiative.rounds') }}</label>
         <input :id="`${uid}-rounds`" v-model="rounds" type="text" inputmode="numeric" autocomplete="off" :class="`${inputClass} w-20`" :data-testid="`rounds-${combatant.id}`">
       </div>
-      <button type="button" :class="buttonClass" :data-testid="`add-condition-${combatant.id}`" @click="add">{{ t('initiative.addCondition') }}</button>
+      <button type="button" :class="buttonClass" :data-testid="`add-condition-${combatant.id}`" @click="add"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('initiative.addCondition') }}</button>
     </div>
   </li>
 </template>

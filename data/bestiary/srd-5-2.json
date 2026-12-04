@@ -1,0 +1,2979 @@
+{
+  "$schema": "../../schemas/bestiary.schema.json",
+  "id": "srd-5-2",
+  "systems": [
+    "dnd5e-2024"
+  ],
+  "attribution": {
+    "source": "System Reference Document 5.2",
+    "license": "CC-BY-4.0",
+    "url": "https://www.dndbeyond.com/srd",
+    "text": {
+      "en": "This work includes material from the System Reference Document 5.2, available under the Creative Commons Attribution 4.0 International License.",
+      "es": "Esta obra incluye material del System Reference Document 5.2, disponible bajo la licencia Creative Commons Atribución 4.0 Internacional."
+    }
+  },
+  "creatures": [
+    {
+      "id": "aboleth",
+      "name": {
+        "en": "Aboleth",
+        "es": "Aboleth"
+      },
+      "cr": "10",
+      "type": "aberration"
+    },
+    {
+      "id": "adult-black-dragon",
+      "name": {
+        "en": "Adult Black Dragon",
+        "es": "Dragón negro adulto"
+      },
+      "cr": "14",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-blue-dragon",
+      "name": {
+        "en": "Adult Blue Dragon",
+        "es": "Dragón azul adulto"
+      },
+      "cr": "16",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-brass-dragon",
+      "name": {
+        "en": "Adult Brass Dragon",
+        "es": "Dragón de latón adulto"
+      },
+      "cr": "13",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-bronze-dragon",
+      "name": {
+        "en": "Adult Bronze Dragon",
+        "es": "Dragón de bronce adulto"
+      },
+      "cr": "15",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-copper-dragon",
+      "name": {
+        "en": "Adult Copper Dragon",
+        "es": "Dragón de cobre adulto"
+      },
+      "cr": "14",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-gold-dragon",
+      "name": {
+        "en": "Adult Gold Dragon",
+        "es": "Dragón de oro adulto"
+      },
+      "cr": "17",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-green-dragon",
+      "name": {
+        "en": "Adult Green Dragon",
+        "es": "Dragón verde adulto"
+      },
+      "cr": "15",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-red-dragon",
+      "name": {
+        "en": "Adult Red Dragon",
+        "es": "Dragón rojo adulto"
+      },
+      "cr": "17",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-silver-dragon",
+      "name": {
+        "en": "Adult Silver Dragon",
+        "es": "Dragón de plata adulto"
+      },
+      "cr": "16",
+      "type": "dragon"
+    },
+    {
+      "id": "adult-white-dragon",
+      "name": {
+        "en": "Adult White Dragon",
+        "es": "Dragón blanco adulto"
+      },
+      "cr": "13",
+      "type": "dragon"
+    },
+    {
+      "id": "air-elemental",
+      "name": {
+        "en": "Air Elemental",
+        "es": "Elemental de aire"
+      },
+      "cr": "5",
+      "type": "elemental"
+    },
+    {
+      "id": "allosaurus",
+      "name": {
+        "en": "Allosaurus",
+        "es": "Alosaurio"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "ancient-black-dragon",
+      "name": {
+        "en": "Ancient Black Dragon",
+        "es": "Dragón negro anciano"
+      },
+      "cr": "21",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-blue-dragon",
+      "name": {
+        "en": "Ancient Blue Dragon",
+        "es": "Dragón azul anciano"
+      },
+      "cr": "23",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-brass-dragon",
+      "name": {
+        "en": "Ancient Brass Dragon",
+        "es": "Dragón de latón anciano"
+      },
+      "cr": "20",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-bronze-dragon",
+      "name": {
+        "en": "Ancient Bronze Dragon",
+        "es": "Dragón de bronce anciano"
+      },
+      "cr": "22",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-copper-dragon",
+      "name": {
+        "en": "Ancient Copper Dragon",
+        "es": "Dragón de cobre anciano"
+      },
+      "cr": "21",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-gold-dragon",
+      "name": {
+        "en": "Ancient Gold Dragon",
+        "es": "Dragón de oro anciano"
+      },
+      "cr": "24",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-green-dragon",
+      "name": {
+        "en": "Ancient Green Dragon",
+        "es": "Dragón verde anciano"
+      },
+      "cr": "22",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-red-dragon",
+      "name": {
+        "en": "Ancient Red Dragon",
+        "es": "Dragón rojo anciano"
+      },
+      "cr": "24",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-silver-dragon",
+      "name": {
+        "en": "Ancient Silver Dragon",
+        "es": "Dragón de plata anciano"
+      },
+      "cr": "23",
+      "type": "dragon"
+    },
+    {
+      "id": "ancient-white-dragon",
+      "name": {
+        "en": "Ancient White Dragon",
+        "es": "Dragón blanco anciano"
+      },
+      "cr": "20",
+      "type": "dragon"
+    },
+    {
+      "id": "animated-armor",
+      "name": {
+        "en": "Animated Armor",
+        "es": "Armadura animada"
+      },
+      "cr": "1",
+      "type": "construct"
+    },
+    {
+      "id": "animated-flying-sword",
+      "name": {
+        "en": "Animated Flying Sword",
+        "es": "Espada voladora animada"
+      },
+      "cr": "1/4",
+      "type": "construct"
+    },
+    {
+      "id": "animated-rug-of-smothering",
+      "name": {
+        "en": "Animated Rug of Smothering",
+        "es": "Alfombra asfixiante animada"
+      },
+      "cr": "2",
+      "type": "construct"
+    },
+    {
+      "id": "ankheg",
+      "name": {
+        "en": "Ankheg",
+        "es": "Ankheg"
+      },
+      "cr": "2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "ankylosaurus",
+      "name": {
+        "en": "Ankylosaurus",
+        "es": "Anquilosaurio"
+      },
+      "cr": "3",
+      "type": "beast"
+    },
+    {
+      "id": "ape",
+      "name": {
+        "en": "Ape",
+        "es": "Simio"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "archelon",
+      "name": {
+        "en": "Archelon",
+        "es": "Archelon"
+      },
+      "cr": "4",
+      "type": "beast"
+    },
+    {
+      "id": "archmage",
+      "name": {
+        "en": "Archmage",
+        "es": "Archimago"
+      },
+      "cr": "12",
+      "type": "humanoid"
+    },
+    {
+      "id": "assassin",
+      "name": {
+        "en": "Assassin",
+        "es": "Asesino"
+      },
+      "cr": "8",
+      "type": "humanoid"
+    },
+    {
+      "id": "awakened-shrub",
+      "name": {
+        "en": "Awakened Shrub",
+        "es": "Arbusto despierto"
+      },
+      "cr": "0",
+      "type": "plant"
+    },
+    {
+      "id": "awakened-tree",
+      "name": {
+        "en": "Awakened Tree",
+        "es": "Árbol despierto"
+      },
+      "cr": "2",
+      "type": "plant"
+    },
+    {
+      "id": "axe-beak",
+      "name": {
+        "en": "Axe Beak",
+        "es": "Pico hacha"
+      },
+      "cr": "1/4",
+      "type": "monstrosity"
+    },
+    {
+      "id": "azer-sentinel",
+      "name": {
+        "en": "Azer Sentinel",
+        "es": "Centinela azer"
+      },
+      "cr": "2",
+      "type": "elemental"
+    },
+    {
+      "id": "baboon",
+      "name": {
+        "en": "Baboon",
+        "es": "Babuino"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "badger",
+      "name": {
+        "en": "Badger",
+        "es": "Tejón"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "balor",
+      "name": {
+        "en": "Balor",
+        "es": "Balor"
+      },
+      "cr": "19",
+      "type": "fiend"
+    },
+    {
+      "id": "bandit",
+      "name": {
+        "en": "Bandit",
+        "es": "Bandido"
+      },
+      "cr": "1/8",
+      "type": "humanoid"
+    },
+    {
+      "id": "bandit-captain",
+      "name": {
+        "en": "Bandit Captain",
+        "es": "Capitán bandido"
+      },
+      "cr": "2",
+      "type": "humanoid"
+    },
+    {
+      "id": "barbed-devil",
+      "name": {
+        "en": "Barbed Devil",
+        "es": "Diablo barbado"
+      },
+      "cr": "5",
+      "type": "fiend"
+    },
+    {
+      "id": "basilisk",
+      "name": {
+        "en": "Basilisk",
+        "es": "Basilisco"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "bat",
+      "name": {
+        "en": "Bat",
+        "es": "Murciélago"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "bearded-devil",
+      "name": {
+        "en": "Bearded Devil",
+        "es": "Diablo barbudo"
+      },
+      "cr": "3",
+      "type": "fiend"
+    },
+    {
+      "id": "behir",
+      "name": {
+        "en": "Behir",
+        "es": "Behir"
+      },
+      "cr": "11",
+      "type": "monstrosity"
+    },
+    {
+      "id": "berserker",
+      "name": {
+        "en": "Berserker",
+        "es": "Berserker"
+      },
+      "cr": "2",
+      "type": "humanoid"
+    },
+    {
+      "id": "black-bear",
+      "name": {
+        "en": "Black Bear",
+        "es": "Oso negro"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "black-dragon-wyrmling",
+      "name": {
+        "en": "Black Dragon Wyrmling",
+        "es": "Cría de dragón negro"
+      },
+      "cr": "2",
+      "type": "dragon"
+    },
+    {
+      "id": "black-pudding",
+      "name": {
+        "en": "Black Pudding",
+        "es": "Pudin negro"
+      },
+      "cr": "4",
+      "type": "ooze"
+    },
+    {
+      "id": "blink-dog",
+      "name": {
+        "en": "Blink Dog",
+        "es": "Perro intermitente"
+      },
+      "cr": "1/4",
+      "type": "fey"
+    },
+    {
+      "id": "blood-hawk",
+      "name": {
+        "en": "Blood Hawk",
+        "es": "Halcón sangriento"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "blue-dragon-wyrmling",
+      "name": {
+        "en": "Blue Dragon Wyrmling",
+        "es": "Cría de dragón azul"
+      },
+      "cr": "3",
+      "type": "dragon"
+    },
+    {
+      "id": "boar",
+      "name": {
+        "en": "Boar",
+        "es": "Jabalí"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "bone-devil",
+      "name": {
+        "en": "Bone Devil",
+        "es": "Diablo de huesos"
+      },
+      "cr": "9",
+      "type": "fiend"
+    },
+    {
+      "id": "brass-dragon-wyrmling",
+      "name": {
+        "en": "Brass Dragon Wyrmling",
+        "es": "Cría de dragón de latón"
+      },
+      "cr": "1",
+      "type": "dragon"
+    },
+    {
+      "id": "bronze-dragon-wyrmling",
+      "name": {
+        "en": "Bronze Dragon Wyrmling",
+        "es": "Cría de dragón de bronce"
+      },
+      "cr": "2",
+      "type": "dragon"
+    },
+    {
+      "id": "brown-bear",
+      "name": {
+        "en": "Brown Bear",
+        "es": "Oso pardo"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "bugbear-stalker",
+      "name": {
+        "en": "Bugbear Stalker",
+        "es": "Osgo acechador"
+      },
+      "cr": "3",
+      "type": "fey"
+    },
+    {
+      "id": "bugbear-warrior",
+      "name": {
+        "en": "Bugbear Warrior",
+        "es": "Osgo guerrero"
+      },
+      "cr": "1",
+      "type": "fey"
+    },
+    {
+      "id": "bulette",
+      "name": {
+        "en": "Bulette",
+        "es": "Bulette"
+      },
+      "cr": "5",
+      "type": "monstrosity"
+    },
+    {
+      "id": "camel",
+      "name": {
+        "en": "Camel",
+        "es": "Camello"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "cat",
+      "name": {
+        "en": "Cat",
+        "es": "Gato"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "centaur-trooper",
+      "name": {
+        "en": "Centaur Trooper",
+        "es": "Soldado centauro"
+      },
+      "cr": "2",
+      "type": "fey"
+    },
+    {
+      "id": "chain-devil",
+      "name": {
+        "en": "Chain Devil",
+        "es": "Diablo de cadenas"
+      },
+      "cr": "8",
+      "type": "fiend"
+    },
+    {
+      "id": "chimera",
+      "name": {
+        "en": "Chimera",
+        "es": "Quimera"
+      },
+      "cr": "6",
+      "type": "monstrosity"
+    },
+    {
+      "id": "chuul",
+      "name": {
+        "en": "Chuul",
+        "es": "Chuul"
+      },
+      "cr": "4",
+      "type": "aberration"
+    },
+    {
+      "id": "clay-golem",
+      "name": {
+        "en": "Clay Golem",
+        "es": "Gólem de arcilla"
+      },
+      "cr": "9",
+      "type": "construct"
+    },
+    {
+      "id": "cloaker",
+      "name": {
+        "en": "Cloaker",
+        "es": "Capador"
+      },
+      "cr": "8",
+      "type": "aberration"
+    },
+    {
+      "id": "cloud-giant",
+      "name": {
+        "en": "Cloud Giant",
+        "es": "Gigante de las nubes"
+      },
+      "cr": "9",
+      "type": "giant"
+    },
+    {
+      "id": "cockatrice",
+      "name": {
+        "en": "Cockatrice",
+        "es": "Cocatriz"
+      },
+      "cr": "1/2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "commoner",
+      "name": {
+        "en": "Commoner",
+        "es": "Plebeyo"
+      },
+      "cr": "0",
+      "type": "humanoid"
+    },
+    {
+      "id": "constrictor-snake",
+      "name": {
+        "en": "Constrictor Snake",
+        "es": "Serpiente constrictora"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "copper-dragon-wyrmling",
+      "name": {
+        "en": "Copper Dragon Wyrmling",
+        "es": "Cría de dragón de cobre"
+      },
+      "cr": "1",
+      "type": "dragon"
+    },
+    {
+      "id": "couatl",
+      "name": {
+        "en": "Couatl",
+        "es": "Couatl"
+      },
+      "cr": "4",
+      "type": "celestial"
+    },
+    {
+      "id": "crab",
+      "name": {
+        "en": "Crab",
+        "es": "Cangrejo"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "crocodile",
+      "name": {
+        "en": "Crocodile",
+        "es": "Cocodrilo"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "cultist",
+      "name": {
+        "en": "Cultist",
+        "es": "Sectario"
+      },
+      "cr": "1/8",
+      "type": "humanoid"
+    },
+    {
+      "id": "cultist-fanatic",
+      "name": {
+        "en": "Cultist Fanatic",
+        "es": "Sectario fanático"
+      },
+      "cr": "2",
+      "type": "humanoid"
+    },
+    {
+      "id": "darkmantle",
+      "name": {
+        "en": "Darkmantle",
+        "es": "Manto oscuro"
+      },
+      "cr": "1/2",
+      "type": "aberration"
+    },
+    {
+      "id": "death-dog",
+      "name": {
+        "en": "Death Dog",
+        "es": "Perro de la muerte"
+      },
+      "cr": "1",
+      "type": "monstrosity"
+    },
+    {
+      "id": "deer",
+      "name": {
+        "en": "Deer",
+        "es": "Ciervo"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "deva",
+      "name": {
+        "en": "Deva",
+        "es": "Deva"
+      },
+      "cr": "10",
+      "type": "celestial"
+    },
+    {
+      "id": "dire-wolf",
+      "name": {
+        "en": "Dire Wolf",
+        "es": "Lobo terrible"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "djinni",
+      "name": {
+        "en": "Djinni",
+        "es": "Djinn"
+      },
+      "cr": "11",
+      "type": "elemental"
+    },
+    {
+      "id": "doppelganger",
+      "name": {
+        "en": "Doppelganger",
+        "es": "Doppelgänger"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "draft-horse",
+      "name": {
+        "en": "Draft Horse",
+        "es": "Caballo de tiro"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "dragon-turtle",
+      "name": {
+        "en": "Dragon Turtle",
+        "es": "Tortuga dragón"
+      },
+      "cr": "17",
+      "type": "dragon"
+    },
+    {
+      "id": "dretch",
+      "name": {
+        "en": "Dretch",
+        "es": "Dretch"
+      },
+      "cr": "1/4",
+      "type": "fiend"
+    },
+    {
+      "id": "drider",
+      "name": {
+        "en": "Drider",
+        "es": "Drider"
+      },
+      "cr": "6",
+      "type": "monstrosity"
+    },
+    {
+      "id": "druid",
+      "name": {
+        "en": "Druid",
+        "es": "Druida"
+      },
+      "cr": "2",
+      "type": "humanoid"
+    },
+    {
+      "id": "dryad",
+      "name": {
+        "en": "Dryad",
+        "es": "Dríada"
+      },
+      "cr": "1",
+      "type": "fey"
+    },
+    {
+      "id": "dust-mephit",
+      "name": {
+        "en": "Dust Mephit",
+        "es": "Mefit de polvo"
+      },
+      "cr": "1/2",
+      "type": "elemental"
+    },
+    {
+      "id": "eagle",
+      "name": {
+        "en": "Eagle",
+        "es": "Águila"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "earth-elemental",
+      "name": {
+        "en": "Earth Elemental",
+        "es": "Elemental de tierra"
+      },
+      "cr": "5",
+      "type": "elemental"
+    },
+    {
+      "id": "efreeti",
+      "name": {
+        "en": "Efreeti",
+        "es": "Efrit"
+      },
+      "cr": "11",
+      "type": "elemental"
+    },
+    {
+      "id": "elephant",
+      "name": {
+        "en": "Elephant",
+        "es": "Elefante"
+      },
+      "cr": "4",
+      "type": "beast"
+    },
+    {
+      "id": "elk",
+      "name": {
+        "en": "Elk",
+        "es": "Alce"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "erinyes",
+      "name": {
+        "en": "Erinyes",
+        "es": "Erinias"
+      },
+      "cr": "12",
+      "type": "fiend"
+    },
+    {
+      "id": "ettercap",
+      "name": {
+        "en": "Ettercap",
+        "es": "Ettercap"
+      },
+      "cr": "2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "ettin",
+      "name": {
+        "en": "Ettin",
+        "es": "Ettin"
+      },
+      "cr": "4",
+      "type": "giant"
+    },
+    {
+      "id": "fire-elemental",
+      "name": {
+        "en": "Fire Elemental",
+        "es": "Elemental de fuego"
+      },
+      "cr": "5",
+      "type": "elemental"
+    },
+    {
+      "id": "fire-giant",
+      "name": {
+        "en": "Fire Giant",
+        "es": "Gigante de fuego"
+      },
+      "cr": "9",
+      "type": "giant"
+    },
+    {
+      "id": "flesh-golem",
+      "name": {
+        "en": "Flesh Golem",
+        "es": "Gólem de carne"
+      },
+      "cr": "5",
+      "type": "construct"
+    },
+    {
+      "id": "flying-snake",
+      "name": {
+        "en": "Flying Snake",
+        "es": "Serpiente voladora"
+      },
+      "cr": "1/8",
+      "type": "monstrosity"
+    },
+    {
+      "id": "frog",
+      "name": {
+        "en": "Frog",
+        "es": "Rana"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "frost-giant",
+      "name": {
+        "en": "Frost Giant",
+        "es": "Gigante de escarcha"
+      },
+      "cr": "8",
+      "type": "giant"
+    },
+    {
+      "id": "gargoyle",
+      "name": {
+        "en": "Gargoyle",
+        "es": "Gárgola"
+      },
+      "cr": "2",
+      "type": "elemental"
+    },
+    {
+      "id": "gelatinous-cube",
+      "name": {
+        "en": "Gelatinous Cube",
+        "es": "Cubo gelatinoso"
+      },
+      "cr": "2",
+      "type": "ooze"
+    },
+    {
+      "id": "ghast",
+      "name": {
+        "en": "Ghast",
+        "es": "Necrófago maldito"
+      },
+      "cr": "2",
+      "type": "undead"
+    },
+    {
+      "id": "ghost",
+      "name": {
+        "en": "Ghost",
+        "es": "Fantasma"
+      },
+      "cr": "4",
+      "type": "undead"
+    },
+    {
+      "id": "ghoul",
+      "name": {
+        "en": "Ghoul",
+        "es": "Necrófago"
+      },
+      "cr": "1",
+      "type": "undead"
+    },
+    {
+      "id": "giant-ape",
+      "name": {
+        "en": "Giant Ape",
+        "es": "Simio gigante"
+      },
+      "cr": "7",
+      "type": "beast"
+    },
+    {
+      "id": "giant-badger",
+      "name": {
+        "en": "Giant Badger",
+        "es": "Tejón gigante"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "giant-bat",
+      "name": {
+        "en": "Giant Bat",
+        "es": "Murciélago gigante"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "giant-boar",
+      "name": {
+        "en": "Giant Boar",
+        "es": "Jabalí gigante"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "giant-centipede",
+      "name": {
+        "en": "Giant Centipede",
+        "es": "Ciempiés gigante"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "giant-constrictor-snake",
+      "name": {
+        "en": "Giant Constrictor Snake",
+        "es": "Serpiente constrictora gigante"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "giant-crab",
+      "name": {
+        "en": "Giant Crab",
+        "es": "Cangrejo gigante"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "giant-crocodile",
+      "name": {
+        "en": "Giant Crocodile",
+        "es": "Cocodrilo gigante"
+      },
+      "cr": "5",
+      "type": "beast"
+    },
+    {
+      "id": "giant-eagle",
+      "name": {
+        "en": "Giant Eagle",
+        "es": "Águila gigante"
+      },
+      "cr": "1",
+      "type": "celestial"
+    },
+    {
+      "id": "giant-elk",
+      "name": {
+        "en": "Giant Elk",
+        "es": "Alce gigante"
+      },
+      "cr": "2",
+      "type": "celestial"
+    },
+    {
+      "id": "giant-fire-beetle",
+      "name": {
+        "en": "Giant Fire Beetle",
+        "es": "Escarabajo de fuego gigante"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "giant-frog",
+      "name": {
+        "en": "Giant Frog",
+        "es": "Rana gigante"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "giant-goat",
+      "name": {
+        "en": "Giant Goat",
+        "es": "Cabra gigante"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "giant-hyena",
+      "name": {
+        "en": "Giant Hyena",
+        "es": "Hiena gigante"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "giant-lizard",
+      "name": {
+        "en": "Giant Lizard",
+        "es": "Lagarto gigante"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "giant-octopus",
+      "name": {
+        "en": "Giant Octopus",
+        "es": "Pulpo gigante"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "giant-owl",
+      "name": {
+        "en": "Giant Owl",
+        "es": "Búho gigante"
+      },
+      "cr": "1/4",
+      "type": "celestial"
+    },
+    {
+      "id": "giant-rat",
+      "name": {
+        "en": "Giant Rat",
+        "es": "Rata gigante"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "giant-scorpion",
+      "name": {
+        "en": "Giant Scorpion",
+        "es": "Escorpión gigante"
+      },
+      "cr": "3",
+      "type": "beast"
+    },
+    {
+      "id": "giant-seahorse",
+      "name": {
+        "en": "Giant Seahorse",
+        "es": "Caballito de mar gigante"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "giant-shark",
+      "name": {
+        "en": "Giant Shark",
+        "es": "Tiburón gigante"
+      },
+      "cr": "5",
+      "type": "beast"
+    },
+    {
+      "id": "giant-spider",
+      "name": {
+        "en": "Giant Spider",
+        "es": "Araña gigante"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "giant-toad",
+      "name": {
+        "en": "Giant Toad",
+        "es": "Sapo gigante"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "giant-venomous-snake",
+      "name": {
+        "en": "Giant Venomous Snake",
+        "es": "Serpiente venenosa gigante"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "giant-vulture",
+      "name": {
+        "en": "Giant Vulture",
+        "es": "Buitre gigante"
+      },
+      "cr": "1",
+      "type": "monstrosity"
+    },
+    {
+      "id": "giant-wasp",
+      "name": {
+        "en": "Giant Wasp",
+        "es": "Avispa gigante"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "giant-weasel",
+      "name": {
+        "en": "Giant Weasel",
+        "es": "Comadreja gigante"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "giant-wolf-spider",
+      "name": {
+        "en": "Giant Wolf Spider",
+        "es": "Araña lobo gigante"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "gibbering-mouther",
+      "name": {
+        "en": "Gibbering Mouther",
+        "es": "Bocazas balbuceante"
+      },
+      "cr": "2",
+      "type": "aberration"
+    },
+    {
+      "id": "glabrezu",
+      "name": {
+        "en": "Glabrezu",
+        "es": "Glabrezu"
+      },
+      "cr": "9",
+      "type": "fiend"
+    },
+    {
+      "id": "gladiator",
+      "name": {
+        "en": "Gladiator",
+        "es": "Gladiador"
+      },
+      "cr": "5",
+      "type": "humanoid"
+    },
+    {
+      "id": "gnoll-warrior",
+      "name": {
+        "en": "Gnoll Warrior",
+        "es": "Gnoll guerrero"
+      },
+      "cr": "1/2",
+      "type": "fiend"
+    },
+    {
+      "id": "goat",
+      "name": {
+        "en": "Goat",
+        "es": "Cabra"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "goblin-boss",
+      "name": {
+        "en": "Goblin Boss",
+        "es": "Jefe goblin"
+      },
+      "cr": "1",
+      "type": "fey"
+    },
+    {
+      "id": "goblin-minion",
+      "name": {
+        "en": "Goblin Minion",
+        "es": "Goblin secuaz"
+      },
+      "cr": "1/8",
+      "type": "fey"
+    },
+    {
+      "id": "goblin-warrior",
+      "name": {
+        "en": "Goblin Warrior",
+        "es": "Goblin guerrero"
+      },
+      "cr": "1/4",
+      "type": "fey"
+    },
+    {
+      "id": "gold-dragon-wyrmling",
+      "name": {
+        "en": "Gold Dragon Wyrmling",
+        "es": "Cría de dragón de oro"
+      },
+      "cr": "3",
+      "type": "dragon"
+    },
+    {
+      "id": "gorgon",
+      "name": {
+        "en": "Gorgon",
+        "es": "Gorgona"
+      },
+      "cr": "5",
+      "type": "construct"
+    },
+    {
+      "id": "gray-ooze",
+      "name": {
+        "en": "Gray Ooze",
+        "es": "Cieno gris"
+      },
+      "cr": "1/2",
+      "type": "ooze"
+    },
+    {
+      "id": "green-dragon-wyrmling",
+      "name": {
+        "en": "Green Dragon Wyrmling",
+        "es": "Cría de dragón verde"
+      },
+      "cr": "2",
+      "type": "dragon"
+    },
+    {
+      "id": "green-hag",
+      "name": {
+        "en": "Green Hag",
+        "es": "Bruja verde"
+      },
+      "cr": "3",
+      "type": "fey"
+    },
+    {
+      "id": "grick",
+      "name": {
+        "en": "Grick",
+        "es": "Grick"
+      },
+      "cr": "2",
+      "type": "aberration"
+    },
+    {
+      "id": "griffon",
+      "name": {
+        "en": "Griffon",
+        "es": "Grifo"
+      },
+      "cr": "2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "grimlock",
+      "name": {
+        "en": "Grimlock",
+        "es": "Grimlock"
+      },
+      "cr": "1/4",
+      "type": "aberration"
+    },
+    {
+      "id": "guard",
+      "name": {
+        "en": "Guard",
+        "es": "Guardia"
+      },
+      "cr": "1/8",
+      "type": "humanoid"
+    },
+    {
+      "id": "guard-captain",
+      "name": {
+        "en": "Guard Captain",
+        "es": "Capitán de la guardia"
+      },
+      "cr": "4",
+      "type": "humanoid"
+    },
+    {
+      "id": "guardian-naga",
+      "name": {
+        "en": "Guardian Naga",
+        "es": "Naga guardiana"
+      },
+      "cr": "10",
+      "type": "celestial"
+    },
+    {
+      "id": "half-dragon",
+      "name": {
+        "en": "Half-Dragon",
+        "es": "Semidragón"
+      },
+      "cr": "5",
+      "type": "dragon"
+    },
+    {
+      "id": "harpy",
+      "name": {
+        "en": "Harpy",
+        "es": "Arpía"
+      },
+      "cr": "1",
+      "type": "monstrosity"
+    },
+    {
+      "id": "hawk",
+      "name": {
+        "en": "Hawk",
+        "es": "Halcón"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "hell-hound",
+      "name": {
+        "en": "Hell Hound",
+        "es": "Perro infernal"
+      },
+      "cr": "3",
+      "type": "fiend"
+    },
+    {
+      "id": "hezrou",
+      "name": {
+        "en": "Hezrou",
+        "es": "Hezrou"
+      },
+      "cr": "8",
+      "type": "fiend"
+    },
+    {
+      "id": "hill-giant",
+      "name": {
+        "en": "Hill Giant",
+        "es": "Gigante de las colinas"
+      },
+      "cr": "5",
+      "type": "giant"
+    },
+    {
+      "id": "hippogriff",
+      "name": {
+        "en": "Hippogriff",
+        "es": "Hipogrifo"
+      },
+      "cr": "1",
+      "type": "monstrosity"
+    },
+    {
+      "id": "hippopotamus",
+      "name": {
+        "en": "Hippopotamus",
+        "es": "Hipopótamo"
+      },
+      "cr": "4",
+      "type": "beast"
+    },
+    {
+      "id": "hobgoblin-captain",
+      "name": {
+        "en": "Hobgoblin Captain",
+        "es": "Capitán hobgoblin"
+      },
+      "cr": "3",
+      "type": "fey"
+    },
+    {
+      "id": "hobgoblin-warrior",
+      "name": {
+        "en": "Hobgoblin Warrior",
+        "es": "Hobgoblin guerrero"
+      },
+      "cr": "1/2",
+      "type": "fey"
+    },
+    {
+      "id": "homunculus",
+      "name": {
+        "en": "Homunculus",
+        "es": "Homúnculo"
+      },
+      "cr": "0",
+      "type": "construct"
+    },
+    {
+      "id": "horned-devil",
+      "name": {
+        "en": "Horned Devil",
+        "es": "Diablo cornudo"
+      },
+      "cr": "11",
+      "type": "fiend"
+    },
+    {
+      "id": "hunter-shark",
+      "name": {
+        "en": "Hunter Shark",
+        "es": "Tiburón cazador"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "hydra",
+      "name": {
+        "en": "Hydra",
+        "es": "Hidra"
+      },
+      "cr": "8",
+      "type": "monstrosity"
+    },
+    {
+      "id": "hyena",
+      "name": {
+        "en": "Hyena",
+        "es": "Hiena"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "ice-devil",
+      "name": {
+        "en": "Ice Devil",
+        "es": "Diablo de hielo"
+      },
+      "cr": "14",
+      "type": "fiend"
+    },
+    {
+      "id": "ice-mephit",
+      "name": {
+        "en": "Ice Mephit",
+        "es": "Mefit de hielo"
+      },
+      "cr": "1/2",
+      "type": "elemental"
+    },
+    {
+      "id": "imp",
+      "name": {
+        "en": "Imp",
+        "es": "Diablillo"
+      },
+      "cr": "1",
+      "type": "fiend"
+    },
+    {
+      "id": "incubus",
+      "name": {
+        "en": "Incubus",
+        "es": "Íncubo"
+      },
+      "cr": "4",
+      "type": "fiend"
+    },
+    {
+      "id": "invisible-stalker",
+      "name": {
+        "en": "Invisible Stalker",
+        "es": "Acechador invisible"
+      },
+      "cr": "6",
+      "type": "elemental"
+    },
+    {
+      "id": "iron-golem",
+      "name": {
+        "en": "Iron Golem",
+        "es": "Gólem de hierro"
+      },
+      "cr": "16",
+      "type": "construct"
+    },
+    {
+      "id": "jackal",
+      "name": {
+        "en": "Jackal",
+        "es": "Chacal"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "killer-whale",
+      "name": {
+        "en": "Killer Whale",
+        "es": "Orca"
+      },
+      "cr": "3",
+      "type": "beast"
+    },
+    {
+      "id": "knight",
+      "name": {
+        "en": "Knight",
+        "es": "Caballero"
+      },
+      "cr": "3",
+      "type": "humanoid"
+    },
+    {
+      "id": "kobold-warrior",
+      "name": {
+        "en": "Kobold Warrior",
+        "es": "Kobold guerrero"
+      },
+      "cr": "1/8",
+      "type": "dragon"
+    },
+    {
+      "id": "kraken",
+      "name": {
+        "en": "Kraken",
+        "es": "Kraken"
+      },
+      "cr": "23",
+      "type": "monstrosity"
+    },
+    {
+      "id": "lamia",
+      "name": {
+        "en": "Lamia",
+        "es": "Lamia"
+      },
+      "cr": "4",
+      "type": "fiend"
+    },
+    {
+      "id": "lemure",
+      "name": {
+        "en": "Lemure",
+        "es": "Lémur"
+      },
+      "cr": "0",
+      "type": "fiend"
+    },
+    {
+      "id": "lich",
+      "name": {
+        "en": "Lich",
+        "es": "Lich"
+      },
+      "cr": "21",
+      "type": "undead"
+    },
+    {
+      "id": "lion",
+      "name": {
+        "en": "Lion",
+        "es": "León"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "lizard",
+      "name": {
+        "en": "Lizard",
+        "es": "Lagarto"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "mage",
+      "name": {
+        "en": "Mage",
+        "es": "Mago"
+      },
+      "cr": "6",
+      "type": "humanoid"
+    },
+    {
+      "id": "magma-mephit",
+      "name": {
+        "en": "Magma Mephit",
+        "es": "Mefit de magma"
+      },
+      "cr": "1/2",
+      "type": "elemental"
+    },
+    {
+      "id": "magmin",
+      "name": {
+        "en": "Magmin",
+        "es": "Magmin"
+      },
+      "cr": "1/2",
+      "type": "elemental"
+    },
+    {
+      "id": "mammoth",
+      "name": {
+        "en": "Mammoth",
+        "es": "Mamut"
+      },
+      "cr": "6",
+      "type": "beast"
+    },
+    {
+      "id": "manticore",
+      "name": {
+        "en": "Manticore",
+        "es": "Mantícora"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "marilith",
+      "name": {
+        "en": "Marilith",
+        "es": "Marilith"
+      },
+      "cr": "16",
+      "type": "fiend"
+    },
+    {
+      "id": "mastiff",
+      "name": {
+        "en": "Mastiff",
+        "es": "Mastín"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "medusa",
+      "name": {
+        "en": "Medusa",
+        "es": "Medusa"
+      },
+      "cr": "6",
+      "type": "monstrosity"
+    },
+    {
+      "id": "merfolk-skirmisher",
+      "name": {
+        "en": "Merfolk Skirmisher",
+        "es": "Tritón hostigador"
+      },
+      "cr": "1/8",
+      "type": "elemental"
+    },
+    {
+      "id": "merrow",
+      "name": {
+        "en": "Merrow",
+        "es": "Merrow"
+      },
+      "cr": "2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "mimic",
+      "name": {
+        "en": "Mimic",
+        "es": "Mímico"
+      },
+      "cr": "2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "minotaur-of-baphomet",
+      "name": {
+        "en": "Minotaur of Baphomet",
+        "es": "Minotauro de Baphomet"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "minotaur-skeleton",
+      "name": {
+        "en": "Minotaur Skeleton",
+        "es": "Esqueleto de minotauro"
+      },
+      "cr": "2",
+      "type": "undead"
+    },
+    {
+      "id": "mule",
+      "name": {
+        "en": "Mule",
+        "es": "Mula"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "mummy",
+      "name": {
+        "en": "Mummy",
+        "es": "Momia"
+      },
+      "cr": "3",
+      "type": "undead"
+    },
+    {
+      "id": "mummy-lord",
+      "name": {
+        "en": "Mummy Lord",
+        "es": "Señor momia"
+      },
+      "cr": "15",
+      "type": "undead"
+    },
+    {
+      "id": "nalfeshnee",
+      "name": {
+        "en": "Nalfeshnee",
+        "es": "Nalfeshnee"
+      },
+      "cr": "13",
+      "type": "fiend"
+    },
+    {
+      "id": "night-hag",
+      "name": {
+        "en": "Night Hag",
+        "es": "Bruja nocturna"
+      },
+      "cr": "5",
+      "type": "fiend"
+    },
+    {
+      "id": "nightmare",
+      "name": {
+        "en": "Nightmare",
+        "es": "Pesadilla"
+      },
+      "cr": "3",
+      "type": "fiend"
+    },
+    {
+      "id": "noble",
+      "name": {
+        "en": "Noble",
+        "es": "Noble"
+      },
+      "cr": "1/8",
+      "type": "humanoid"
+    },
+    {
+      "id": "ochre-jelly",
+      "name": {
+        "en": "Ochre Jelly",
+        "es": "Gelatina ocre"
+      },
+      "cr": "2",
+      "type": "ooze"
+    },
+    {
+      "id": "ogre",
+      "name": {
+        "en": "Ogre",
+        "es": "Ogro"
+      },
+      "cr": "2",
+      "type": "giant"
+    },
+    {
+      "id": "ogre-zombie",
+      "name": {
+        "en": "Ogre Zombie",
+        "es": "Zombi de ogro"
+      },
+      "cr": "2",
+      "type": "undead"
+    },
+    {
+      "id": "oni",
+      "name": {
+        "en": "Oni",
+        "es": "Oni"
+      },
+      "cr": "7",
+      "type": "fiend"
+    },
+    {
+      "id": "otyugh",
+      "name": {
+        "en": "Otyugh",
+        "es": "Otyugh"
+      },
+      "cr": "5",
+      "type": "aberration"
+    },
+    {
+      "id": "owl",
+      "name": {
+        "en": "Owl",
+        "es": "Búho"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "owlbear",
+      "name": {
+        "en": "Owlbear",
+        "es": "Osolecho"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "panther",
+      "name": {
+        "en": "Panther",
+        "es": "Pantera"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "pegasus",
+      "name": {
+        "en": "Pegasus",
+        "es": "Pegaso"
+      },
+      "cr": "2",
+      "type": "celestial"
+    },
+    {
+      "id": "phase-spider",
+      "name": {
+        "en": "Phase Spider",
+        "es": "Araña de fase"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "piranha",
+      "name": {
+        "en": "Piranha",
+        "es": "Piraña"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "pirate",
+      "name": {
+        "en": "Pirate",
+        "es": "Pirata"
+      },
+      "cr": "1",
+      "type": "humanoid"
+    },
+    {
+      "id": "pirate-captain",
+      "name": {
+        "en": "Pirate Captain",
+        "es": "Capitán pirata"
+      },
+      "cr": "6",
+      "type": "humanoid"
+    },
+    {
+      "id": "pit-fiend",
+      "name": {
+        "en": "Pit Fiend",
+        "es": "Diablo del foso"
+      },
+      "cr": "20",
+      "type": "fiend"
+    },
+    {
+      "id": "planetar",
+      "name": {
+        "en": "Planetar",
+        "es": "Planetario"
+      },
+      "cr": "16",
+      "type": "celestial"
+    },
+    {
+      "id": "plesiosaurus",
+      "name": {
+        "en": "Plesiosaurus",
+        "es": "Plesiosaurio"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "polar-bear",
+      "name": {
+        "en": "Polar Bear",
+        "es": "Oso polar"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "pony",
+      "name": {
+        "en": "Pony",
+        "es": "Poni"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "priest",
+      "name": {
+        "en": "Priest",
+        "es": "Sacerdote"
+      },
+      "cr": "2",
+      "type": "humanoid"
+    },
+    {
+      "id": "priest-acolyte",
+      "name": {
+        "en": "Priest Acolyte",
+        "es": "Sacerdote acólito"
+      },
+      "cr": "1/4",
+      "type": "humanoid"
+    },
+    {
+      "id": "pseudodragon",
+      "name": {
+        "en": "Pseudodragon",
+        "es": "Pseudodragón"
+      },
+      "cr": "1/4",
+      "type": "dragon"
+    },
+    {
+      "id": "pteranodon",
+      "name": {
+        "en": "Pteranodon",
+        "es": "Pteranodon"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "purple-worm",
+      "name": {
+        "en": "Purple Worm",
+        "es": "Gusano púrpura"
+      },
+      "cr": "15",
+      "type": "monstrosity"
+    },
+    {
+      "id": "quasit",
+      "name": {
+        "en": "Quasit",
+        "es": "Quasit"
+      },
+      "cr": "1",
+      "type": "fiend"
+    },
+    {
+      "id": "rakshasa",
+      "name": {
+        "en": "Rakshasa",
+        "es": "Rakshasa"
+      },
+      "cr": "13",
+      "type": "fiend"
+    },
+    {
+      "id": "rat",
+      "name": {
+        "en": "Rat",
+        "es": "Rata"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "raven",
+      "name": {
+        "en": "Raven",
+        "es": "Cuervo"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "red-dragon-wyrmling",
+      "name": {
+        "en": "Red Dragon Wyrmling",
+        "es": "Cría de dragón rojo"
+      },
+      "cr": "4",
+      "type": "dragon"
+    },
+    {
+      "id": "reef-shark",
+      "name": {
+        "en": "Reef Shark",
+        "es": "Tiburón de arrecife"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "remorhaz",
+      "name": {
+        "en": "Remorhaz",
+        "es": "Remorhaz"
+      },
+      "cr": "11",
+      "type": "monstrosity"
+    },
+    {
+      "id": "rhinoceros",
+      "name": {
+        "en": "Rhinoceros",
+        "es": "Rinoceronte"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "riding-horse",
+      "name": {
+        "en": "Riding Horse",
+        "es": "Caballo de monta"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "roc",
+      "name": {
+        "en": "Roc",
+        "es": "Roc"
+      },
+      "cr": "11",
+      "type": "monstrosity"
+    },
+    {
+      "id": "roper",
+      "name": {
+        "en": "Roper",
+        "es": "Roper"
+      },
+      "cr": "5",
+      "type": "aberration"
+    },
+    {
+      "id": "rust-monster",
+      "name": {
+        "en": "Rust Monster",
+        "es": "Monstruo del óxido"
+      },
+      "cr": "1/2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "saber-toothed-tiger",
+      "name": {
+        "en": "Saber-Toothed Tiger",
+        "es": "Tigre dientes de sable"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "sahuagin-warrior",
+      "name": {
+        "en": "Sahuagin Warrior",
+        "es": "Sahuagin guerrero"
+      },
+      "cr": "1/2",
+      "type": "fiend"
+    },
+    {
+      "id": "salamander",
+      "name": {
+        "en": "Salamander",
+        "es": "Salamandra"
+      },
+      "cr": "5",
+      "type": "elemental"
+    },
+    {
+      "id": "satyr",
+      "name": {
+        "en": "Satyr",
+        "es": "Sátiro"
+      },
+      "cr": "1/2",
+      "type": "fey"
+    },
+    {
+      "id": "scorpion",
+      "name": {
+        "en": "Scorpion",
+        "es": "Escorpión"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "scout",
+      "name": {
+        "en": "Scout",
+        "es": "Explorador"
+      },
+      "cr": "1/2",
+      "type": "humanoid"
+    },
+    {
+      "id": "sea-hag",
+      "name": {
+        "en": "Sea Hag",
+        "es": "Bruja marina"
+      },
+      "cr": "2",
+      "type": "fey"
+    },
+    {
+      "id": "seahorse",
+      "name": {
+        "en": "Seahorse",
+        "es": "Caballito de mar"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "shadow",
+      "name": {
+        "en": "Shadow",
+        "es": "Sombra"
+      },
+      "cr": "1/2",
+      "type": "undead"
+    },
+    {
+      "id": "shambling-mound",
+      "name": {
+        "en": "Shambling Mound",
+        "es": "Montículo errante"
+      },
+      "cr": "5",
+      "type": "plant"
+    },
+    {
+      "id": "shield-guardian",
+      "name": {
+        "en": "Shield Guardian",
+        "es": "Guardián escudo"
+      },
+      "cr": "7",
+      "type": "construct"
+    },
+    {
+      "id": "shrieker-fungus",
+      "name": {
+        "en": "Shrieker Fungus",
+        "es": "Hongo chillón"
+      },
+      "cr": "0",
+      "type": "plant"
+    },
+    {
+      "id": "silver-dragon-wyrmling",
+      "name": {
+        "en": "Silver Dragon Wyrmling",
+        "es": "Cría de dragón de plata"
+      },
+      "cr": "2",
+      "type": "dragon"
+    },
+    {
+      "id": "skeleton",
+      "name": {
+        "en": "Skeleton",
+        "es": "Esqueleto"
+      },
+      "cr": "1/4",
+      "type": "undead"
+    },
+    {
+      "id": "solar",
+      "name": {
+        "en": "Solar",
+        "es": "Solar"
+      },
+      "cr": "21",
+      "type": "celestial"
+    },
+    {
+      "id": "specter",
+      "name": {
+        "en": "Specter",
+        "es": "Espectro"
+      },
+      "cr": "1",
+      "type": "undead"
+    },
+    {
+      "id": "sphinx-of-lore",
+      "name": {
+        "en": "Sphinx of Lore",
+        "es": "Esfinge del saber"
+      },
+      "cr": "11",
+      "type": "celestial"
+    },
+    {
+      "id": "sphinx-of-valor",
+      "name": {
+        "en": "Sphinx of Valor",
+        "es": "Esfinge del valor"
+      },
+      "cr": "17",
+      "type": "celestial"
+    },
+    {
+      "id": "sphinx-of-wonder",
+      "name": {
+        "en": "Sphinx of Wonder",
+        "es": "Esfinge de las maravillas"
+      },
+      "cr": "1",
+      "type": "celestial"
+    },
+    {
+      "id": "spider",
+      "name": {
+        "en": "Spider",
+        "es": "Araña"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "spirit-naga",
+      "name": {
+        "en": "Spirit Naga",
+        "es": "Naga espiritual"
+      },
+      "cr": "8",
+      "type": "fiend"
+    },
+    {
+      "id": "sprite",
+      "name": {
+        "en": "Sprite",
+        "es": "Sprite"
+      },
+      "cr": "1/4",
+      "type": "fey"
+    },
+    {
+      "id": "spy",
+      "name": {
+        "en": "Spy",
+        "es": "Espía"
+      },
+      "cr": "1",
+      "type": "humanoid"
+    },
+    {
+      "id": "steam-mephit",
+      "name": {
+        "en": "Steam Mephit",
+        "es": "Mefit de vapor"
+      },
+      "cr": "1/4",
+      "type": "elemental"
+    },
+    {
+      "id": "stirge",
+      "name": {
+        "en": "Stirge",
+        "es": "Estirge"
+      },
+      "cr": "1/8",
+      "type": "monstrosity"
+    },
+    {
+      "id": "stone-giant",
+      "name": {
+        "en": "Stone Giant",
+        "es": "Gigante de piedra"
+      },
+      "cr": "7",
+      "type": "giant"
+    },
+    {
+      "id": "stone-golem",
+      "name": {
+        "en": "Stone Golem",
+        "es": "Gólem de piedra"
+      },
+      "cr": "10",
+      "type": "construct"
+    },
+    {
+      "id": "storm-giant",
+      "name": {
+        "en": "Storm Giant",
+        "es": "Gigante de las tormentas"
+      },
+      "cr": "13",
+      "type": "giant"
+    },
+    {
+      "id": "succubus",
+      "name": {
+        "en": "Succubus",
+        "es": "Súcubo"
+      },
+      "cr": "4",
+      "type": "fiend"
+    },
+    {
+      "id": "swarm-of-bats",
+      "name": {
+        "en": "Swarm of Bats",
+        "es": "Enjambre de murciélagos"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "swarm-of-crawling-claws",
+      "name": {
+        "en": "Swarm of Crawling Claws",
+        "es": "Enjambre de garras reptantes"
+      },
+      "cr": "3",
+      "type": "undead"
+    },
+    {
+      "id": "swarm-of-insects",
+      "name": {
+        "en": "Swarm of Insects",
+        "es": "Enjambre de insectos"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "swarm-of-piranhas",
+      "name": {
+        "en": "Swarm of Piranhas",
+        "es": "Enjambre de pirañas"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "swarm-of-rats",
+      "name": {
+        "en": "Swarm of Rats",
+        "es": "Enjambre de ratas"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "swarm-of-ravens",
+      "name": {
+        "en": "Swarm of Ravens",
+        "es": "Enjambre de cuervos"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "swarm-of-venomous-snakes",
+      "name": {
+        "en": "Swarm of Venomous Snakes",
+        "es": "Enjambre de serpientes venenosas"
+      },
+      "cr": "2",
+      "type": "beast"
+    },
+    {
+      "id": "tarrasque",
+      "name": {
+        "en": "Tarrasque",
+        "es": "Tarrasca"
+      },
+      "cr": "30",
+      "type": "monstrosity"
+    },
+    {
+      "id": "tiger",
+      "name": {
+        "en": "Tiger",
+        "es": "Tigre"
+      },
+      "cr": "1",
+      "type": "beast"
+    },
+    {
+      "id": "tough",
+      "name": {
+        "en": "Tough",
+        "es": "Rufián"
+      },
+      "cr": "1/2",
+      "type": "humanoid"
+    },
+    {
+      "id": "tough-boss",
+      "name": {
+        "en": "Tough Boss",
+        "es": "Jefe rufián"
+      },
+      "cr": "4",
+      "type": "humanoid"
+    },
+    {
+      "id": "treant",
+      "name": {
+        "en": "Treant",
+        "es": "Ent"
+      },
+      "cr": "9",
+      "type": "plant"
+    },
+    {
+      "id": "triceratops",
+      "name": {
+        "en": "Triceratops",
+        "es": "Triceratops"
+      },
+      "cr": "5",
+      "type": "beast"
+    },
+    {
+      "id": "troll",
+      "name": {
+        "en": "Troll",
+        "es": "Troll"
+      },
+      "cr": "5",
+      "type": "giant"
+    },
+    {
+      "id": "troll-limb",
+      "name": {
+        "en": "Troll Limb",
+        "es": "Miembro de troll"
+      },
+      "cr": "1/2",
+      "type": "giant"
+    },
+    {
+      "id": "tyrannosaurus-rex",
+      "name": {
+        "en": "Tyrannosaurus Rex",
+        "es": "Tiranosaurio rex"
+      },
+      "cr": "8",
+      "type": "beast"
+    },
+    {
+      "id": "unicorn",
+      "name": {
+        "en": "Unicorn",
+        "es": "Unicornio"
+      },
+      "cr": "5",
+      "type": "celestial"
+    },
+    {
+      "id": "vampire",
+      "name": {
+        "en": "Vampire",
+        "es": "Vampiro"
+      },
+      "cr": "13",
+      "type": "undead"
+    },
+    {
+      "id": "vampire-familiar",
+      "name": {
+        "en": "Vampire Familiar",
+        "es": "Familiar vampírico"
+      },
+      "cr": "3",
+      "type": "humanoid"
+    },
+    {
+      "id": "vampire-spawn",
+      "name": {
+        "en": "Vampire Spawn",
+        "es": "Engendro vampírico"
+      },
+      "cr": "5",
+      "type": "undead"
+    },
+    {
+      "id": "venomous-snake",
+      "name": {
+        "en": "Venomous Snake",
+        "es": "Serpiente venenosa"
+      },
+      "cr": "1/8",
+      "type": "beast"
+    },
+    {
+      "id": "violet-fungus",
+      "name": {
+        "en": "Violet Fungus",
+        "es": "Hongo violeta"
+      },
+      "cr": "1/4",
+      "type": "plant"
+    },
+    {
+      "id": "vrock",
+      "name": {
+        "en": "Vrock",
+        "es": "Vrock"
+      },
+      "cr": "6",
+      "type": "fiend"
+    },
+    {
+      "id": "vulture",
+      "name": {
+        "en": "Vulture",
+        "es": "Buitre"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "warhorse",
+      "name": {
+        "en": "Warhorse",
+        "es": "Caballo de guerra"
+      },
+      "cr": "1/2",
+      "type": "beast"
+    },
+    {
+      "id": "warhorse-skeleton",
+      "name": {
+        "en": "Warhorse Skeleton",
+        "es": "Esqueleto de caballo de guerra"
+      },
+      "cr": "1/2",
+      "type": "undead"
+    },
+    {
+      "id": "warrior-infantry",
+      "name": {
+        "en": "Warrior Infantry",
+        "es": "Guerrero de infantería"
+      },
+      "cr": "1/8",
+      "type": "humanoid"
+    },
+    {
+      "id": "warrior-veteran",
+      "name": {
+        "en": "Warrior Veteran",
+        "es": "Guerrero veterano"
+      },
+      "cr": "3",
+      "type": "humanoid"
+    },
+    {
+      "id": "water-elemental",
+      "name": {
+        "en": "Water Elemental",
+        "es": "Elemental de agua"
+      },
+      "cr": "5",
+      "type": "elemental"
+    },
+    {
+      "id": "weasel",
+      "name": {
+        "en": "Weasel",
+        "es": "Comadreja"
+      },
+      "cr": "0",
+      "type": "beast"
+    },
+    {
+      "id": "werebear",
+      "name": {
+        "en": "Werebear",
+        "es": "Hombre oso"
+      },
+      "cr": "5",
+      "type": "monstrosity"
+    },
+    {
+      "id": "wereboar",
+      "name": {
+        "en": "Wereboar",
+        "es": "Hombre jabalí"
+      },
+      "cr": "4",
+      "type": "monstrosity"
+    },
+    {
+      "id": "wererat",
+      "name": {
+        "en": "Wererat",
+        "es": "Hombre rata"
+      },
+      "cr": "2",
+      "type": "monstrosity"
+    },
+    {
+      "id": "weretiger",
+      "name": {
+        "en": "Weretiger",
+        "es": "Hombre tigre"
+      },
+      "cr": "4",
+      "type": "monstrosity"
+    },
+    {
+      "id": "werewolf",
+      "name": {
+        "en": "Werewolf",
+        "es": "Hombre lobo"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "white-dragon-wyrmling",
+      "name": {
+        "en": "White Dragon Wyrmling",
+        "es": "Cría de dragón blanco"
+      },
+      "cr": "2",
+      "type": "dragon"
+    },
+    {
+      "id": "wight",
+      "name": {
+        "en": "Wight",
+        "es": "Tumulario"
+      },
+      "cr": "3",
+      "type": "undead"
+    },
+    {
+      "id": "will-o-wisp",
+      "name": {
+        "en": "Will-o’-Wisp",
+        "es": "Fuego fatuo"
+      },
+      "cr": "2",
+      "type": "undead"
+    },
+    {
+      "id": "winter-wolf",
+      "name": {
+        "en": "Winter Wolf",
+        "es": "Lobo invernal"
+      },
+      "cr": "3",
+      "type": "monstrosity"
+    },
+    {
+      "id": "wolf",
+      "name": {
+        "en": "Wolf",
+        "es": "Lobo"
+      },
+      "cr": "1/4",
+      "type": "beast"
+    },
+    {
+      "id": "worg",
+      "name": {
+        "en": "Worg",
+        "es": "Huargo"
+      },
+      "cr": "1/2",
+      "type": "fey"
+    },
+    {
+      "id": "wraith",
+      "name": {
+        "en": "Wraith",
+        "es": "Aparecido"
+      },
+      "cr": "5",
+      "type": "undead"
+    },
+    {
+      "id": "wyvern",
+      "name": {
+        "en": "Wyvern",
+        "es": "Wyvern"
+      },
+      "cr": "6",
+      "type": "dragon"
+    },
+    {
+      "id": "xorn",
+      "name": {
+        "en": "Xorn",
+        "es": "Xorn"
+      },
+      "cr": "5",
+      "type": "elemental"
+    },
+    {
+      "id": "young-black-dragon",
+      "name": {
+        "en": "Young Black Dragon",
+        "es": "Dragón negro joven"
+      },
+      "cr": "7",
+      "type": "dragon"
+    },
+    {
+      "id": "young-blue-dragon",
+      "name": {
+        "en": "Young Blue Dragon",
+        "es": "Dragón azul joven"
+      },
+      "cr": "9",
+      "type": "dragon"
+    },
+    {
+      "id": "young-brass-dragon",
+      "name": {
+        "en": "Young Brass Dragon",
+        "es": "Dragón de latón joven"
+      },
+      "cr": "6",
+      "type": "dragon"
+    },
+    {
+      "id": "young-bronze-dragon",
+      "name": {
+        "en": "Young Bronze Dragon",
+        "es": "Dragón de bronce joven"
+      },
+      "cr": "8",
+      "type": "dragon"
+    },
+    {
+      "id": "young-copper-dragon",
+      "name": {
+        "en": "Young Copper Dragon",
+        "es": "Dragón de cobre joven"
+      },
+      "cr": "7",
+      "type": "dragon"
+    },
+    {
+      "id": "young-gold-dragon",
+      "name": {
+        "en": "Young Gold Dragon",
+        "es": "Dragón de oro joven"
+      },
+      "cr": "10",
+      "type": "dragon"
+    },
+    {
+      "id": "young-green-dragon",
+      "name": {
+        "en": "Young Green Dragon",
+        "es": "Dragón verde joven"
+      },
+      "cr": "8",
+      "type": "dragon"
+    },
+    {
+      "id": "young-red-dragon",
+      "name": {
+        "en": "Young Red Dragon",
+        "es": "Dragón rojo joven"
+      },
+      "cr": "10",
+      "type": "dragon"
+    },
+    {
+      "id": "young-silver-dragon",
+      "name": {
+        "en": "Young Silver Dragon",
+        "es": "Dragón de plata joven"
+      },
+      "cr": "9",
+      "type": "dragon"
+    },
+    {
+      "id": "young-white-dragon",
+      "name": {
+        "en": "Young White Dragon",
+        "es": "Dragón blanco joven"
+      },
+      "cr": "6",
+      "type": "dragon"
+    },
+    {
+      "id": "zombie",
+      "name": {
+        "en": "Zombie",
+        "es": "Zombi"
+      },
+      "cr": "1/4",
+      "type": "undead"
+    }
+  ]
+}

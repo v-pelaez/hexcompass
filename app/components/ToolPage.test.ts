@@ -6,7 +6,7 @@ const systems = [
   { id: 'a', names: { en: 'Alpha' }, attribution: { source: 'SRD 5.1', license: 'CC-BY-4.0', url: 'https://example.com', text: { en: 'Alpha text' } } },
   { id: 'b', names: { en: 'Beta' } },
 ]
-const props = { title: 'Dice', lead: 'Roll them.', audienceKey: 'nav.players' }
+const props = { title: 'Dice', lead: 'Roll them.', audienceKey: 'nav.players', toolId: 'diceRoller' }
 
 describe('ToolPage', () => {
   it('muestra cabecera, barra de herramientas y deja el resultado antes que los datos', async () => {
@@ -17,6 +17,14 @@ describe('ToolPage', () => {
     expect(wrapper.find('[data-testid="attribution"]').exists()).toBe(false)
     const html = wrapper.html()
     expect(html.indexOf('RESULT')).toBeLessThan(html.indexOf('INPUTS'))
+  })
+
+  it('muestra el icono de la herramienta, el enlace a Inicio y la audiencia', async () => {
+    const wrapper = await mountSuspended(ToolPage, { props })
+    expect(wrapper.get('[data-testid="tool-icon"] svg').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.find('[data-testid="home-link"] svg').exists()).toBe(true)
+    expect(wrapper.get('[data-audience]').attributes('data-audience')).toBe('both')
+    for (const id of ['export', 'import', 'reset']) expect(wrapper.get(`[data-testid="${id}"] svg`).attributes('aria-hidden')).toBe('true')
   })
 
   it('pide confirmación inline antes de restablecer', async () => {

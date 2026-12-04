@@ -35,7 +35,7 @@ const amount = (value: number) => `${new Intl.NumberFormat(locale.value, { maxim
           <dd class="text-2xl font-semibold" data-testid="sell">{{ amount(quote.sell) }}</dd>
         </div>
       </dl>
-      <h2 class="mb-1 mt-4 font-semibold">{{ t('prices.breakdown') }}</h2>
+      <h2 class="mb-1 mt-4 font-semibold flex items-center gap-2"><AppIcon name="list" :size="18" class="shrink-0 text-accent-ink" />{{ t('prices.breakdown') }}</h2>
       <p v-if="!rows.length" class="text-sm text-muted">{{ t('prices.noModifiers') }}</p>
       <table v-else class="w-full text-sm" data-testid="breakdown">
         <thead>

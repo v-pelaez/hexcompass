@@ -90,7 +90,7 @@ async function customize() {
   await navigateTo(toolPath(CUSTOM_SYSTEM_ID))
 }
 
-const buttonClass = 'flex min-h-11 items-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
+const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
 </script>
 
 <template>
@@ -98,6 +98,7 @@ const buttonClass = 'flex min-h-11 items-center rounded-lg border border-line bg
     :title="t('tools.pointBuy.name')"
     :lead="t('tools.pointBuy.description')"
     audience-key="nav.players"
+    tool-id="pointBuy"
     :systems="profileSystems"
     :system-id="systemId"
     :import-error="state.importError.value"
@@ -122,7 +123,7 @@ const buttonClass = 'flex min-h-11 items-center rounded-lg border border-line bg
         @remove="removeKey"
       />
       <div v-else>
-        <button type="button" :class="buttonClass" data-testid="customize" @click="customize">{{ t('pointBuy.customize') }}</button>
+        <button type="button" :class="buttonClass" data-testid="customize" @click="customize"><AppIcon name="sliders-horizontal" :size="18" class="shrink-0" />{{ t('pointBuy.customize') }}</button>
         <p class="mt-1 text-sm text-muted">{{ t('pointBuy.customizeHint') }}</p>
       </div>
       <PointBuyScores :keys="keys" :rules="rules" :scores="scores" @step="step" />

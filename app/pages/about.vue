@@ -27,7 +27,7 @@ const notices = computed(() =>
     <nav :aria-label="t('about.toc')" class="sticky top-24 hidden self-start lg:block">
       <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{{ t('about.toc') }}</p>
       <ul class="space-y-2 text-sm">
-        <li v-for="section in sections" :key="section"><a :href="`#${section}`" class="hover:text-accent">{{ t(`about.${section}Title`) }}</a></li>
+        <li v-for="section in sections" :key="section"><a :href="`#${section}`" class="hover:text-accent-ink">{{ t(`about.${section}Title`) }}</a></li>
       </ul>
     </nav>
 
@@ -42,9 +42,9 @@ const notices = computed(() =>
       <section id="author">
         <h2 class="text-2xl font-semibold">{{ t('about.authorTitle') }}</h2>
         <div class="mt-4 flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-panel p-6">
-          <div class="flex size-16 items-center justify-center rounded-full bg-accent font-serif text-xl font-bold text-bg" aria-hidden="true">{{ t('about.authorInitials') }}</div>
+          <div class="flex size-16 items-center justify-center rounded-full bg-accent text-xl font-bold text-on-accent" aria-hidden="true">{{ t('about.authorInitials') }}</div>
           <div class="flex-1">
-            <p class="font-serif text-lg font-semibold">{{ t('about.authorName') }}</p>
+            <p class="text-lg font-semibold">{{ t('about.authorName') }}</p>
             <p class="text-muted">{{ t('about.authorBio') }}</p>
           </div>
           <a :href="siteConfig.portfolioUrl" rel="noopener" class="flex min-h-11 items-center rounded-lg border border-line bg-raised px-5 font-medium">{{ t('footer.portfolio') }}</a>
@@ -55,11 +55,11 @@ const notices = computed(() =>
         <h2 class="text-2xl font-semibold">{{ t('about.contributeTitle') }}</h2>
         <ol class="mt-4 grid gap-3 sm:grid-cols-3">
           <li v-for="(step, index) in steps" :key="step" class="rounded-xl border border-line bg-panel p-4">
-            <span class="font-serif text-2xl text-accent">{{ index + 1 }}</span>
+            <span class="text-2xl text-accent-ink">{{ index + 1 }}</span>
             <p class="mt-1 font-medium">{{ t(`about.step.${step}`) }}</p>
           </li>
         </ol>
-        <a :href="contributingUrl" rel="noopener" class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-bg">{{ t('about.contributeButton') }}</a>
+        <a :href="contributingUrl" rel="noopener" class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent">{{ t('about.contributeButton') }}</a>
       </section>
 
       <section id="licenses">
@@ -67,6 +67,7 @@ const notices = computed(() =>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-muted">
           <li>{{ t('about.licenseCode') }}</li>
           <li>{{ t('about.licenseData') }}</li>
+          <li>{{ t('about.licenseIcons') }}</li>
         </ul>
         <div class="mt-5 space-y-4">
           <blockquote v-for="system in notices" :key="system.id" class="border-l-4 border-accent pl-4 text-sm text-muted">

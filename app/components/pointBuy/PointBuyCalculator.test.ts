@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { useRouter } from '#imports'
 import PointBuyCalculator from './PointBuyCalculator.vue'
 
 const KEY = 'tool-state:pointBuy:agnostic'
@@ -125,5 +126,7 @@ describe('PointBuyCalculator', () => {
     expect(copy.rules.budget).toBe('27')
     expect(copy.rules.costTable['15']).toBe('9')
     expect(copy.scores.str).toBe(9)
+    // Espera a que termine la navegación: si acaba tras cerrar el entorno, vue-router lanza un rechazo sin manejar (falla en CI lento)
+    await vi.waitFor(() => expect(useRouter().currentRoute.value.path).toContain('/agnostic/'))
   })
 })

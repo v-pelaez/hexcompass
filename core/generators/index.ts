@@ -93,6 +93,33 @@ export function rollRecipe(recipe: Recipe, generators: readonly Generator[], opt
   return { recipeId: recipe.id, title: recipe.names, fields }
 }
 
+// Un resultado guardado es una foto de los datos de cuando se tiró: si el texto no tenía `es` entonces,
+// seguiría en inglés para siempre. Se vuelve a resolver contra los datos actuales por id y texto en inglés;
+// lo que ya no existe en los datos se deja tal cual
+export function refreshResult(result: RecipeResult, recipes: readonly Recipe[], generators: readonly Generator[]): RecipeResult {
+  const entryText = (generator: Generator | undefined, text: Text): Text =>
+    generator?.entries.find(entry => entry.text.en === text.en)?.text ?? text
+  if (result.recipeId.startsWith('generator:')) {
+    const generator = generators.find(item => `generator:${item.id}` === result.recipeId)
+    if (!generator) return result
+    return {
+      ...result,
+      title: generator.names,
+      fields: result.fields.map(field => ({ ...field, name: generator.names, text: entryText(generator, field.text) })),
+    }
+  }
+  const recipe = recipes.find(item => item.id === result.recipeId)
+  if (!recipe) return result
+  return {
+    ...result,
+    title: recipe.names,
+    fields: result.fields.map((field) => {
+      const def = recipe.fields.find(item => item.id === field.id)
+      return def ? { ...field, name: def.names, text: entryText(generators.find(item => item.id === def.generatorId), field.text) } : field
+    }),
+  }
+}
+
 // Texto plano en el idioma actual: título y una línea "Campo: valor" por campo
 export function formatResult(result: RecipeResult, locale: string): string {
   const lines = result.fields.map(field => `${localize(field.name, locale)}: ${localize(field.text, locale)}`)

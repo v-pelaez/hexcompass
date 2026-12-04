@@ -46,10 +46,15 @@ export function isComplete(clock: Clock): boolean {
   return clock.filled >= clock.segments
 }
 
-export function moveClock(clocks: readonly Clock[], id: string, direction: -1 | 1): Clock[] {
-  const from = clocks.findIndex(clock => clock.id === id)
-  const to = from + direction
-  if (from < 0 || to < 0 || to >= clocks.length) return [...clocks]
+// Suma o resta a todos los relojes (avanzar/retroceder todos); los llenos o vacíos no cambian
+export function stepAll(clocks: readonly Clock[], delta: number): Clock[] {
+  return clocks.map(clock => stepClock(clock, delta))
+}
+
+// Mueve el reloj de la posición `from` a `to` (índices base 0); fuera de rango no cambia nada
+export function moveClock(clocks: readonly Clock[], from: number, to: number): Clock[] {
+  const last = clocks.length - 1
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from > last || to < 0 || to > last || from === to) return [...clocks]
   const next = [...clocks]
   const [moved] = next.splice(from, 1)
   next.splice(to, 0, moved as Clock)

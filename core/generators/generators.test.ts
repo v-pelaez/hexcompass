@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Generator } from '../validation/schemas/generator.ts'
 import type { Recipe } from '../validation/schemas/recipe.ts'
-import { collectTags, formatResult, pickWeighted, rollGenerator, rollRecipe } from './index.ts'
+import { collectTags, formatResult, pickWeighted, refreshResult, rollGenerator, rollRecipe } from './index.ts'
 
 // LCG determinista
 function seeded(seed: number) {
@@ -104,5 +104,22 @@ describe('rollGenerator, collectTags y formatResult', () => {
     const result = rollRecipe(recipe, [names, owners], { tags: ['cozy'] }, () => 0)
     expect(formatResult(result, 'en')).toBe('Tavern\nName: Flagon\nOwner: Ana')
     expect(formatResult(result, 'es')).toBe('Taberna\nNombre: Jarra\nDueño: Ana')
+  })
+})
+
+describe('refreshResult', () => {
+  const recipe: Recipe = { id: 'r', names: { en: 'R', es: 'Rr' }, category: 'tavern', fields: [{ id: 'name', names: { en: 'Name', es: 'Nombre' }, generatorId: 'names' }] }
+
+  it('rellena es en un resultado guardado cuando los datos ya lo tienen', () => {
+    const stale = { recipeId: 'r', title: { en: 'R' }, fields: [{ id: 'name', name: { en: 'Name' }, text: { en: 'Flagon' } }] }
+    const fresh = refreshResult(stale, [recipe], [names])
+    expect(formatResult(fresh, 'es')).toBe('Rr\nNombre: Jarra')
+  })
+
+  it('resuelve una lista suelta y deja igual lo que ya no existe', () => {
+    const single = { recipeId: 'generator:names', title: { en: 'Names' }, fields: [{ id: 'names', name: { en: 'Names' }, text: { en: 'Flagon' } }] }
+    expect(formatResult(refreshResult(single, [recipe], [names]), 'es')).toBe('Nombres\nNombres: Jarra')
+    const gone = { recipeId: 'old', title: { en: 'Old' }, fields: [] }
+    expect(refreshResult(gone, [recipe], [names])).toBe(gone)
   })
 })

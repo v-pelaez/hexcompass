@@ -2,24 +2,56 @@
 import { clickSegment, resizeClock, stepClock, renameClock, MAX_SEGMENTS, MIN_SEGMENTS, type Clock } from '~~/core/clocks'
 import { segmentPath } from './clocksState'
 
-const props = defineProps<{ clock: Clock, index: number, count: number }>()
-const emit = defineEmits<{ update: [clock: Clock], move: [direction: -1 | 1], delete: [] }>()
+const props = defineProps<{ clock: Clock, dragging?: boolean }>()
+const emit = defineEmits<{
+  update: [clock: Clock]
+  delete: []
+  dragStart: [event: PointerEvent]
+  nudge: [delta: -1 | 1]
+}>()
 
 const { t } = useI18n()
 const plus = '+'
 const minus = '-'
-const up = '↑'
-const down = '↓'
 const cross = '×'
 
 const label = computed(() => t('clocks.progress', { filled: props.clock.filled, segments: props.clock.segments }))
 const sizes = Array.from({ length: MAX_SEGMENTS - MIN_SEGMENTS + 1 }, (_, i) => MIN_SEGMENTS + i)
-const buttonClass = 'flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-raised px-3 hover:bg-panel disabled:opacity-50'
+const buttonClass = 'flex gap-2 min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-raised px-3 hover:bg-panel disabled:opacity-50'
+const KEY_DELTAS: Record<string, -1 | 1> = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }
+function onHandleKey(event: KeyboardEvent) {
+  const delta = KEY_DELTAS[event.key]
+  if (!delta) return
+  event.preventDefault()
+  emit('nudge', delta)
+}
+function onPointerDown(event: PointerEvent) {
+  if (event.pointerType === 'mouse' && event.button !== 0) return
+  // El seguimiento del arrastre lo hace el tablero con listeners en window: al reordenar, Vue mueve este <li>
+  // en el DOM y eso soltaría una captura de puntero, dejando el arrastre colgado
+  emit('dragStart', event)
+}
 const inputClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'
 </script>
 
 <template>
-  <li class="flex flex-wrap items-center gap-4 rounded-lg border border-line p-3" data-testid="clock">
+  <li
+    class="flex flex-wrap items-center gap-4 rounded-lg border border-line p-3"
+    :class="dragging ? 'bg-panel opacity-80 shadow-lg' : ''"
+    :data-clock-id="clock.id"
+    data-testid="clock"
+  >
+    <button
+      type="button"
+      class="flex min-h-11 min-w-11 cursor-grab touch-none select-none items-center justify-center rounded-lg border border-line bg-raised hover:bg-panel active:cursor-grabbing"
+      :aria-label="t('clocks.reorder', { name: clock.name })"
+      :data-handle-for="clock.id"
+      data-testid="handle"
+      @keydown="onHandleKey"
+      @pointerdown="onPointerDown"
+    >
+      <AppIcon name="grip-vertical" />
+    </button>
     <svg viewBox="0 0 100 100" class="size-28 shrink-0" role="img" :aria-label="`${clock.name}: ${label}`" data-testid="clock-svg">
       <path
         v-for="n in clock.segments"
@@ -58,9 +90,7 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'
         </div>
       </div>
       <div class="flex gap-2">
-        <button type="button" :class="buttonClass" :aria-label="t('clocks.moveUp')" :disabled="index === 0" data-testid="move-up" @click="emit('move', -1)">{{ up }}</button>
-        <button type="button" :class="buttonClass" :aria-label="t('clocks.moveDown')" :disabled="index === count - 1" data-testid="move-down" @click="emit('move', 1)">{{ down }}</button>
-        <button type="button" :class="buttonClass" :aria-label="t('clocks.delete')" data-testid="delete" @click="emit('delete')">{{ cross }}</button>
+        <button type="button" :class="buttonClass" :aria-label="t('clocks.delete')" data-testid="delete" @click="emit('delete')"><AppIcon name="trash-2" :size="16" class="shrink-0" />{{ cross }}</button>
       </div>
     </div>
   </li>

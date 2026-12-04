@@ -19,6 +19,16 @@ export default defineNuxtConfig({
     baseURL: siteConfig.basePath,
     head: {
       title: siteConfig.brandName,
+      meta: [
+        { name: 'theme-color', content: '#FAFAF9', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#020617', media: '(prefers-color-scheme: dark)' },
+      ],
+      // Los href no heredan baseURL automáticamente: se anteponen con la base del sitio
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: `${siteConfig.basePath}favicon.svg` },
+        { rel: 'icon', sizes: '32x32', href: `${siteConfig.basePath}favicon.ico` },
+        { rel: 'apple-touch-icon', href: `${siteConfig.basePath}apple-touch-icon.png` },
+      ],
     },
   },
   nitro: {

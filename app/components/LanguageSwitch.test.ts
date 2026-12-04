@@ -18,4 +18,19 @@ describe('LanguageSwitch', () => {
     const wrapper = await mountSuspended(LanguageSwitch)
     expect(wrapper.find('a').exists()).toBe(false)
   })
+
+  it('el botón compacto enlaza al otro idioma de la misma página', async () => {
+    const wrapper = await mountSuspended(LanguageSwitch, { props: { compact: true } })
+    const link = wrapper.get('a')
+    expect(link.text()).toBe('es')
+    expect(link.attributes('hreflang')).toBe('es')
+    expect(link.attributes('aria-label')).toBe('Ver en espaÃ±ol')
+    expect(link.attributes('href')).toMatch(/\/es\/?$/)
+  })
+
+  it('el botón compacto no aparece si el espaÃ±ol no está publicado', async () => {
+    useRuntimeConfig().public.publishedLocales = ['en']
+    const wrapper = await mountSuspended(LanguageSwitch, { props: { compact: true } })
+    expect(wrapper.find('a').exists()).toBe(false)
+  })
 })

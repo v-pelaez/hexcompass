@@ -3,6 +3,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { z } from 'zod'
 import {
+  bestiarySchema,
+  checkBestiaryRefs,
   checkGeneratorRefs,
   checkRecipeRefs,
   checkIdMatchesFilename,
@@ -10,6 +12,7 @@ import {
   checkSystemRefs,
   checkUniqueIds,
   computeCoverage,
+  flattenKeys,
   formatIssue,
   generatorSchema,
   isRecord,
@@ -33,6 +36,7 @@ const SCHEMA_BY_DIR: Record<string, z.ZodType> = {
   recipes: recipeSchema,
   pricing: pricingSchema,
   conditions: conditionSetSchema,
+  bestiary: bestiarySchema,
 }
 
 export interface ValidateOptions {
@@ -87,6 +91,11 @@ function zodIssues(file: string, data: unknown, error: z.ZodError): Issue[] {
     }
     return { file, path, message }
   })
+}
+
+function collectDocTags(doc: DataDoc): string[] {
+  const entries = isRecord(doc.data) && Array.isArray(doc.data.entries) ? doc.data.entries : []
+  return entries.flatMap((entry) => (isRecord(entry) && Array.isArray(entry.tags) ? entry.tags.filter((tag): tag is string => typeof tag === 'string') : []))
 }
 
 function listJson(dir: string): string[] {
@@ -151,6 +160,7 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
   const generatorIds = (docsByDir.generators ?? []).flatMap(idOf).map((entry) => entry.id)
   issues.push(...checkGeneratorRefs(generatorIds, docsByDir.presets ?? []))
   issues.push(...checkRecipeRefs(generatorIds, docsByDir.recipes ?? []))
+  issues.push(...checkBestiaryRefs(docsByDir.systems ?? [], docsByDir.bestiary ?? []))
 
   // 4. Traducciones de la interfaz
   const enFile = 'i18n/locales/en.json'
@@ -162,7 +172,16 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
   let belowFull = false
   if (en !== undefined && es !== undefined) {
     issues.push(...checkLocaleKeyParity(en, es, { en: enFile, es: esFile }))
-    for (const cov of computeCoverage(allDocs, { en, es, files: { en: enFile, es: esFile } })) {
+    // Cada etiqueta usada en los generadores necesita su nombre en generators.tagNames.<etiqueta>
+    const tags = [...new Set((docsByDir.generators ?? []).flatMap(collectDocTags))].sort()
+    const tagKeys = tags.map((tag) => `generators.tagNames.${tag}`)
+    const enKeys = flattenKeys(en)
+    for (const [index, key] of tagKeys.entries()) {
+      if ((enKeys[key] ?? '') === '') {
+        issues.push({ file: enFile, path: key, message: `tag "${tags[index]}" is used in data/generators but has no English name` })
+      }
+    }
+    for (const cov of computeCoverage(allDocs, { en, es, files: { en: enFile, es: esFile }, requiredKeys: tagKeys })) {
       info.push(`coverage ${cov.locale}: ${cov.percent.toFixed(1)}% (${cov.translated}/${cov.total})`)
       if (cov.missing.length > 0) {
         belowFull = true

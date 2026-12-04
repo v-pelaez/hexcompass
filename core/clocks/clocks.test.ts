@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  clampSegments, clickSegment, createClock, deleteClock, isComplete, moveClock, renameClock, resizeClock, stepClock,
+  clampSegments, clickSegment, createClock, deleteClock, isComplete, moveClock, renameClock, resizeClock, stepAll, stepClock,
 } from './index.ts'
 
 const clock = (segments = 6, filled = 0) => ({ ...createClock('a', 'Doom', segments), filled })
@@ -52,10 +52,24 @@ describe('resizeClock', () => {
 describe('list operations', () => {
   const list = [createClock('a', 'A', 4), createClock('b', 'B', 4), createClock('c', 'C', 4)]
   it('reorders and ignores edges', () => {
-    expect(moveClock(list, 'b', -1).map(c => c.id)).toEqual(['b', 'a', 'c'])
-    expect(moveClock(list, 'b', 1).map(c => c.id)).toEqual(['a', 'c', 'b'])
-    expect(moveClock(list, 'a', -1).map(c => c.id)).toEqual(['a', 'b', 'c'])
-    expect(moveClock(list, 'zz', 1).map(c => c.id)).toEqual(['a', 'b', 'c'])
+    expect(moveClock(list, 1, 0).map(c => c.id)).toEqual(['b', 'a', 'c'])
+    expect(moveClock(list, 1, 2).map(c => c.id)).toEqual(['a', 'c', 'b'])
+    expect(moveClock(list, 0, 2).map(c => c.id)).toEqual(['b', 'c', 'a'])
+    expect(moveClock(list, 2, 0).map(c => c.id)).toEqual(['c', 'a', 'b'])
+  })
+  it('ignores out-of-range or equal positions and does not mutate', () => {
+    expect(moveClock(list, 0, -1).map(c => c.id)).toEqual(['a', 'b', 'c'])
+    expect(moveClock(list, 2, 3).map(c => c.id)).toEqual(['a', 'b', 'c'])
+    expect(moveClock(list, 1, 1).map(c => c.id)).toEqual(['a', 'b', 'c'])
+    expect(moveClock(list, 5, 0).map(c => c.id)).toEqual(['a', 'b', 'c'])
+    expect(list.map(c => c.id)).toEqual(['a', 'b', 'c'])
+  })
+  it('steps every clock and leaves full or empty ones alone', () => {
+    const mixed = [clock(4, 0), clock(4, 2), clock(4, 4)]
+    expect(stepAll(mixed, 1).map(c => c.filled)).toEqual([1, 3, 4])
+    expect(stepAll(mixed, -1).map(c => c.filled)).toEqual([0, 1, 3])
+    expect(stepAll([], 1)).toEqual([])
+    expect(mixed.map(c => c.filled)).toEqual([0, 2, 4])
   })
   it('deletes and renames', () => {
     expect(deleteClock(list, 'b').map(c => c.id)).toEqual(['a', 'c'])

@@ -38,7 +38,7 @@ const quick = (text: string) => {
   rollText(text, true)
 }
 
-const buttonClass = 'flex min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
+const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
 
 defineExpose({ input, rollText })
 </script>
@@ -47,7 +47,8 @@ defineExpose({ input, rollText })
   <ToolPage
     :title="t('tools.diceRoller.name')"
     :lead="t('tools.diceRoller.description')"
-    audience-key="nav.players"
+    audience-key="audience.both"
+    tool-id="diceRoller"
     :import-error="state.importError.value"
     :reset-label="t('dice.stateLabel')"
     @export="state.exportJson"
@@ -78,14 +79,14 @@ defineExpose({ input, rollText })
           class="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-raised px-3"
           data-testid="notation"
         >
-        <button type="submit" class="flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-bg" data-testid="roll">{{ t('dice.roll') }}</button>
+        <button type="submit" class="flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent" data-testid="roll"><AppIcon name="dice" :size="18" class="shrink-0" />{{ t('dice.roll') }}</button>
       </div>
-      <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger" data-testid="error">{{ errorMessage }}</p>
+      <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ errorMessage }}</p>
       <p v-else id="dice-help" class="text-sm text-muted">{{ t('dice.help', { maxDice: 100, maxSides: 1000 }) }}</p>
     </form>
 
     <div class="mt-6">
-      <h2 class="mb-2 font-semibold">{{ t('dice.quick') }}</h2>
+      <h2 class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="zap" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.quick') }}</h2>
       <div class="flex flex-wrap gap-2" role="group" :aria-label="t('dice.quick')">
         <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :data-testid="`quick-d${sides}`" @click="quick(`1d${sides}`)">{{ `d${sides}` }}</button>
         <button type="button" :class="buttonClass" data-testid="quick-d100" @click="quick('1d100')">{{ `d${100}` }}</button>
@@ -95,11 +96,11 @@ defineExpose({ input, rollText })
     </div>
 
     <section class="mt-6" aria-labelledby="dice-history-title">
-      <h2 id="dice-history-title" class="mb-2 font-semibold">{{ t('dice.history', { max: HISTORY_LIMIT }) }}</h2>
+      <h2 id="dice-history-title" class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="history" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.history', { max: HISTORY_LIMIT }) }}</h2>
       <p v-if="!state.data.value.history.length" class="text-sm text-muted">{{ t('dice.historyEmpty') }}</p>
       <ol v-else class="space-y-1 text-sm" data-testid="history">
         <li v-for="(entry, index) in state.data.value.history" :key="index" class="flex justify-between gap-3 rounded-lg border border-line bg-raised px-3 py-2">
-          <span>{{ entry.notation }}</span>
+          <span class="flex items-center gap-2"><AppIcon name="dice" :size="14" class="shrink-0 text-muted" />{{ entry.notation }}</span>
           <span class="font-semibold">{{ entry.total }}</span>
         </li>
       </ol>
