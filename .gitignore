@@ -44,3 +44,6 @@ __screenshots__/
 .data
 .nitro
 .cache
+
+# Local link to the planning app; never committed
+agora.json
