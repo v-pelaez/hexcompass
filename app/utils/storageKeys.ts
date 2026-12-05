@@ -5,3 +5,8 @@ export const LANGUAGE_BANNER_KEY = 'language-banner-dismissed'
 export function toolStateKey(toolId: string, systemId?: string): string {
   return systemId ? `tool-state:${toolId}:${systemId}` : `tool-state:${toolId}`
 }
+
+// Key of the encounter library of a system
+export function encounterLibraryKey(systemId: string): string {
+  return `library:encounter:${systemId}`
+}
