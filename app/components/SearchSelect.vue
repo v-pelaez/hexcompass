@@ -143,13 +143,16 @@ function onKeydown(event: KeyboardEvent) {
         <span v-if="match.option.icon" class="flex size-6 flex-none items-center justify-center text-accent-ink">
           <AppIcon :name="match.option.icon" :size="18" />
         </span>
-        <span class="min-w-0 flex-1 truncate">
-          <template v-for="(part, partIndex) in splitLabel(match.option.label, match.range)" :key="partIndex">
-            <b v-if="partIndex === 1 && part" class="font-bold underline decoration-accent underline-offset-4">{{ part }}</b>
-            <template v-else>{{ part }}</template>
-          </template>
+        <!-- A long detail wraps under the label instead of widening the list -->
+        <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2.5">
+          <span class="min-w-0 max-w-full truncate">
+            <template v-for="(part, partIndex) in splitLabel(match.option.label, match.range)" :key="partIndex">
+              <b v-if="partIndex === 1 && part" class="font-bold underline decoration-accent underline-offset-4">{{ part }}</b>
+              <template v-else>{{ part }}</template>
+            </template>
+          </span>
+          <span v-if="match.option.detail" class="min-w-0 max-w-full text-sm text-muted [overflow-wrap:anywhere]">{{ match.option.detail }}</span>
         </span>
-        <span v-if="match.option.detail" class="flex-none text-sm text-muted">{{ match.option.detail }}</span>
       </li>
       </ul>
       <p v-if="!matches.length" class="m-0 px-2.5 py-3 text-sm text-muted" data-empty>{{ t('searchSelect.noResults') }}</p>
