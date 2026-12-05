@@ -11,7 +11,7 @@ export default defineConfig({
           include: ['core/**/*.test.ts', 'scripts/**/*.test.ts', 'i18n/**/*.test.ts', 'tests/**/*.test.ts'],
         },
       },
-      // Pruebas de componentes con el entorno de Nuxt
+      // Component tests with the Nuxt environment
       await defineVitestProject({
         test: {
           name: 'nuxt',

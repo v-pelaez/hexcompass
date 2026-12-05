@@ -6,7 +6,7 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
 
-// Se cierra al navegar y con Escape
+// Closes on navigation and on Escape
 watch(() => route.fullPath, () => emit('close'))
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') emit('close')

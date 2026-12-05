@@ -7,7 +7,7 @@ export const conditionSchema = z.object({
   description: localizedTextSchema.optional(),
 })
 
-// Conjunto de condiciones de un sistema (p. ej. las del SRD 5.1)
+// Set of conditions of a system (e.g. those of SRD 5.1)
 export const conditionSetSchema = z.object({
   $schema: schemaRefSchema,
   id: idSchema,

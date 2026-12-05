@@ -3,7 +3,7 @@ import { canDecrease, canIncrease, getModifier, type PointBuyRules, type Scores 
 
 const props = defineProps<{
   keys: readonly string[]
-  // Sin reglas válidas los pasos quedan desactivados
+  // Without valid rules the steppers stay disabled
   rules?: PointBuyRules
   scores: Scores
 }>()

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { idSchema, localizedTextSchema, schemaRefSchema } from './common.ts'
 
-// Un preset agrupa un sistema y los generadores que se activan con él
+// A preset groups a system and the generators enabled with it
 export const presetSchema = z.object({
   $schema: schemaRefSchema,
   id: idSchema,

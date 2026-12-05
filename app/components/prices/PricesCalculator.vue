@@ -26,7 +26,7 @@ const baseError = computed(() => (baseValue.value === undefined ? t('prices.erro
 const ratioError = computed(() => (ratioValue.value === undefined ? t('prices.errors.sellRatio') : ''))
 
 const custom = computed(() => customGroups(data.value.custom, { en: t('prices.custom.group'), es: t('prices.custom.group') }))
-// Los modificadores del archivo de datos más los propios, para calcular y para el desglose
+// The data file's modifiers plus the custom ones, for the calculation and the breakdown
 const groups = computed(() => [...fileGroups, ...custom.value.groups])
 const selection = computed(() => cleanSelection(data.value.selection as PricingSelection, fileGroups))
 

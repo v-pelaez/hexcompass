@@ -1,4 +1,4 @@
-# Verificación de cada pull request
+# Checks for every pull request
 name: CI
 
 on:
@@ -17,13 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # La versión de Node sale de .nvmrc
+      # The Node version comes from .nvmrc
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      # postinstall ya ejecuta `nuxt prepare`
+      # postinstall already runs `nuxt prepare`
       - run: npm ci
 
       - name: Lint
@@ -35,11 +35,11 @@ jobs:
       - name: Tests
         run: npm test
 
-      - name: Validar datos
+      - name: Validate data
         run: npm run validate
 
-      - name: Validar esquemas JSON
+      - name: Validate JSON schemas
         run: npm run validate -- --check-schemas
 
-      - name: Generar sitio estático
+      - name: Generate static site
         run: npm run generate

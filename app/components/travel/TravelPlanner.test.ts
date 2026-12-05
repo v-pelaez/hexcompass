@@ -7,7 +7,7 @@ const mountFor = (systemId: string) => mountSuspended(TravelPlanner, { props: { 
 describe('TravelPlanner', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('calcula días, raciones y agua en un perfil SRD', async () => {
+  it('calculates days, rations and water in an SRD profile', async () => {
     const wrapper = await mountFor('dnd5e-2014')
     await wrapper.get('[data-testid="leg-distance"]').setValue('60')
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('3')
@@ -17,14 +17,14 @@ describe('TravelPlanner', () => {
     expect(wrapper.find('[data-testid="rules"]').exists()).toBe(false)
   })
 
-  it('añade, reordena y quita tramos actualizando resultado y cronología', async () => {
+  it('adds, reorders and removes legs, updating the result and the timeline', async () => {
     const wrapper = await mountFor('dnd5e-2014')
     await wrapper.get('[data-testid="leg-distance"]').setValue('24')
     await wrapper.get('[data-testid="add-leg"]').trigger('click')
     const distances = () => wrapper.findAll('[data-testid="leg-distance"]')
     await distances()[1]!.setValue('48')
     await wrapper.findAll('[data-testid="leg-terrain"]')[1]!.setValue('difficult')
-    // 24 mi = 1 día; 48 mi difíciles = 4 días
+    // 24 mi = 1 day; 48 mi of difficult terrain = 4 days
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('5')
     await wrapper.findAll('[data-testid="leg-up"]')[1]!.trigger('click')
     expect((distances()[0]!.element as HTMLInputElement).value).toBe('48')
@@ -34,7 +34,7 @@ describe('TravelPlanner', () => {
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('1')
   })
 
-  it('agnostic permite editar ritmos y raciones; los perfiles SRD no', async () => {
+  it('agnostic allows editing paces and rations; SRD profiles do not', async () => {
     const wrapper = await mountFor('agnostic')
     await wrapper.get('[data-testid="leg-distance"]').setValue('48')
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
@@ -44,30 +44,30 @@ describe('TravelPlanner', () => {
     expect(wrapper.get('[data-testid="rations"]').text()).toBe('32')
   })
 
-  it('un tramo con ritmo propio cambia los días sin tocar el ritmo del grupo', async () => {
+  it('a leg with its own pace changes the days without touching the group pace', async () => {
     const wrapper = await mountFor('dnd5e-2014')
     await wrapper.get('[data-testid="leg-distance"]').setValue('36')
-    // Ritmo normal (24 mi/día): 36 mi = 1,5 días -> 2 días
+    // Normal pace (24 mi/day): 36 mi = 1.5 days -> 2 days
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
     await wrapper.get('[data-testid="leg-pace"]').setValue('slow')
-    // Ritmo lento (18 mi/día): 36 mi = 2 días
+    // Slow pace (18 mi/day): 36 mi = 2 days
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
     await wrapper.get('[data-testid="leg-pace"]').setValue('fast')
-    // Ritmo rápido (30 mi/día): 36 mi = 1,2 días -> 2 días; con 60 mi, 2 días frente a 3 con el ritmo normal
+    // Fast pace (30 mi/day): 36 mi = 1.2 days -> 2 days; with 60 mi, 2 days versus 3 at normal pace
     await wrapper.get('[data-testid="leg-distance"]').setValue('60')
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
     await wrapper.get('[data-testid="leg-pace"]').setValue('')
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('3')
   })
 
-  it('las etiquetas de los campos de un tramo no repiten "Tramo N"', async () => {
+  it('the field labels of a leg do not repeat "Leg N"', async () => {
     const wrapper = await mountFor('dnd5e-2014')
     const labels = wrapper.findAll('[data-testid="leg"] label').map(label => label.text())
     expect(labels.some(text => /leg|tramo/i.test(text))).toBe(false)
     expect(wrapper.get('[data-testid="leg"]').attributes('role')).toBe('group')
   })
 
-  it('persiste el estado y lo restablece', async () => {
+  it('persists the state and resets it', async () => {
     const wrapper = await mountFor('dnd5e-2024')
     await wrapper.get('[data-testid="leg-distance"]').setValue('30')
     const stored = JSON.parse(window.localStorage.getItem('tool-state:travel:dnd5e-2024')!)
@@ -76,7 +76,7 @@ describe('TravelPlanner', () => {
     expect((again.get('[data-testid="leg-distance"]').element as HTMLInputElement).value).toBe('30')
   })
 
-  it('muestra error con horas fuera de rango', async () => {
+  it('shows an error for out-of-range hours', async () => {
     const wrapper = await mountFor('agnostic')
     await wrapper.get('[data-testid="hours"]').setValue('30')
     expect(wrapper.find('[data-testid="result-error"]').exists()).toBe(true)

@@ -8,20 +8,20 @@ export interface ToolRoute {
   tool: ToolId
   systemId: string
   locale: CoverageLocale
-  // Relativa a la ruta base; el inglés no lleva prefijo
+  // Relative to the base path; English has no prefix
   path: string
 }
 
 const LOCALES: readonly CoverageLocale[] = ['en', 'es']
 
-// Un idioma solo se publica con cobertura completa (el inglés siempre)
+// A language is only published with complete coverage (English always)
 function isPublishable(locale: CoverageLocale, coverage: LocaleCoverage[]): boolean {
   if (locale === 'en') return true
   const entry = coverage.find((item) => item.locale === locale)
   return entry !== undefined && entry.percent >= 100
 }
 
-// Rutas de herramienta × sistema × idioma, dirigidas por los datos
+// Tool × system × language routes, driven by the data
 export function buildToolRoutes(
   profiles: SystemProfile[],
   tools: readonly ToolDefinition[],
@@ -48,7 +48,7 @@ export interface StandaloneRoute {
   path: string
 }
 
-// Rutas de herramientas sin sistema × idioma, con la misma puerta de cobertura que las de perfil
+// Routes of tools without a system × language, with the same coverage gate as profile tools
 export function buildStandaloneRoutes(
   tools: readonly StandaloneToolDefinition[],
   coverage: LocaleCoverage[],

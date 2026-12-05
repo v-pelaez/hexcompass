@@ -1,4 +1,4 @@
-// Comprobaciones puras entre archivos de datos; no tocan el sistema de archivos
+// Pure checks across data files; they do not touch the file system
 
 export interface Issue {
   file: string
@@ -16,7 +16,7 @@ export interface IdEntry {
   id: string
 }
 
-// Formato de error: `<archivo> › <ruta.json>: <mensaje>`
+// Error format: `<file> › <json.path>: <message>`
 export function formatIssue(issue: Issue): string {
   return `${issue.file} › ${issue.path}: ${issue.message}`
 }
@@ -25,7 +25,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-// Identificadores repetidos dentro de un mismo conjunto (p. ej. todos los sistemas)
+// Repeated identifiers within one set (e.g. all systems)
 export function checkUniqueIds(entries: IdEntry[]): Issue[] {
   const seen = new Map<string, string>()
   const issues: Issue[] = []
@@ -44,7 +44,7 @@ function joinPath(base: string, key: string | number): string {
   return base === '' ? String(key) : `${base}.${key}`
 }
 
-// Busca `systems: [...]` (cada entrada es un id de perfil o "all") y `systemId` en cualquier punto del documento
+// Looks for `systems: [...]` (each entry is a profile id or "all") and `systemId` anywhere in the document
 function collectSystemRefs(value: unknown, path: string, out: { path: string; ref: string; allowAll: boolean }[]): void {
   if (Array.isArray(value)) {
     value.forEach((item, index) => collectSystemRefs(item, joinPath(path, index), out))
@@ -79,7 +79,7 @@ export function checkSystemRefs(systemIds: readonly string[], docs: DataDoc[]): 
   return issues
 }
 
-// Aplana un JSON de traducciones a rutas con punto -> texto
+// Flattens a translations JSON into dotted paths -> text
 export function flattenKeys(value: unknown, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {}
   if (isRecord(value)) {
@@ -90,7 +90,7 @@ export function flattenKeys(value: unknown, prefix = ''): Record<string, string>
   return out
 }
 
-// Las claves deben coincidir en ambos sentidos entre en y es
+// Keys must match both ways between en and es
 export function checkLocaleKeyParity(
   en: unknown,
   es: unknown,
@@ -108,7 +108,7 @@ export function checkLocaleKeyParity(
   return issues
 }
 
-// El id de cada archivo de datos debe coincidir con su nombre (sin la extensión .json)
+// The id of each data file must match its name (without the .json extension)
 export function checkIdMatchesFilename(docs: DataDoc[]): Issue[] {
   const issues: Issue[] = []
   for (const doc of docs) {
@@ -121,7 +121,7 @@ export function checkIdMatchesFilename(docs: DataDoc[]): Issue[] {
   return issues
 }
 
-// Los generatorIds de los presets deben apuntar a generadores existentes
+// The generatorIds of presets must point to existing generators
 export function checkGeneratorRefs(generatorIds: readonly string[], presets: DataDoc[]): Issue[] {
   const known = new Set(generatorIds)
   const issues: Issue[] = []
@@ -136,7 +136,7 @@ export function checkGeneratorRefs(generatorIds: readonly string[], presets: Dat
   return issues
 }
 
-// Los generatorId de cada campo de receta deben apuntar a generadores existentes
+// The generatorId of each recipe field must point to an existing generator
 export function checkRecipeRefs(generatorIds: readonly string[], recipes: DataDoc[]): Issue[] {
   const known = new Set(generatorIds)
   const issues: Issue[] = []

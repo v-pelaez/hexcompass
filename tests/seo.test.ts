@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const publicDir = join(root, '.output', 'public')
 const siteRoot = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
 
-// Rutas de las páginas generadas, a partir de los index.html (200.html y 404.html no son páginas)
+// Paths of the generated pages, taken from the index.html files (200.html and 404.html are not pages)
 function generatedRoutes(dir = publicDir): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = join(dir, entry.name)
@@ -30,33 +30,33 @@ function absolute(route: string): string {
   return `${siteRoot}${route === '/' ? '' : route}`
 }
 
-// Atributo de la primera etiqueta que cumple el patrón
+// Attribute of the first tag that matches the pattern
 function tagAttr(source: string, tag: RegExp, attr: string): string | undefined {
   const match = tag.exec(source)
   return match ? new RegExp(`${attr}="([^"]*)"`).exec(match[0])?.[1] : undefined
 }
 
-// Idiomas publicados con la misma lógica que el prerenderizado (el español exige cobertura completa)
+// Published languages with the same logic as prerendering (Spanish requires complete coverage)
 const locales: string[] = publishedLocales()
 const pageRoutes = locales.includes('es') ? ['/', '/about', '/es', '/es/acerca-de'] : ['/', '/about']
-// Más las herramientas cuya página existe (profile y sueltas), que comparten la lógica del prerenderizado
+// Plus the tools whose page exists (profile and standalone), which share the prerendering logic
 const expectedRoutes = [...new Set([...pageRoutes, ...buildPrerenderRoutes()])].sort()
 const expectedHreflang = [...locales, 'x-default'].sort()
 
 let routes: string[] = []
 
-describe('SEO del sitio generado', () => {
+describe('SEO of the generated site', () => {
   beforeAll(() => {
-    // Se genera siempre para no probar una salida obsoleta; sirve igual en local que en CI
+    // Always generates, so as not to test stale output; works the same locally and in CI
     execSync('npm run generate', { cwd: root, stdio: 'pipe' })
     routes = generatedRoutes().sort()
   }, 600_000)
 
-  it('genera las páginas esperadas', () => {
+  it('generates the expected pages', () => {
     expect(routes).toEqual(expectedRoutes)
   })
 
-  it('cada página tiene título, descripción, canónica, hreflang y metas sociales', () => {
+  it('every page has title, description, canonical, hreflang and social metas', () => {
     for (const route of routes) {
       const page = html(route)
       expect(page, route).toMatch(/<title>[^<]+<\/title>/)
@@ -73,7 +73,7 @@ describe('SEO del sitio generado', () => {
     }
   })
 
-  it('cada página enlaza los iconos bajo la base y los ficheros existen', () => {
+  it('every page links the icons under the base and the files exist', () => {
     const expected = [
       { rel: 'icon', href: `${siteConfig.basePath}favicon.svg`, file: 'favicon.svg' },
       { rel: 'icon', href: `${siteConfig.basePath}favicon.ico`, file: 'favicon.ico' },
@@ -91,19 +91,19 @@ describe('SEO del sitio generado', () => {
     for (const icon of expected) expect(existsSync(join(publicDir, icon.file)), icon.file).toBe(true)
   })
 
-  it('la portada incluye JSON-LD WebSite con el nombre de la marca', () => {
+  it('the home page includes WebSite JSON-LD with the brand name', () => {
     const page = html('/')
     expect(page).toContain('"@type":"WebSite"')
     expect(page).toContain(`"name":"${siteConfig.brandName}"`)
   })
 
-  it('el sitemap lista exactamente las rutas generadas', () => {
+  it('the sitemap lists exactly the generated routes', () => {
     const sitemap = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8')
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).sort()
     expect(locs).toEqual(routes.map(absolute).sort())
   })
 
-  it('el sitemap enlaza cada ruta con sus alternativas hreflang y x-default', () => {
+  it('the sitemap links each route with its hreflang and x-default alternates', () => {
     const sitemap = readFileSync(join(publicDir, 'sitemap.xml'), 'utf8')
     const blocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1] ?? '')
     expect(blocks.length).toBe(routes.length)
@@ -113,7 +113,7 @@ describe('SEO del sitio generado', () => {
     }
   })
 
-  it.skipIf(siteConfig.indexable)('con indexable false todas las páginas llevan noindex y robots lo prohíbe todo', () => {
+  it.skipIf(siteConfig.indexable)('with indexable false every page has noindex and robots disallows everything', () => {
     for (const route of routes) {
       expect(html(route), route).toContain('<meta name="robots" content="noindex, nofollow">')
     }

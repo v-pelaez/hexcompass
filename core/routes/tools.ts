@@ -1,15 +1,15 @@
 import type { CoverageLocale, SystemProfile } from '../validation/index.ts'
 
-// Bloques de herramienta del perfil que generan páginas
+// Profile tool blocks that generate pages
 export type ToolId = 'pointBuy' | 'encounter' | 'travel'
 
 export interface ToolDefinition {
   id: ToolId
-  // Slug localizado de la página de la herramienta
+  // Localized slug of the tool's page
   slugs: Record<CoverageLocale, string>
 }
 
-// Comprobación de tipos: cada ToolId debe ser un bloque del perfil
+// Type check: every ToolId must be a block of the profile
 export type ProfileToolBlock = Extract<keyof SystemProfile, ToolId>
 
 export const TOOLS: readonly ToolDefinition[] = [
@@ -18,7 +18,7 @@ export const TOOLS: readonly ToolDefinition[] = [
   { id: 'travel', slugs: { en: 'travel-calculator', es: 'calculadora-de-viaje' } },
 ]
 
-// Herramientas sin sistema: viven en `/{slug}` y no llevan selector de sistema ni atribución
+// Tools without a system: they live at `/{slug}` and have no system selector or attribution
 export type StandaloneToolId = 'prices' | 'generators' | 'dice' | 'initiative' | 'clocks' | 'converter'
 
 export interface StandaloneToolDefinition {

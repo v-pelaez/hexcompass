@@ -8,12 +8,12 @@ export const pricingOptionSchema = z.object({
   sellMultiplier: z.number().positive(),
 })
 
-// `single`: se elige una opción (hay una por defecto); `toggle`: una única opción que se activa o no
+// `single`: one option is chosen (there is a default); `toggle`: a single option that is either on or off
 export const pricingGroupSchema = z
   .object({
     id: idSchema,
     names: localizedTextSchema,
-    // Explicación breve de qué representa el grupo y cómo mueve los precios
+    // Short explanation of what the group represents and how it moves prices
     description: localizedTextSchema.optional(),
     kind: z.enum(['single', 'toggle']),
     default: idSchema.optional(),

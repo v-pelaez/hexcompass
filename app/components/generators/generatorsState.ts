@@ -9,9 +9,9 @@ const resultSchema = z.object({
 })
 
 export const generatorsStateSchema = z.object({
-  // Pestaña activa; los guardados antiguos no la tienen y abren en la receta
+  // Active tab; older saved states lack it and open on the recipe
   mode: z.enum(['recipe', 'list']).default('recipe'),
-  // '' = todas las categorías
+  // '' = all categories
   category: z.union([z.literal(''), z.enum(GENERATOR_CATEGORIES)]),
   recipeId: z.string(),
   generatorId: z.string(),

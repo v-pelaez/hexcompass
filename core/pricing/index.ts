@@ -6,7 +6,7 @@ export interface QuoteInput {
   step?: number
 }
 
-// groupId -> id de opción (single) o true/false (toggle); si falta, los single usan su opción por defecto
+// groupId -> option id (single) or true/false (toggle); if missing, single groups use their default option
 export type PricingSelection = Record<string, string | boolean>
 
 export interface BreakdownEntry {

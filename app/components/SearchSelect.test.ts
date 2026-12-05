@@ -14,7 +14,7 @@ function mountIt(extra: Record<string, unknown> = {}) {
 }
 
 describe('SearchSelect', () => {
-  it('expone el patrón combobox', async () => {
+  it('exposes the combobox pattern', async () => {
     const wrapper = await mountIt()
     const input = wrapper.get('input')
     expect(input.attributes('role')).toBe('combobox')
@@ -27,7 +27,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('filtra sin distinguir mayúsculas ni acentos y pone primero los prefijos', async () => {
+  it('filters ignoring case and accents and puts prefix matches first', async () => {
     const wrapper = await mountIt()
     await wrapper.get('input').setValue('DRAGON')
     const items = wrapper.findAll('[role=option]')
@@ -49,7 +49,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('anuncia el número de resultados de forma educada', async () => {
+  it('announces the number of results politely', async () => {
     const wrapper = await mountIt()
     await wrapper.get('input').setValue('o')
     const status = wrapper.get('[role=status]')
@@ -62,7 +62,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('se maneja solo con teclado: abrir, mover, elegir', async () => {
+  it('works with the keyboard alone: open, move, choose', async () => {
     const wrapper = await mountIt()
     const input = wrapper.get('input')
     await input.trigger('keydown', { key: 'ArrowDown' })
@@ -82,7 +82,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('Escape cierra y vacía el texto', async () => {
+  it('Escape closes and clears the text', async () => {
     const wrapper = await mountIt()
     const input = wrapper.get('input')
     await input.setValue('gob')
@@ -93,7 +93,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('Enter con la lista sin resultados no emite', async () => {
+  it('Enter on a list without results does not emit', async () => {
     const wrapper = await mountIt()
     await wrapper.get('input').setValue('zzz')
     await wrapper.get('input').trigger('keydown', { key: 'Enter' })
@@ -101,7 +101,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('el clic elige una opción', async () => {
+  it('a click chooses an option', async () => {
     const wrapper = await mountIt()
     await wrapper.get('input').setValue('gob')
     await wrapper.get('[role=option]').trigger('click')
@@ -109,7 +109,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('recorta la lista y pide seguir escribiendo', async () => {
+  it('trims the list and asks to keep typing', async () => {
     const wrapper = await mountIt({ limit: 2 })
     await wrapper.get('input').setValue('o')
     expect(wrapper.findAll('[role=option]')).toHaveLength(2)
@@ -117,7 +117,7 @@ describe('SearchSelect', () => {
     wrapper.unmount()
   })
 
-  it('los iconos de las opciones son decorativos', async () => {
+  it('option icons are decorative', async () => {
     const wrapper = await mountIt()
     await wrapper.get('input').trigger('keydown', { key: 'ArrowDown' })
     expect(wrapper.get('[role=option] svg').attributes('aria-hidden')).toBe('true')

@@ -4,7 +4,7 @@ import type { SystemSummary } from '~/utils/systems'
 import type { IconName } from '~/utils/icons'
 import { addCreature, addCustom, decrement, defaultEncounterState, encounterStateSchema, increment, newEnemy, type EnemyRow } from './encounterState'
 
-// Lo mínimo que la calculadora necesita de una criatura del bestiario
+// The minimum the calculator needs from a bestiary creature
 export interface BestiaryCreature {
   id: string
   name: { en: string, es: string }
@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{
   systemId: string
   rules: EncounterRules
   systems: readonly SystemSummary[]
-  // Criaturas del bestiario del sistema; vacío si el sistema no tiene bestiario
+  // Creatures of the system's bestiary; empty if the system has no bestiary
   creatures?: readonly BestiaryCreature[]
 }>(), { creatures: () => [] })
 const emit = defineEmits<{ 'update:systemId': [id: string] }>()
@@ -34,7 +34,7 @@ const result = computed(() => evaluateEncounter(
   state.data.value.enemies.map(row => row.mode === 'xp' ? { xp: row.xp, count: row.count } : { cr: row.cr, count: row.count }),
 ))
 const labels = computed(() => Object.fromEntries(props.rules.difficulties.map(item => [item.id, (locale.value === 'es' ? item.label.es : undefined) ?? item.label.en])))
-// Orden numérico de los CR: 0, 1/8, 1/4, 1/2, 1, 2...
+// Numeric order of CRs: 0, 1/8, 1/4, 1/2, 1, 2...
 const crOptions = computed(() => Object.keys(props.rules.xpByCr).sort((a, b) => crValue(a) - crValue(b)))
 function crValue(cr: string): number {
   const [top, bottom] = cr.split('/')
@@ -54,14 +54,14 @@ const pickerOptions = computed(() => props.creatures.map(creature => ({
   icon: `creature-${creature.type}` as IconName,
 })))
 
-// Cada fila se muestra de una de tres formas: del bestiario, propia (con nombre) o manual (filas antiguas CR/XP)
+// Each row is shown in one of three ways: from the bestiary, custom (named) or manual (old CR/XP rows)
 interface RowView { row: EnemyRow, index: number, kind: 'bestiary' | 'custom' | 'manual', icon: IconName, name: string, meta: string }
 const rowViews = computed<RowView[]>(() => state.data.value.enemies.map((row, index) => {
   const xp = n(xpOf(row))
   const creature = row.creatureId === undefined ? undefined : creaturesById.value.get(row.creatureId)
   if (creature) return { row, index, kind: 'bestiary', icon: `creature-${creature.type}` as IconName, name: creatureName(creature), meta: t('encounter.rowCr', { cr: row.cr, xp }) }
   if (row.name !== undefined || row.creatureId !== undefined) {
-    // Fila propia, o del bestiario cuyo bestiario no está disponible (se conserva el id como nombre)
+    // Custom row, or a bestiary row whose bestiary is not available (the id is kept as the name)
     const custom = row.creatureId === undefined
     return {
       row, index, kind: 'custom', icon: custom ? 'pencil' : 'hash', name: row.name ?? row.creatureId ?? '',
@@ -70,7 +70,7 @@ const rowViews = computed<RowView[]>(() => state.data.value.enemies.map((row, in
   }
   return { row, index, kind: 'manual', icon: 'hash', name: row.mode === 'cr' ? t('encounter.manualCr', { cr: row.cr }) : t('encounter.manualXp', { xp }), meta: t('encounter.rowManual', { xp }) }
 }))
-// Sin bestiario las filas manuales siguen siendo editables con los campos antiguos
+// Without a bestiary, manual rows are still editable with the old fields
 const isLegacyEditable = (view: RowView) => view.kind === 'manual' && !hasBestiary.value
 
 function pickCreature(id: string) {
@@ -108,8 +108,8 @@ const addEnemy = () => state.data.value.enemies.push(newEnemy())
 const removeParty = (index: number) => state.data.value.party.splice(index, 1)
 const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
 
-// v-model.number deja '' al vaciar el campo: se normaliza a 0 para no romper el esquema
-// Los límites son los del esquema guardado (nivel 1-30 y número 0-99 enteros, XP 0-10 000 000) para que lo escrito se pueda recargar y exportar
+// v-model.number leaves '' when the field is cleared: normalized to 0 so the schema does not break
+// The limits are those of the saved schema (integer level 1-30 and count 0-99, XP 0-10,000,000) so that what is typed can be reloaded and exported
 function setNumber(event: Event, apply: (value: number) => void, max = 99, integer = true) {
   const value = Number((event.target as HTMLInputElement).value)
   const clean = Number.isFinite(value) ? Math.min(max, Math.max(0, value)) : 0

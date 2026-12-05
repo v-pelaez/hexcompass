@@ -25,7 +25,7 @@ export const initiativeStateSchema = z.object({
   combatants: z.array(combatantSchema),
   round: z.number().int().min(1),
   activeId: z.string().nullable(),
-  // Contador para generar identificadores únicos de combatiente
+  // Counter used to generate unique combatant identifiers
   nextId: z.number().int().min(1),
 })
 
@@ -33,7 +33,7 @@ export type InitiativeState = Encounter & { nextId: number }
 
 export const defaultInitiativeState = (): InitiativeState => ({ ...emptyEncounter(), nextId: 1 })
 
-// Número entero a partir de texto; undefined si está vacío o no es un número
+// Integer parsed from text; undefined if empty or not a number
 export function parseInteger(text: string | number | null | undefined): number | undefined {
   if (text === null || text === undefined) return undefined
   const trimmed = String(text).trim()

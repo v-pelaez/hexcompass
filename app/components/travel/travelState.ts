@@ -10,12 +10,12 @@ const legSchema = z.object({
   distance: z.number().finite(),
   unit: z.enum(DISTANCE_UNITS),
   terrain: z.string(),
-  // Ritmo propio del tramo; sin él se usa el del grupo (los guardados antiguos no lo tienen)
+  // The leg's own pace; without it the group's is used (older saved states lack it)
   pace: z.enum(PACES).optional(),
 })
 
-// El esquema acepta cualquier número finito que la interfaz pueda escribir: los valores fuera de rango
-// se muestran como error en la página (y el motor usa los valores del perfil), pero no se descartan al recargar
+// The schema accepts any finite number the interface can write: out-of-range values
+// are shown as errors on the page (and the engine uses the profile's values), but are not discarded on reload
 const finite = z.number().finite()
 
 export const travelStateSchema = z.object({
@@ -24,7 +24,7 @@ export const travelStateSchema = z.object({
   pace: z.enum(PACES),
   hoursPerDay: finite,
   partySize: z.number().int().nonnegative(),
-  // Reglas editables (solo se aplican en el perfil agnóstico)
+  // Editable rules (only applied in the agnostic profile)
   paces: z.object({ slow: finite, normal: finite, fast: finite }),
   multipliers: z.record(z.string(), finite),
   rations: finite,
@@ -47,8 +47,8 @@ export function defaultTravelState(rules: TravelRules): TravelState {
   }
 }
 
-// Reglas efectivas: las del perfil, o con los valores editados si el perfil es editable.
-// Un valor no válido (<= 0) cae al del perfil y se reporta en `invalid`.
+// Effective rules: the profile's, or with the edited values if the profile is editable.
+// An invalid value (<= 0) falls back to the profile's and is reported in `invalid`.
 export function effectiveRules(base: TravelRules, state: TravelState, editable: boolean): { rules: TravelRules, invalid: string[] } {
   if (!editable) return { rules: base, invalid: [] }
   const invalid: string[] = []
@@ -77,7 +77,7 @@ export function effectiveRules(base: TravelRules, state: TravelState, editable: 
 }
 
 export function toJourneyInput(state: TravelState, rules: TravelRules): JourneyInput {
-  // Un terreno desconocido (archivo importado de otro perfil) vuelve a "normal"
+  // An unknown terrain (file imported from another profile) goes back to "normal"
   const known = new Set(rules.terrains.map(terrain => terrain.id))
   return {
     legs: state.legs.map(leg => ({ distance: leg.distance, unit: leg.unit, terrain: known.has(leg.terrain) ? leg.terrain : 'normal', pace: leg.pace })),

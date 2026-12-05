@@ -1,10 +1,10 @@
-// Devuelve el otro idioma publicado, su nombre y la ruta de la página actual en ese idioma
+// Returns the other published language, its name and the path of the current page in that language
 export function useAlternateLocale() {
   const { locale, locales } = useI18n()
   const switchLocalePath = useSwitchLocalePath()
   const config = useRuntimeConfig()
 
-  // Solo los idiomas prerenderizados; el resto darían 404
+  // Only prerendered languages; the others would return 404
   const published = computed(() => config.public.publishedLocales as string[])
 
   const alternate = computed(() =>

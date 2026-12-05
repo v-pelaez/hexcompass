@@ -28,7 +28,7 @@ const costTablePointBuySchema = z
       ctx.addIssue({ code: 'custom', path: ['maxScore'], message: 'maxScore must be >= minScore' })
       return
     }
-    // La tabla de costes debe cubrir todo el rango de puntuaciones
+    // The cost table must cover the whole score range
     for (let score = value.minScore; score <= value.maxScore; score++) {
       if (!(String(score) in value.costTable)) {
         ctx.addIssue({ code: 'custom', path: ['costTable'], message: `costTable is missing score ${score}` })
@@ -36,7 +36,7 @@ const costTablePointBuySchema = z
     }
   })
 
-// Unión discriminada por `model`; un solo miembro por ahora
+// Union discriminated by `model`; only one member for now
 export const pointBuySchema = z.discriminatedUnion('model', [costTablePointBuySchema])
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => String(i + 1))
@@ -54,7 +54,7 @@ const xpByCrSchema = z.record(z.string(), xpAmountSchema).superRefine((value, ct
   }
 })
 
-// Comprueba niveles 1-20, ids de dificultad coherentes y valores crecientes
+// Checks levels 1-20, consistent difficulty ids and increasing values
 function checkLevelTable(
   field: string,
   table: Record<string, Record<string, number>>,
@@ -90,7 +90,7 @@ function checkLevelTable(
       ctx.addIssue({ code: 'custom', path: [field, level], message: `${field} has unknown level ${level}` })
     }
   }
-  // Cada dificultad debe crecer con el nivel
+  // Each difficulty must increase with level
   for (const id of difficultyIds) {
     for (let i = 1; i < LEVELS.length; i++) {
       const prev = table[LEVELS[i - 1]!]?.[id]
@@ -118,7 +118,7 @@ const xpThresholdsMultiplierSchema = z
         }),
       )
       .min(1),
-    // Escalera de multiplicadores y ajuste por tamaño del grupo (SRD)
+    // Multiplier ladder and party size adjustment (SRD)
     multiplierLadder: z.array(z.number().positive()).min(2),
     partySizeAdjustment: z.object({
       smallParty: z.object({ fewerThan: z.number().int().min(1), steps: z.number().int() }),
@@ -167,7 +167,7 @@ const xpBudgetPerCharacterSchema = z
     checkLevelTable('budgetByLevel', value.budgetByLevel, value.difficulties.map((d) => d.id), ctx)
   })
 
-// Unión discriminada por `model`
+// Union discriminated by `model`
 export const encounterSchema = z.discriminatedUnion('model', [xpThresholdsMultiplierSchema, xpBudgetPerCharacterSchema], {
   error: (issue) =>
     issue.code === 'invalid_union'
@@ -175,7 +175,7 @@ export const encounterSchema = z.discriminatedUnion('model', [xpThresholdsMultip
       : undefined,
 })
 const paceSchema = z.object({
-  // Distancia por día en `unit`, con `hoursPerDay` horas de marcha
+  // Distance per day in `unit`, with `hoursPerDay` hours of marching
   perDay: z.number().positive(),
   perHour: z.number().positive().optional(),
 })
@@ -185,7 +185,7 @@ const paceFields = z.object({ slow: paceSchema, normal: paceSchema, fast: paceSc
 const terrainSchema = z.object({
   id: idSchema,
   name: localizedTextSchema,
-  // Multiplicador de velocidad: 1 = normal, 0.5 = el doble de tiempo
+  // Speed multiplier: 1 = normal, 0.5 = twice as long
   multiplier: z.number().positive(),
 })
 
@@ -217,7 +217,7 @@ const pacePerDaySchema = z
     }
   })
 
-// Unión discriminada por `model`
+// Union discriminated by `model`
 export const travelSchema = z.discriminatedUnion('model', [pacePerDaySchema], {
   error: (issue) =>
     issue.code === 'invalid_union'

@@ -3,7 +3,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import ThemeToggle from './ThemeToggle.vue'
 
 describe('ThemeToggle', () => {
-  it('cicla Sistema, Claro y Oscuro', async () => {
+  it('cycles System, Light and Dark', async () => {
     const colorMode = useColorMode()
     colorMode.preference = 'system'
     const wrapper = await mountSuspended(ThemeToggle)
@@ -20,8 +20,8 @@ describe('ThemeToggle', () => {
     expect(colorMode.preference).toBe('system')
   })
 
-  it('nextTheme vuelve al inicio del ciclo', () => {
+  it('nextTheme goes back to the start of the cycle', () => {
     expect(nextTheme('dark')).toBe('system')
-    expect(nextTheme('desconocido')).toBe('system')
+    expect(nextTheme('unknown')).toBe('system')
   })
 })

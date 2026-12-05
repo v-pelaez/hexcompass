@@ -14,11 +14,11 @@ const base = {
 }
 
 describe('travelStateSchema', () => {
-  it('conserva los valores fuera de rango que la página puede escribir (los muestra como error, no los descarta)', () => {
+  it('keeps out-of-range values the page can write (shows them as errors, does not discard them)', () => {
     expect(travelStateSchema.safeParse(base).success).toBe(true)
   })
 
-  it('rechaza valores que no son números finitos', () => {
+  it('rejects values that are not finite numbers', () => {
     expect(travelStateSchema.safeParse({ ...base, hoursPerDay: Number.POSITIVE_INFINITY }).success).toBe(false)
   })
 })
