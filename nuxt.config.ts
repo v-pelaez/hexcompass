@@ -2,9 +2,10 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { siteConfig } from './site.config'
-import { buildPrerenderRoutes, buildSitemapEntries, publishedLocales } from './scripts/site-routes'
+import { buildLegacyToolRedirects, buildPrerenderRoutes, buildSitemapEntries, publishedLocales } from './scripts/site-routes'
 
 const prerenderRoutes = buildPrerenderRoutes()
+const legacyRedirects = buildLegacyToolRedirects()
 // Absolute site root without a trailing slash
 const siteRoot = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
 const absolute = (path: string) => `${siteRoot}${path === '/' ? '' : path}`
@@ -32,9 +33,13 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
-    // Fixed pages and tool routes; the sitemap only lists what is generated
-    prerender: { routes: prerenderRoutes, crawlLinks: false },
+    // Fixed pages, tool routes and the redirects from former paths; the sitemap only lists the pages
+    prerender: { routes: [...prerenderRoutes, ...legacyRedirects.map((redirect) => redirect.from)], crawlLinks: false },
   },
+  // Prerendered as HTML pages with a meta refresh, since the host is static. The target is used
+  // verbatim, so it needs the base path
+  routeRules: Object.fromEntries(legacyRedirects.map(({ from, to }) =>
+    [from, { redirect: { to: `${siteConfig.basePath}${to.slice(1)}`, statusCode: 301 as const } }])),
   i18n: {
     // English by default without prefix; Spanish under /es/ with localized slugs
     strategy: 'prefix_except_default',

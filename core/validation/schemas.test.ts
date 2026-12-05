@@ -29,7 +29,7 @@ describe('seed data files', () => {
   }
 
   it('the 5e profiles carry point buy and SRD attribution', () => {
-    for (const [file, srd] of [['dnd5e-2014.json', '5.1'], ['dnd5e-2024.json', '5.2']] as const) {
+    for (const [file, srd] of [['5e-2014.json', '5.1'], ['5e-2024.json', '5.2']] as const) {
       const profile = systemProfileSchema.parse(readJson('systems', file))
       expect(profile.pointBuy?.budget).toBe(27)
       expect(profile.pointBuy?.modifier.model).toBe('d20-standard')
@@ -73,8 +73,8 @@ describe('Encounter', () => {
   const messages = (r: ReturnType<typeof parse>) => JSON.stringify(r.error?.issues)
 
   it('the 5e profiles carry complete SRD tables', () => {
-    const p14 = systemProfileSchema.parse(readJson('systems', 'dnd5e-2014.json')).encounter
-    const p24 = systemProfileSchema.parse(readJson('systems', 'dnd5e-2024.json')).encounter
+    const p14 = systemProfileSchema.parse(readJson('systems', '5e-2014.json')).encounter
+    const p24 = systemProfileSchema.parse(readJson('systems', '5e-2024.json')).encounter
     expect(p14?.model).toBe('xp-thresholds-multiplier')
     expect(p24?.model).toBe('xp-budget-per-character')
     for (const e of [p14, p24]) {
@@ -102,34 +102,34 @@ describe('Encounter', () => {
   })
 
   it('fails if a level is missing', () => {
-    const enc = load('dnd5e-2014.json').encounter
+    const enc = load('5e-2014.json').encounter
     delete enc.thresholdsByLevel['7']
     expect(messages(parse(enc))).toContain('thresholdsByLevel is missing level 7')
-    const enc24 = load('dnd5e-2024.json').encounter
+    const enc24 = load('5e-2024.json').encounter
     delete enc24.budgetByLevel['20']
     expect(messages(parse(enc24))).toContain('budgetByLevel is missing level 20')
   })
 
   it('fails if CRs are missing from xpByCr', () => {
-    const enc = load('dnd5e-2024.json').encounter
+    const enc = load('5e-2024.json').encounter
     delete enc.xpByCr['1/2']
     expect(messages(parse(enc))).toContain('xpByCr is missing CR 1/2')
   })
 
   it('fails if thresholds do not increase', () => {
-    const enc = load('dnd5e-2014.json').encounter
+    const enc = load('5e-2014.json').encounter
     enc.thresholdsByLevel['3'].medium = 40
     expect(messages(parse(enc))).toContain('must be greater than the previous difficulty')
-    const enc2 = load('dnd5e-2014.json').encounter
+    const enc2 = load('5e-2014.json').encounter
     enc2.thresholdsByLevel['5'].easy = 10
     expect(messages(parse(enc2))).toContain('must increase with level')
   })
 
   it('fails if multiplier ranges are not contiguous', () => {
-    const enc = load('dnd5e-2014.json').encounter
+    const enc = load('5e-2014.json').encounter
     enc.groupMultipliers[2].minEnemies = 4
     expect(messages(parse(enc))).toContain('not contiguous')
-    const open = load('dnd5e-2014.json').encounter
+    const open = load('5e-2014.json').encounter
     open.groupMultipliers[5].maxEnemies = 20
     expect(messages(parse(open))).toContain('open-ended')
   })
@@ -155,7 +155,7 @@ describe('tags and recipes', () => {
 
 describe('Travel', () => {
   const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
-  const travel = () => JSON.parse(JSON.stringify(readJson('systems', 'dnd5e-2014.json'))).travel as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+  const travel = () => JSON.parse(JSON.stringify(readJson('systems', '5e-2014.json'))).travel as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   const parse = (t: unknown) => systemProfileSchema.safeParse({ ...base, travel: t })
 
   it('accepts the SRD block', () => {

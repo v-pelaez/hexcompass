@@ -12,7 +12,7 @@ function loadRules(file: string): PointBuyRules {
   return rules
 }
 
-describe.each(['dnd5e-2014.json', 'dnd5e-2024.json'])('point buy with %s', (file) => {
+describe.each(['5e-2014.json', '5e-2024.json'])('point buy with %s', (file) => {
   const rules = loadRules(file)
 
   it('all 8s spend 0 and leave 27', () => {

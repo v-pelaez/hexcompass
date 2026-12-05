@@ -4,7 +4,7 @@ import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { siteConfig } from '../site.config.ts'
-import { buildPrerenderRoutes, publishedLocales } from '../scripts/site-routes.ts'
+import { buildLegacyToolRedirects, buildPrerenderRoutes, publishedLocales } from '../scripts/site-routes.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const publicDir = join(root, '.output', 'public')
@@ -42,6 +42,9 @@ const pageRoutes = locales.includes('es') ? ['/', '/about', '/es', '/es/acerca-d
 // Plus the tools whose page exists (profile and standalone), which share the prerendering logic
 const expectedRoutes = [...new Set([...pageRoutes, ...buildPrerenderRoutes()])].sort()
 const expectedHreflang = [...locales, 'x-default'].sort()
+// Former paths are generated as redirects, not as pages
+const redirects = buildLegacyToolRedirects()
+const redirectSources = new Set(redirects.map((redirect) => redirect.from))
 
 let routes: string[] = []
 
@@ -49,11 +52,19 @@ describe('SEO of the generated site', () => {
   beforeAll(() => {
     // Always generates, so as not to test stale output; works the same locally and in CI
     execSync('npm run generate', { cwd: root, stdio: 'pipe' })
-    routes = generatedRoutes().sort()
+    routes = generatedRoutes().filter((route) => !redirectSources.has(route)).sort()
   }, 600_000)
 
   it('generates the expected pages', () => {
     expect(routes).toEqual(expectedRoutes)
+  })
+
+  it('every former path is a redirect to a generated page, under the base', () => {
+    expect(redirects.length).toBeGreaterThan(0)
+    for (const { from, to } of redirects) {
+      expect(html(from), from).toContain(`<meta http-equiv="refresh" content="0; url=${siteConfig.basePath}${to.slice(1)}">`)
+      expect(routes, from).toContain(to)
+    }
   })
 
   it('every page has title, description, canonical, hreflang and social metas', () => {

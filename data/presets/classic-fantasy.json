@@ -6,10 +6,10 @@
     "es": "Fantasía clásica"
   },
   "description": {
-    "en": "D&D 5e (2014) with NPC, tavern, hook and rumour generators.",
-    "es": "D&D 5e (2014) con generadores de PNJ, tabernas, ganchos y rumores."
+    "en": "5e (2014) with NPC, tavern, hook and rumour generators.",
+    "es": "5e (2014) con generadores de PNJ, tabernas, ganchos y rumores."
   },
-  "systemId": "dnd5e-2014",
+  "systemId": "5e-2014",
   "generatorIds": [
     "npc-first-names",
     "npc-occupations",

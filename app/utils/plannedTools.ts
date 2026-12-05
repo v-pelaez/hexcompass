@@ -22,7 +22,7 @@ export interface PlannedTool {
 }
 
 // System that profile tools link to from the home page and the menus
-export const DEFAULT_SYSTEM_ID = 'dnd5e-2024'
+export const DEFAULT_SYSTEM_ID = '5e-2024'
 
 function tool(id: string, audience: ToolAudience, icon: IconName, target: ToolTarget, available = false): PlannedTool {
   return { id, audience, icon, nameKey: `tools.${id}.name`, descriptionKey: `tools.${id}.description`, target, available }

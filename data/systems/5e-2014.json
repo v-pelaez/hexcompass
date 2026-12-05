@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/system-profile.schema.json",
-  "id": "dnd5e-2014",
-  "names": { "en": "D&D 5e (2014)", "es": "D&D 5e (2014)" },
+  "id": "5e-2014",
+  "names": { "en": "5e (2014)", "es": "5e (2014)" },
   "defaultDistanceUnit": "ft",
   "attribution": {
     "source": "System Reference Document 5.1",

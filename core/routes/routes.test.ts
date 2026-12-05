@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { systemProfileSchema, type LocaleCoverage } from '../validation/index.ts'
-import { buildStandaloneRoutes, buildToolRoutes } from './index.ts'
+import { buildLegacyRedirects, buildStandaloneRoutes, buildToolRoutes, LEGACY_SYSTEM_IDS } from './index.ts'
 import { STANDALONE_TOOLS, TOOLS } from './tools.ts'
 
-const profiles = ['agnostic', 'dnd5e-2014', 'dnd5e-2024'].map((id) =>
+const profiles = ['agnostic', '5e-2014', '5e-2024'].map((id) =>
   systemProfileSchema.parse(JSON.parse(readFileSync(join(process.cwd(), 'data/systems', `${id}.json`), 'utf8'))),
 )
 
@@ -21,8 +21,8 @@ describe('buildToolRoutes', () => {
     const routes = buildToolRoutes(profiles, TOOLS, coverage(99)).filter((r) => r.tool === 'pointBuy')
     expect(routes).toEqual([
       { tool: 'pointBuy', systemId: 'agnostic', locale: 'en', path: '/agnostic/point-buy-calculator' },
-      { tool: 'pointBuy', systemId: 'dnd5e-2014', locale: 'en', path: '/dnd5e-2014/point-buy-calculator' },
-      { tool: 'pointBuy', systemId: 'dnd5e-2024', locale: 'en', path: '/dnd5e-2024/point-buy-calculator' },
+      { tool: 'pointBuy', systemId: '5e-2014', locale: 'en', path: '/5e-2014/point-buy-calculator' },
+      { tool: 'pointBuy', systemId: '5e-2024', locale: 'en', path: '/5e-2024/point-buy-calculator' },
     ])
   })
 
@@ -30,11 +30,11 @@ describe('buildToolRoutes', () => {
     const routes = buildToolRoutes(profiles, TOOLS, coverage(100)).filter((r) => r.tool === 'pointBuy')
     expect(routes.map((r) => r.path)).toEqual([
       '/agnostic/point-buy-calculator',
-      '/dnd5e-2014/point-buy-calculator',
-      '/dnd5e-2024/point-buy-calculator',
+      '/5e-2014/point-buy-calculator',
+      '/5e-2024/point-buy-calculator',
       '/es/agnostic/calculadora-point-buy',
-      '/es/dnd5e-2014/calculadora-point-buy',
-      '/es/dnd5e-2024/calculadora-point-buy',
+      '/es/5e-2014/calculadora-point-buy',
+      '/es/5e-2024/calculadora-point-buy',
     ])
   })
 
@@ -42,6 +42,27 @@ describe('buildToolRoutes', () => {
     const routes = buildToolRoutes(profiles, TOOLS, coverage(100))
     expect(routes.some((r) => r.tool === 'encounter' && r.systemId === 'agnostic')).toBe(false)
     expect(routes.some((r) => r.tool === 'travel' && r.systemId === 'agnostic')).toBe(true)
+  })
+})
+
+describe('buildLegacyRedirects', () => {
+  it('no route is generated for a former id', () => {
+    const routes = buildToolRoutes(profiles, TOOLS, coverage(100))
+    expect(routes.filter((r) => r.systemId in LEGACY_SYSTEM_IDS || r.path.includes('dnd'))).toEqual([])
+  })
+
+  it('redirects each former path to the same tool and language under the new id', () => {
+    const redirects = buildLegacyRedirects(buildToolRoutes(profiles, TOOLS, coverage(100)))
+    // Two former ids, three profile tools, two languages
+    expect(redirects).toHaveLength(12)
+    expect(redirects).toContainEqual({ from: '/dnd5e-2014/point-buy-calculator', to: '/5e-2014/point-buy-calculator' })
+    expect(redirects).toContainEqual({ from: '/es/dnd5e-2024/dificultad-de-encuentro', to: '/es/5e-2024/dificultad-de-encuentro' })
+  })
+
+  it('adds no redirect for a language that is not published', () => {
+    const redirects = buildLegacyRedirects(buildToolRoutes(profiles, TOOLS, coverage(99)))
+    expect(redirects).toHaveLength(6)
+    expect(redirects.some((r) => r.from.startsWith('/es'))).toBe(false)
   })
 })
 

@@ -118,7 +118,7 @@ jobs:
             [ "$code" = 200 ]
           }
           check https://vpelaez.com/hexcompass/ home.html
-          check https://vpelaez.com/hexcompass/es/dnd5e-2024/dificultad-de-encuentro
+          check https://vpelaez.com/hexcompass/es/5e-2024/dificultad-de-encuentro
           asset=$(grep -oE '/hexcompass/_nuxt/[A-Za-z0-9._-]+\.js' home.html | head -n 1)
           [ -n "$asset" ] || { echo "No _nuxt JS found on the home page"; exit 1; }
           check "https://vpelaez.com$asset"
