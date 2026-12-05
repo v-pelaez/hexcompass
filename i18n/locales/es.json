@@ -298,7 +298,7 @@
     "addParty": "Añadir grupo de personajes",
     "enemies": "Enemigos",
     "enemyGroup": "grupo de enemigos {n}",
-    "noEnemies": "Aún no hay enemigos. Busca en el bestiario o añade una criatura propia para ver la dificultad.",
+    "noEnemies": "Aún no hay enemigos. Añade una criatura propia para ver la dificultad.",
     "source": "Origen de la XP",
     "byCr": "Valor de desafío",
     "byXp": "XP propia",

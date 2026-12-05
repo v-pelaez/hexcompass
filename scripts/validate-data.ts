@@ -3,8 +3,6 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { z } from 'zod'
 import {
-  bestiarySchema,
-  checkBestiaryRefs,
   checkGeneratorRefs,
   checkRecipeRefs,
   checkIdMatchesFilename,
@@ -36,7 +34,6 @@ const SCHEMA_BY_DIR: Record<string, z.ZodType> = {
   recipes: recipeSchema,
   pricing: pricingSchema,
   conditions: conditionSetSchema,
-  bestiary: bestiarySchema,
 }
 
 export interface ValidateOptions {
@@ -160,7 +157,6 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
   const generatorIds = (docsByDir.generators ?? []).flatMap(idOf).map((entry) => entry.id)
   issues.push(...checkGeneratorRefs(generatorIds, docsByDir.presets ?? []))
   issues.push(...checkRecipeRefs(generatorIds, docsByDir.recipes ?? []))
-  issues.push(...checkBestiaryRefs(docsByDir.systems ?? [], docsByDir.bestiary ?? []))
 
   // 4. Interface translations
   const enFile = 'i18n/locales/en.json'

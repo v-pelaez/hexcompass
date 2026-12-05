@@ -46,14 +46,6 @@ An entry can have optional `tags` (a list of strings) that tools can use as filt
 
 Pricing modifiers for the price calculator live in `data/pricing/`. Open `standard.json` and add an option to a group’s `options` (`id`, `names`, and positive `buyMultiplier` and `sellMultiplier`), or add a whole group: `single` groups pick one option and must name a `default`, `toggle` groups have exactly one option that is on or off. Multipliers are applied by multiplying them, so 1 means no change. Keep both `en` and `es` names, and run `npm run validate -- --strict`.
 
-## Add a creature
-
-Bestiary files live in `data/bestiary/` (one file per source, `id` equal to the file name). Each has `systems` (ids of the system profiles it serves), `attribution` (`source`, `license` such as `CC-BY-4.0`, and `text` in en and es) and `creatures`.
-
-1. Add an object to `creatures` with `id` (kebab-case, unique in the file), `name` (`en` and `es` are both required), `cr` (a string such as `"1/4"` or `"2"`) and `type` (one of aberration, beast, celestial, construct, dragon, elemental, fey, fiend, giant, humanoid, monstrosity, ooze, plant, undead).
-2. Do not add XP. It is looked up from the `xpByCr` table of each profile in `systems`, so every `cr` must exist there, and each listed system must have an `encounter` block.
-3. Extra fields are rejected. Run `npm run schemas` and `npm run validate -- --strict`.
-
 ## Add a translation
 
 - User interface texts are in `i18n/locales/` (`en.json` and `es.json`). Both files must have the same keys.

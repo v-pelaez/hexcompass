@@ -298,7 +298,7 @@
     "addParty": "Add party group",
     "enemies": "Enemies",
     "enemyGroup": "enemy group {n}",
-    "noEnemies": "No enemies yet. Search the bestiary or add a custom creature to see the difficulty.",
+    "noEnemies": "No enemies yet. Add a custom creature to see the difficulty.",
     "source": "XP source",
     "byCr": "Challenge rating",
     "byXp": "Custom XP",

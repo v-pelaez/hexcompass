@@ -2,22 +2,14 @@
 import { evaluateEncounter, type EncounterRules } from '~~/core/encounter'
 import type { SystemSummary } from '~/utils/systems'
 import type { IconName } from '~/utils/icons'
-import { addCreature, addCustom, decrement, defaultEncounterState, encounterStateSchema, increment, newEnemy, type EnemyRow } from './encounterState'
-
-// The minimum the calculator needs from a bestiary creature
-export interface BestiaryCreature {
-  id: string
-  name: { en: string, es: string }
-  cr: string
-  type: string
-}
+import { addCreature, addCustom, decrement, defaultEncounterState, encounterStateSchema, increment, newEnemy, type CreatureRef, type EnemyRow } from './encounterState'
 
 const props = withDefaults(defineProps<{
   systemId: string
   rules: EncounterRules
   systems: readonly SystemSummary[]
-  // Creatures of the system's bestiary; empty if the system has no bestiary
-  creatures?: readonly BestiaryCreature[]
+  // Creatures offered by the search box; with none, the box is hidden
+  creatures?: readonly CreatureRef[]
 }>(), { creatures: () => [] })
 const emit = defineEmits<{ 'update:systemId': [id: string] }>()
 
@@ -42,36 +34,35 @@ function crValue(cr: string): number {
 }
 const maxLevel = computed(() => Math.max(...Object.keys(props.rules.model === 'xp-thresholds-multiplier' ? props.rules.thresholdsByLevel : props.rules.budgetByLevel).map(Number)))
 
-const hasBestiary = computed(() => props.creatures.length > 0)
-const creatureName = (creature: BestiaryCreature) => (locale.value === 'es' ? creature.name.es : undefined) ?? creature.name.en
+const hasCreatures = computed(() => props.creatures.length > 0)
 const creaturesById = computed(() => new Map(props.creatures.map(creature => [creature.id, creature])))
 const xpOf = (row: EnemyRow) => (row.mode === 'xp' ? row.xp : props.rules.xpByCr[row.cr] ?? 0)
 
 const pickerOptions = computed(() => props.creatures.map(creature => ({
   id: creature.id,
-  label: creatureName(creature),
+  label: creature.label,
   detail: t('encounter.rowCr', { cr: creature.cr, xp: n(props.rules.xpByCr[creature.cr] ?? 0) }),
-  icon: `creature-${creature.type}` as IconName,
+  icon: 'skull' as const,
 })))
 
-// Each row is shown in one of three ways: from the bestiary, custom (named) or manual (old CR/XP rows)
-interface RowView { row: EnemyRow, index: number, kind: 'bestiary' | 'custom' | 'manual', icon: IconName, name: string, meta: string }
+// Each row is shown in one of three ways: picked from the list, custom (named) or manual (plain CR/XP rows)
+interface RowView { row: EnemyRow, index: number, kind: 'creature' | 'custom' | 'manual', icon: IconName, name: string, meta: string }
 const rowViews = computed<RowView[]>(() => state.data.value.enemies.map((row, index) => {
   const xp = n(xpOf(row))
-  const creature = row.creatureId === undefined ? undefined : creaturesById.value.get(row.creatureId)
-  if (creature) return { row, index, kind: 'bestiary', icon: `creature-${creature.type}` as IconName, name: creatureName(creature), meta: t('encounter.rowCr', { cr: row.cr, xp }) }
-  if (row.name !== undefined || row.creatureId !== undefined) {
-    // Custom row, or a bestiary row whose bestiary is not available (the id is kept as the name)
-    const custom = row.creatureId === undefined
+  const picked = row.creatureId !== undefined
+  // A picked row keeps its saved name if the creature is no longer listed
+  const name = (picked ? creaturesById.value.get(row.creatureId!)?.label : undefined) ?? row.name
+  if (name !== undefined) {
+    const crKey = picked ? 'encounter.rowCr' : 'encounter.rowCustomCr'
     return {
-      row, index, kind: 'custom', icon: custom ? 'pencil' : 'hash', name: row.name ?? row.creatureId ?? '',
-      meta: row.mode === 'cr' ? t(custom ? 'encounter.rowCustomCr' : 'encounter.rowCr', { cr: row.cr, xp }) : t('encounter.rowCustomXp', { xp }),
+      row, index, kind: picked ? 'creature' : 'custom', icon: picked ? 'skull' : 'pencil', name,
+      meta: row.mode === 'cr' ? t(crKey, { cr: row.cr, xp }) : t('encounter.rowCustomXp', { xp }),
     }
   }
   return { row, index, kind: 'manual', icon: 'hash', name: row.mode === 'cr' ? t('encounter.manualCr', { cr: row.cr }) : t('encounter.manualXp', { xp }), meta: t('encounter.rowManual', { xp }) }
 }))
-// Without a bestiary, manual rows are still editable with the old fields
-const isLegacyEditable = (view: RowView) => view.kind === 'manual' && !hasBestiary.value
+// Without a creature list, manual rows are still editable with the old fields
+const isLegacyEditable = (view: RowView) => view.kind === 'manual' && !hasCreatures.value
 
 function pickCreature(id: string) {
   const creature = creaturesById.value.get(id)
@@ -166,7 +157,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg 
       <h2 id="enc-enemies-title" class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="encounter" :size="18" class="shrink-0 text-accent-ink" />{{ t('encounter.enemies') }}</h2>
       <div class="mb-3 flex flex-wrap items-end gap-2">
         <SearchSelect
-          v-if="hasBestiary"
+          v-if="hasCreatures"
           class="min-w-0 flex-[1_1_260px]"
           data-testid="creature-picker"
           :options="pickerOptions"
@@ -249,7 +240,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg 
           </li>
         </template>
       </ul>
-      <button v-if="!hasBestiary" type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addEnemy') }}</button>
+      <button v-if="!hasCreatures" type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addEnemy') }}</button>
     </section>
   </ToolPage>
 </template>
