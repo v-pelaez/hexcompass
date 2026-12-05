@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { PartyGroup } from '~~/core/encounter'
-import type { LibraryCreature } from '~~/core/library'
+import { LIBRARY_LIMITS, type LibraryCreature } from '~~/core/library'
 
 const count = z.number().int().min(0).max(99)
 const MAX_PARTY_ROWS = 20
@@ -43,21 +43,7 @@ const MAX_ROWS = 40
 const MAX_COUNT = 99
 const MAX_NAME = 60
 
-/** Minimum a listed creature must expose to become a row. */
-export interface CreatureRef { id: string, label: string, cr: string }
-
 export interface CustomCreature { name: string, mode: 'cr' | 'xp', cr?: string, xp?: number }
-
-/** Adds one creature: bumps the row with the same creatureId, or appends a new row. */
-export function addCreature(state: EncounterState, creature: CreatureRef): EncounterState {
-  const index = state.enemies.findIndex(row => row.creatureId === creature.id)
-  if (index >= 0) return increment(state, index)
-  if (state.enemies.length >= MAX_ROWS) return state
-  return {
-    ...state,
-    enemies: [...state.enemies, { creatureId: creature.id, name: creature.label.slice(0, MAX_NAME), mode: 'cr', cr: creature.cr, xp: 0, count: 1 }],
-  }
-}
 
 /** Appends a named custom row (never merged, since it has no creatureId). */
 export function addCustom(state: EncounterState, custom: CustomCreature): EncounterState {
@@ -124,9 +110,17 @@ export function linkRow(state: EncounterState, index: number, libraryId: string)
   return replaceRow(state, index, linked)
 }
 
-/** Replaces the party rows, e.g. with those of a saved party. */
-export function applyParty(state: EncounterState, rows: readonly PartyGroup[]): EncounterState {
-  return { ...state, party: rows.slice(0, MAX_PARTY_ROWS).map(({ level, count }) => ({ level, count })) }
+/**
+ * Replaces the party rows, e.g. with those of a saved party. Levels above `maxLevel` (the last one of the
+ * system's tables) are lowered to it, and the rows that then share a level are merged.
+ */
+export function applyParty(state: EncounterState, rows: readonly PartyGroup[], maxLevel: number = LIBRARY_LIMITS.maxLevel): EncounterState {
+  const counts = new Map<number, number>()
+  for (const row of rows) {
+    const level = Math.min(row.level, maxLevel)
+    counts.set(level, Math.min(MAX_COUNT, (counts.get(level) ?? 0) + row.count))
+  }
+  return { ...state, party: [...counts].slice(0, MAX_PARTY_ROWS).map(([level, count]) => ({ level, count })) }
 }
 
 /** +1 on a row, capped at the schema max. Out-of-range index is a no-op. */

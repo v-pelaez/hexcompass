@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import type { DOMWrapper } from '@vue/test-utils'
 import { useNuxtApp } from '#imports'
+import { LIBRARY_LIMITS, type Library } from '~~/core/library'
 import EncounterCalculator from './EncounterCalculator.vue'
 import profile2014 from '~~/data/systems/5e-2014.json'
 import profile2024 from '~~/data/systems/5e-2024.json'
@@ -8,14 +10,15 @@ import type { EncounterRules } from '~~/core/encounter'
 
 const systems = [{ id: '5e-2014', names: { en: '5e (2014)' } }]
 const props = { systemId: '5e-2014', rules: profile2014.encounter as EncounterRules, systems }
-const creatures = [
-  { id: 'goblin', label: 'Goblin', cr: '1/4' },
-  { id: 'wolf', label: 'Wolf', cr: '1/4' },
-]
-const withCreatures = { ...props, creatures }
+const goblin = { id: 'goblin', name: 'Goblin', mode: 'cr' as const, cr: '1/4', tags: ['forest', 'sneaky'] }
+const wolf = { id: 'wolf', name: 'Wolf', mode: 'cr' as const, cr: '1/4', tags: [] }
+const creatures = [goblin, wolf]
 
-const mountEs = (extra: Record<string, unknown>) => mountSuspended(EncounterCalculator, { props: { ...props, ...extra }, route: '/es/dificultad-de-encuentro' })
+const seedLibrary = (data: Partial<Library>) => window.localStorage.setItem('library:encounter:5e-2014', JSON.stringify({ version: 1, systemId: '5e-2014', data: { creatures: [], parties: [], ...data } }))
+const seedState = (data: unknown) => window.localStorage.setItem('tool-state:encounter:5e-2014', JSON.stringify({ version: 1, data }))
+const mountEs = () => mountSuspended(EncounterCalculator, { props, route: '/es/dificultad-de-encuentro' })
 const stored = () => JSON.parse(window.localStorage.getItem('tool-state:encounter:5e-2014')!).data
+const storedLibrary = (): Library => JSON.parse(window.localStorage.getItem('library:encounter:5e-2014')!).data
 
 type Wrapper = Awaited<ReturnType<typeof mountSuspended>>
 async function pick(wrapper: Wrapper, query: string) {
@@ -23,8 +26,18 @@ async function pick(wrapper: Wrapper, query: string) {
   await input.setValue(query)
   await wrapper.get('[role=option]').trigger('click')
 }
+const click = (wrapper: Wrapper, id: string) => wrapper.get(`[data-testid="${id}"]`).trigger('click')
+const text = (wrapper: Wrapper, id: string) => wrapper.get(`[data-testid="${id}"]`).text()
+const rowTexts = (wrapper: Wrapper, id: string) => wrapper.findAll(`[data-testid="enemy-row"] [data-testid="${id}"]`).map((item: DOMWrapper<Element>) => item.text())
+const partyValues = (wrapper: Wrapper) => wrapper.findAll('[data-testid="party"] li').map((item: DOMWrapper<Element>) => item.findAll('input').map((input: DOMWrapper<Element>) => (input.element as HTMLInputElement).value))
+async function addCustomRow(wrapper: Wrapper, name: string, cr = '1') {
+  await click(wrapper, 'add-custom')
+  await wrapper.get('#enc-custom-name').setValue(name)
+  await wrapper.get('#enc-custom-cr').setValue(cr)
+  await wrapper.get('[data-testid="custom-form"]').trigger('submit')
+}
 
-describe('EncounterCalculator without a creature list', () => {
+describe('EncounterCalculator with an empty library', () => {
   beforeEach(() => window.localStorage.clear())
 
   it('shows the empty state without enemies', async () => {
@@ -42,33 +55,48 @@ describe('EncounterCalculator without a creature list', () => {
     expect(stored().enemies[0]).toMatchObject({ cr: '2', count: 4 })
   })
 
-  it('does not show the search box but does show "Custom creature"', async () => {
+  it('shows a hint to the library panel instead of the picker', async () => {
     const wrapper = await mountSuspended(EncounterCalculator, { props })
     expect(wrapper.find('[data-testid="creature-picker"]').exists()).toBe(false)
+    expect(text(wrapper, 'picker-empty')).toContain('"My library" panel')
     expect(wrapper.find('[data-testid="add-custom"]').exists()).toBe(true)
+  })
+
+  it('shows the picker as soon as the panel saves a creature', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await click(wrapper, 'new-creature')
+    await wrapper.get('#lib-creature-name').setValue('Imp')
+    await wrapper.get('[data-testid="creature-form"]').trigger('submit')
+    expect(wrapper.find('[data-testid="picker-empty"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="creature-picker"]').exists()).toBe(true)
   })
 })
 
-describe('EncounterCalculator with a creature list', () => {
-  beforeEach(() => window.localStorage.clear())
+describe('EncounterCalculator with library creatures', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    seedLibrary({ creatures })
+  })
 
-  it('adds through search with an icon and CR · XP detail', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
+  it('adds a linked row through search, with CR, XP and tags as detail', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
     await wrapper.get('[data-testid="creature-picker"] input').setValue('gob')
-    expect(wrapper.get('[role=option]').text()).toContain('CR 1/4 · 50 XP')
+    expect(wrapper.get('[role=option]').text()).toContain('CR 1/4 · 50 XP · forest, sneaky')
     expect(wrapper.find('[role=option] svg').exists()).toBe(true)
     await wrapper.get('[role=option]').trigger('click')
     const rows = wrapper.findAll('[data-testid="enemy-row"]')
     expect(rows).toHaveLength(1)
     expect(rows[0]!.get('[data-testid="row-name"]').text()).toBe('Goblin')
-    expect(rows[0]!.get('[data-testid="row-meta"]').text()).toBe('CR 1/4 · 50 XP')
-    expect(rows[0]!.find('[data-testid="row-icon"] svg').exists()).toBe(true)
+    expect(rows[0]!.get('[data-testid="row-meta"]').text()).toBe('Library · CR 1/4 · 50 XP')
+    expect(rows[0]!.attributes('data-kind')).toBe('linked')
+    expect(rows[0]!.get('[data-testid="row-icon"]').attributes('data-icon')).toBe('book-open')
+    expect(rows[0]!.find('[data-testid="save-to-library"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="total-xp"]').text()).toBe('50')
-    expect(stored().enemies[0]).toMatchObject({ creatureId: 'goblin', count: 1 })
+    expect(stored().enemies[0]).toMatchObject({ libraryId: 'goblin', name: 'Goblin', cr: '1/4', count: 1 })
   })
 
   it('adding the same creature twice leaves one row with count 2', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
     await pick(wrapper, 'goblin')
     await pick(wrapper, 'goblin')
     expect(wrapper.findAll('[data-testid="enemy-row"]')).toHaveLength(1)
@@ -77,7 +105,7 @@ describe('EncounterCalculator with a creature list', () => {
   })
 
   it('+ and − change the count, and − at 1 removes the row', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
     await pick(wrapper, 'wolf')
     await wrapper.get('[data-testid="inc"]').trigger('click')
     await wrapper.get('[data-testid="inc"]').trigger('click')
@@ -92,7 +120,7 @@ describe('EncounterCalculator with a creature list', () => {
   })
 
   it('the remove button deletes the whole row', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
     await pick(wrapper, 'wolf')
     await wrapper.get('[data-testid="inc"]').trigger('click')
     await wrapper.get('[data-testid="remove"]').trigger('click')
@@ -100,7 +128,7 @@ describe('EncounterCalculator with a creature list', () => {
   })
 
   it('creates a custom creature by CR or by XP', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
     await wrapper.get('[data-testid="add-custom"]').trigger('click')
     expect(wrapper.get('[data-testid="custom-submit"]').attributes('disabled')).toBeDefined()
     await wrapper.get('#enc-custom-name').setValue('Clockwork Hound')
@@ -121,20 +149,19 @@ describe('EncounterCalculator with a creature list', () => {
   })
 
   it('loads the old state (without creatureId) with the same calculation', async () => {
-    window.localStorage.setItem('tool-state:encounter:5e-2014', JSON.stringify({
-      version: 1,
-      data: { party: [{ level: 1, count: 4 }], enemies: [{ mode: 'cr', cr: '2', xp: 100, count: 2 }, { mode: 'xp', cr: '1', xp: 700, count: 1 }] },
-    }))
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
-    const rows = wrapper.findAll('[data-testid="enemy-row"]')
-    expect(rows.map(r => r.get('[data-testid="row-name"]').text())).toEqual(['CR 2', 'XP 700'])
-    expect(rows.map(r => r.get('[data-testid="row-meta"]').text())).toEqual(['Manual · 450 XP', 'Manual · 700 XP'])
-    expect(wrapper.get('[data-testid="total-xp"]').text()).toBe('1,600')
-    // Without a creature list the same rows are still edited with the old fields
-    window.localStorage.setItem('tool-state:encounter:5e-2014', window.localStorage.getItem('tool-state:encounter:5e-2014')!)
-    const legacy = await mountSuspended(EncounterCalculator, { props })
-    expect(legacy.findAll('[data-testid="enemy-legacy"]')).toHaveLength(2)
-    expect(legacy.get('[data-testid="total-xp"]').text()).toBe('1,600')
+    seedState({ party: [{ level: 1, count: 4 }], enemies: [{ mode: 'cr', cr: '2', xp: 100, count: 2 }, { mode: 'xp', cr: '1', xp: 700, count: 1 }] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(wrapper.findAll('[data-testid="enemy-legacy"]')).toHaveLength(2)
+    expect(text(wrapper, 'total-xp')).toBe('1,600')
+  })
+
+  it('keeps a saved picked row as a custom one that can be saved', async () => {
+    seedState({ party: [{ level: 1, count: 4 }], enemies: [{ creatureId: 'goblin', name: 'Old goblin', mode: 'cr', cr: '2', xp: 0, count: 1 }] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(rowTexts(wrapper, 'row-meta')).toEqual(['Custom · CR 2 · 450 XP'])
+    await click(wrapper, 'save-to-library')
+    expect(stored().enemies[0].creatureId).toBeUndefined()
+    expect(stored().enemies[0].libraryId).toBe(storedLibrary().creatures[2]!.id)
   })
 
   it('loads saved rows that only have a creature id as plain CR rows', async () => {
@@ -149,8 +176,8 @@ describe('EncounterCalculator with a creature list', () => {
     expect(wrapper.text()).not.toContain('adult-black-dragon')
   })
 
-  it('exporting and importing keeps picked and custom rows', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
+  it('exporting and importing keeps linked and custom rows', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
     await pick(wrapper, 'wolf')
     await pick(wrapper, 'wolf')
     await wrapper.get('[data-testid="add-custom"]').trigger('click')
@@ -160,8 +187,8 @@ describe('EncounterCalculator with a creature list', () => {
     const exported = window.localStorage.getItem('tool-state:encounter:5e-2014')!
     wrapper.unmount()
 
-    window.localStorage.clear()
-    const fresh = await mountSuspended(EncounterCalculator, { props: withCreatures })
+    window.localStorage.removeItem('tool-state:encounter:5e-2014')
+    const fresh = await mountSuspended(EncounterCalculator, { props })
     expect(fresh.findAll('[data-testid="enemy-row"]')).toHaveLength(0)
     ;(fresh.findComponent({ name: 'ToolPage' }).vm as unknown as { $emit: (e: string, file: Blob) => void }).$emit('import', new Blob([exported]))
     await new Promise(resolve => setTimeout(resolve, 0))
@@ -169,18 +196,160 @@ describe('EncounterCalculator with a creature list', () => {
     const rows = fresh.findAll('[data-testid="enemy-row"]')
     expect(rows.map(r => r.get('[data-testid="row-name"]').text())).toEqual(['Wolf', 'Clockwork Hound'])
     expect(rows[0]!.get('[data-testid="count"]').text()).toBe('2')
-    expect(rows[1]!.attributes('data-kind')).toBe('custom')
+    expect(rows.map(r => r.attributes('data-kind'))).toEqual(['linked', 'custom'])
   })
 
-  it('shows names and texts in Spanish when in Spanish', async () => {
-    const wrapper = await mountEs({ creatures: [{ id: 'wolf', label: 'Lobo', cr: '1/4' }] })
-    await wrapper.get('[data-testid="creature-picker"] input').setValue('lobo')
-    expect(wrapper.get('[role=option]').text()).toContain('Lobo')
+  it('shows texts in Spanish when in Spanish', async () => {
+    const wrapper = await mountEs()
+    await wrapper.get('[data-testid="creature-picker"] input').setValue('wolf')
     expect(wrapper.get('[role=option]').text()).toContain('VD 1/4 · 50 XP')
     await wrapper.get('[role=option]').trigger('click')
-    expect(wrapper.get('[data-testid="row-name"]').text()).toBe('Lobo')
-    expect(wrapper.get('[data-testid="row-meta"]').text()).toBe('VD 1/4 · 50 XP')
-    expect(wrapper.get('[data-testid="add-custom"]').text()).toBe('Criatura propia')
+    expect(text(wrapper, 'row-meta')).toBe('Biblioteca · VD 1/4 · 50 XP')
+    expect(text(wrapper, 'add-custom')).toBe('Criatura propia')
+    await addCustomRow(wrapper, 'Perro')
+    expect(text(wrapper, 'save-to-library')).toContain('Guardar en la biblioteca')
+    await click(wrapper, 'save-party')
+    expect(text(wrapper, 'party-notice')).toContain('Guardado como "Grupo 1"')
+    expect(text(wrapper, 'use-party')).toBe('Usar grupo')
+  })
+})
+
+describe('EncounterCalculator linked rows', () => {
+  beforeEach(async () => {
+    window.localStorage.clear()
+    await useNuxtApp().$i18n.setLocale('en')
+  })
+
+  it('follows edits of the library creature and keeps the last values when it is deleted', async () => {
+    seedLibrary({ creatures: [goblin] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await pick(wrapper, 'goblin')
+
+    await click(wrapper, 'edit-creature')
+    await wrapper.get('#lib-creature-cr').setValue('2')
+    await wrapper.get('[data-testid="creature-form"]').trigger('submit')
+    expect(rowTexts(wrapper, 'row-meta')).toEqual(['Library · CR 2 · 450 XP'])
+    expect(text(wrapper, 'total-xp')).toBe('450')
+
+    await click(wrapper, 'edit-creature')
+    await wrapper.get('#lib-creature-name').setValue('Chief')
+    await wrapper.get('#lib-creature-mode').setValue('xp')
+    await wrapper.get('#lib-creature-xp').setValue('700')
+    await wrapper.get('[data-testid="creature-form"]').trigger('submit')
+    expect(text(wrapper, 'total-xp')).toBe('700')
+
+    await click(wrapper, 'delete-creature')
+    expect(rowTexts(wrapper, 'row-name')).toEqual(['Chief'])
+    expect(rowTexts(wrapper, 'row-meta')).toEqual(['Custom · 700 XP'])
+    expect(text(wrapper, 'total-xp')).toBe('700')
+    expect(stored().enemies[0]).toMatchObject({ libraryId: 'goblin', name: 'Chief', mode: 'xp', xp: 700 })
+  })
+
+  it('reloads linked rows with the current library values', async () => {
+    seedLibrary({ creatures: [goblin] })
+    const first = await mountSuspended(EncounterCalculator, { props })
+    await pick(first, 'goblin')
+    await pick(first, 'goblin')
+    first.unmount()
+
+    // The creature changes while the screen is closed
+    seedLibrary({ creatures: [{ ...goblin, name: 'Boss', cr: '2' }] })
+    const second = await mountSuspended(EncounterCalculator, { props })
+    expect(rowTexts(second, 'row-name')).toEqual(['Boss'])
+    expect(text(second, 'count')).toBe('2')
+    expect(text(second, 'total-xp')).toBe('900')
+    expect(stored().enemies[0]).toMatchObject({ libraryId: 'goblin', name: 'Boss', cr: '2' })
+    second.unmount()
+
+    window.localStorage.removeItem('library:encounter:5e-2014')
+    const third = await mountSuspended(EncounterCalculator, { props })
+    expect(rowTexts(third, 'row-name')).toEqual(['Boss'])
+    expect(text(third, 'total-xp')).toBe('900')
+  })
+
+  it('does not count a CR that the system does not list', async () => {
+    seedLibrary({ creatures: [{ ...goblin, cr: 'toString' }] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await pick(wrapper, 'goblin')
+    expect(rowTexts(wrapper, 'row-meta')).toEqual(['Library · CR toString · no XP in this system'])
+    expect(text(wrapper, 'total-xp')).toBe('0')
+    expect(wrapper.text()).not.toContain('NaN')
+  })
+
+  it('saves a custom row to the library and links it', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await addCustomRow(wrapper, 'Clockwork Hound', '3')
+    expect(wrapper.get('[data-testid="row-icon"]').attributes('data-icon')).toBe('pencil')
+    await click(wrapper, 'save-to-library')
+    const [creature] = storedLibrary().creatures
+    expect(creature).toMatchObject({ name: 'Clockwork Hound', mode: 'cr', cr: '3', tags: [] })
+    expect(stored().enemies[0]).toMatchObject({ libraryId: creature!.id })
+    expect(wrapper.get('[data-testid="enemy-row"]').attributes('data-kind')).toBe('linked')
+    expect(wrapper.find('[data-testid="save-to-library"]').exists()).toBe(false)
+    expect(text(wrapper, 'save-notice')).toBe('Clockwork Hound saved to your library.')
+    await pick(wrapper, 'clockwork')
+    expect(text(wrapper, 'count')).toBe('2')
+  })
+
+  it('hides "Save to library" when the library is full', async () => {
+    seedLibrary({ creatures: Array.from({ length: LIBRARY_LIMITS.creatures }, (_, i) => ({ ...goblin, id: `id${i}` })) })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await addCustomRow(wrapper, 'Extra')
+    expect(wrapper.find('[data-testid="save-to-library"]').exists()).toBe(false)
+  })
+})
+
+describe('EncounterCalculator saved parties', () => {
+  beforeEach(async () => {
+    window.localStorage.clear()
+    await useNuxtApp().$i18n.setLocale('en')
+  })
+  const party = (id: string, name: string, ...levels: number[]) => ({ id, name, characters: levels.map((level, i) => ({ id: `${id}-${i}`, level })) })
+
+  it('"Use party" sets the party rows, lowering levels the system does not reach', async () => {
+    seedLibrary({ parties: [party('a', 'Heroes', 5, 3, 5), party('b', 'Legends', 20, 25)] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(wrapper.get('[data-testid="use-party"]').attributes('disabled')).toBeDefined()
+    await wrapper.get('#enc-saved-party').setValue('a')
+    await click(wrapper, 'use-party')
+    expect(partyValues(wrapper)).toEqual([['3', '1'], ['5', '2']])
+    expect(stored().party).toEqual([{ level: 3, count: 1 }, { level: 5, count: 2 }])
+    expect(wrapper.find('[data-testid="party-notice"]').exists()).toBe(false)
+
+    await wrapper.get('#enc-saved-party').setValue('b')
+    await click(wrapper, 'use-party')
+    expect(partyValues(wrapper)).toEqual([['20', '2']])
+    expect(text(wrapper, 'party-notice')).toContain('lowered to 20')
+  })
+
+  it('"Save current party" creates a library party with the next free name', async () => {
+    seedLibrary({ parties: [party('a', 'Party 1', 2)] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await click(wrapper, 'save-party')
+    expect(storedLibrary().parties[1]!.name).toBe('Party 2')
+    expect(storedLibrary().parties[1]!.characters.map(item => item.level)).toEqual([1, 1, 1, 1])
+    expect(text(wrapper, 'party-notice')).toBe('Saved as "Party 2". You can rename it in the "My library" panel.')
+    expect(wrapper.findAll('[data-testid="party-entry"]')).toHaveLength(2)
+  })
+
+  it('says when only the first characters fit', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await wrapper.get('#enc-pcount-0').setValue(15)
+    await click(wrapper, 'save-party')
+    expect(storedLibrary().parties[0]!.characters).toHaveLength(LIBRARY_LIMITS.partyCharacters)
+    expect(text(wrapper, 'party-notice')).toContain(`only the first ${LIBRARY_LIMITS.partyCharacters}`)
+  })
+
+  it('cannot save without characters or with a full library', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await wrapper.get('#enc-pcount-0').setValue(0)
+    expect(wrapper.get('[data-testid="save-party"]').attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+    window.localStorage.clear()
+    seedLibrary({ parties: Array.from({ length: LIBRARY_LIMITS.parties }, (_, i) => party(`p${i}`, `P${i}`, 1)) })
+    const full = await mountSuspended(EncounterCalculator, { props })
+    expect(full.get('[data-testid="save-party"]').attributes('disabled')).toBeDefined()
+    expect(full.find('[data-testid="save-party-full"]').exists()).toBe(true)
   })
 })
 
