@@ -11,13 +11,13 @@ usePageSeo({ titleKey: 'about.title', descriptionKey: 'about.projectBody' })
 
 const sections = ['project', 'author', 'contribute', 'licenses'] as const
 const steps = ['fork', 'edit', 'pr'] as const
-// Attribution notices of each SRD, in the active language
+// Third-party attribution notices, in the active language. Project profiles have
+// no notice text: the "project data" license line already covers them.
 const notices = computed(() =>
-  systems.flatMap(system =>
-    system.attribution
-      ? [{ id: system.id, text: (locale.value === 'es' ? system.attribution.text.es : undefined) ?? system.attribution.text.en }]
-      : [],
-  ),
+  systems.flatMap((system) => {
+    const text = (locale.value === 'es' ? system.attribution?.text?.es : undefined) ?? system.attribution?.text?.en
+    return text ? [{ id: system.id, text }] : []
+  }),
 )
 </script>
 

@@ -12,6 +12,11 @@ translations in i18n/locales/ are licensed under the Creative Commons
 Attribution 4.0 International License (CC-BY-4.0):
 https://creativecommons.org/licenses/by/4.0/
 
+For files in data/, this applies unless a file's attribution says otherwise.
+Every system profile carries an attribution field with its source and license.
+Third-party rules are only accepted under CC-BY or ORC; material under the OGL
+or under publisher-specific licenses is not accepted.
+
 Third-party material
 --------------------
 This work includes material from the System Reference Document 5.1, available

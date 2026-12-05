@@ -16,6 +16,8 @@ const cases = [
   ['recipes', recipeSchema],
 ] as const
 
+const attribution = { source: 'HexCompass', license: 'CC-BY-4.0' }
+
 describe('seed data files', () => {
   for (const [dir, schema] of cases) {
     for (const file of readdirSync(join(dataDir, dir)).filter((f) => f.endsWith('.json'))) {
@@ -39,7 +41,7 @@ describe('seed data files', () => {
 })
 
 describe('SystemProfile', () => {
-  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi', attribution }
 
   it('is valid without tool blocks', () => {
     expect(systemProfileSchema.safeParse(base).success).toBe(true)
@@ -56,6 +58,34 @@ describe('SystemProfile', () => {
   })
 })
 
+describe('Attribution', () => {
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
+  const thirdParty = { source: 'Some SRD', license: 'ORC', url: 'https://example.com', text: { en: 'Notice', es: 'Aviso' } }
+  const paths = (value: unknown) =>
+    systemProfileSchema.safeParse({ ...base, attribution: value }).error?.issues.map((i) => i.path.join('.')) ?? []
+
+  it('is required on every profile', () => {
+    const result = systemProfileSchema.safeParse(base)
+    expect(result.error?.issues.map((i) => i.path.join('.'))).toEqual(['attribution'])
+  })
+
+  it('agnostic uses the project form, without url or text', () => {
+    expect(systemProfileSchema.parse(readJson('systems', 'agnostic.json')).attribution).toEqual(attribution)
+  })
+
+  it('accepts a complete third-party attribution', () => {
+    expect(paths(thirdParty)).toEqual([])
+  })
+
+  it('requires url and en/es text from third-party sources', () => {
+    const { url, text, ...bare } = thirdParty
+    expect(paths(bare)).toEqual(['attribution.url', 'attribution.text.en', 'attribution.text.es'])
+    expect(paths({ ...bare, text })).toEqual(['attribution.url'])
+    expect(paths({ ...bare, url, text: { en: text.en } })).toEqual(['attribution.text.es'])
+    expect(paths({ ...bare, url, text: { es: text.es } })).toContain('attribution.text.en')
+  })
+})
+
 describe('LocalizedText', () => {
   it('fails without en', () => {
     expect(localizedTextSchema.safeParse({ es: 'hola' }).success).toBe(false)
@@ -66,7 +96,7 @@ describe('LocalizedText', () => {
 })
 
 describe('Encounter', () => {
-  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'ft' }
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'ft', attribution }
   const load = (file: string) => JSON.parse(JSON.stringify(readJson('systems', file))) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   const parse = (encounter: unknown) => systemProfileSchema.safeParse({ ...base, encounter })
   const messages = (r: ReturnType<typeof parse>) => JSON.stringify(r.error?.issues)
@@ -153,7 +183,7 @@ describe('tags and recipes', () => {
 })
 
 describe('Travel', () => {
-  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi', attribution }
   const travel = () => JSON.parse(JSON.stringify(readJson('systems', '5e-2014.json'))).travel as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   const parse = (t: unknown) => systemProfileSchema.safeParse({ ...base, travel: t })
 

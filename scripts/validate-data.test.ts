@@ -53,6 +53,20 @@ describe('validateData', () => {
     expect(result.errors).toContain('data/systems/5e-2014.json › pointBuy.costTable: expected an object, got a list')
   })
 
+  it('fails with a system profile without attribution', () => {
+    edit('data/systems/agnostic.json', (j) => delete j.attribution)
+    const result = validateData({ root })
+    expect(result.exitCode).toBe(1)
+    expect(result.errors).toContain('data/systems/agnostic.json › attribution: required field is missing')
+  })
+
+  it('names the file and the field missing from a third-party attribution', () => {
+    edit('data/systems/5e-2014.json', (j) => delete (j.attribution as Record<string, unknown>).url)
+    const result = validateData({ root })
+    expect(result.exitCode).toBe(1)
+    expect(result.errors).toContain('data/systems/5e-2014.json › attribution.url: attribution.url is required when attribution.source is not "HexCompass"')
+  })
+
   it('fails with a repeated id', () => {
     edit('data/systems/agnostic.json', (j) => {
       j.id = '5e-2014'

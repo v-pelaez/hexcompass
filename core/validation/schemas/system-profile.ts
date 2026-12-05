@@ -3,12 +3,30 @@ import { distanceUnitSchema, idSchema, localizedTextSchema, schemaRefSchema } fr
 
 const scoreKeySchema = z.string().regex(/^\d+$/)
 
-export const attributionSchema = z.object({
-  source: z.string().min(1),
-  license: z.string().min(1),
-  url: z.url().optional(),
-  text: localizedTextSchema,
-})
+// `source` of the profiles written by this project; any other source is third-party material
+export const PROJECT_ATTRIBUTION_SOURCE = 'HexCompass'
+
+export const attributionSchema = z
+  .object({
+    source: z.string().min(1),
+    license: z.string().min(1),
+    url: z.url().optional(),
+    text: localizedTextSchema.optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.source === PROJECT_ATTRIBUTION_SOURCE) return
+    // Third-party material needs a link and the notice in both languages.
+    // The validator prefixes each message with the file name and this path.
+    const required = { url: value.url, 'text.en': value.text?.en, 'text.es': value.text?.es }
+    for (const [field, found] of Object.entries(required)) {
+      if (found !== undefined) continue
+      ctx.addIssue({
+        code: 'custom',
+        path: field.split('.'),
+        message: `attribution.${field} is required when attribution.source is not "${PROJECT_ATTRIBUTION_SOURCE}"`,
+      })
+    }
+  })
 
 const costTablePointBuySchema = z
   .object({
@@ -230,7 +248,7 @@ export const systemProfileSchema = z.object({
   id: idSchema,
   names: localizedTextSchema,
   defaultDistanceUnit: distanceUnitSchema,
-  attribution: attributionSchema.optional(),
+  attribution: attributionSchema,
   pointBuy: pointBuySchema.optional(),
   encounter: encounterSchema.optional(),
   travel: travelSchema.optional(),
