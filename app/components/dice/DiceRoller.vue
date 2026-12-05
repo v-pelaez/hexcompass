@@ -18,7 +18,7 @@ const errorMessage = computed(() => error.value
   ? t(`dice.errors.${error.value.code}`, { ...error.value.params, position: error.value.position + 1 })
   : '')
 
-// Tira una notación y la guarda arriba del historial; devuelve false si no es válida
+// Rolls a notation and saves it at the top of the history; returns false if it is not valid
 function rollText(text: string, fromInput: boolean): boolean {
   const parsed = parseNotation(text)
   if (!parsed.ok) {

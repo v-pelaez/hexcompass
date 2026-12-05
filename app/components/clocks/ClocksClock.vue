@@ -27,8 +27,8 @@ function onHandleKey(event: KeyboardEvent) {
 }
 function onPointerDown(event: PointerEvent) {
   if (event.pointerType === 'mouse' && event.button !== 0) return
-  // El seguimiento del arrastre lo hace el tablero con listeners en window: al reordenar, Vue mueve este <li>
-  // en el DOM y eso soltaría una captura de puntero, dejando el arrastre colgado
+  // The board tracks the drag with listeners on window: when reordering, Vue moves this <li>
+  // in the DOM, which would release a pointer capture and leave the drag stuck
   emit('dragStart', event)
 }
 const inputClass = 'min-h-11 rounded-lg border border-line bg-raised px-3'

@@ -4,7 +4,7 @@ import PricesCalculator from './PricesCalculator.vue'
 import { parseNumber } from './priceState'
 
 describe('parseNumber', () => {
-  it('acepta decimales y rechaza basura', () => {
+  it('accepts decimals and rejects garbage', () => {
     expect(parseNumber('2.5')).toBe(2.5)
     expect(parseNumber('2,5')).toBe(2.5)
     expect(parseNumber('abc')).toBeUndefined()
@@ -16,7 +16,7 @@ describe('parseNumber', () => {
 describe('PricesCalculator', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('actualiza compra, venta y desglose en vivo', async () => {
+  it('updates buy, sell and breakdown live', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     expect(wrapper.get('[data-testid="buy"]').text()).toContain('100')
     expect(wrapper.get('[data-testid="sell"]').text()).toContain('50')
@@ -31,7 +31,7 @@ describe('PricesCalculator', () => {
     expect(wrapper.get('[data-testid="buy"]').text()).toContain('240')
   })
 
-  it('muestra error inline con un precio base inválido', async () => {
+  it('shows an inline error for an invalid base price', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     await wrapper.get('[data-testid="base"]').setValue('abc')
     expect(wrapper.get('[data-testid="base-error"]').text()).not.toBe('')
@@ -39,7 +39,7 @@ describe('PricesCalculator', () => {
     expect(wrapper.find('[data-testid="buy"]').exists()).toBe(false)
   })
 
-  it('persiste el estado', async () => {
+  it('persists the state', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     await wrapper.get('[data-testid="base"]').setValue('42')
     await wrapper.get('[data-testid="currency"]').setValue('sp')
@@ -49,10 +49,10 @@ describe('PricesCalculator', () => {
   })
 })
 
-describe('PricesCalculator: explicaciones y modificadores propios', () => {
+describe('PricesCalculator: explanations and custom modifiers', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('explica cada grupo y muestra los multiplicadores de cada opción', async () => {
+  it('explains each group and shows the multipliers of each option', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     for (const id of ['settlement-size', 'scarcity', 'demand', 'at-war', 'trade-route-closed', 'local-reputation']) {
       expect(wrapper.get(`[data-testid="help-${id}"]`).text().length).toBeGreaterThan(20)
@@ -61,7 +61,7 @@ describe('PricesCalculator: explicaciones y modificadores propios', () => {
     expect(wrapper.text()).not.toContain('Settlement size')
   })
 
-  it('un modificador propio válido entra en el precio y en el desglose', async () => {
+  it('a valid custom modifier is applied to the price and the breakdown', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     await wrapper.get('[data-testid="add-custom"]').trigger('click')
     await wrapper.get('[data-testid="custom-name"]').setValue('Guild discount')
@@ -74,7 +74,7 @@ describe('PricesCalculator: explicaciones y modificadores propios', () => {
     expect(stored.data.custom[0].name).toBe('Guild discount')
   })
 
-  it('un modificador propio inválido se ignora y avisa; se puede quitar', async () => {
+  it('an invalid custom modifier is ignored with a warning; it can be removed', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     await wrapper.get('[data-testid="add-custom"]').trigger('click')
     await wrapper.get('[data-testid="custom-buy"]').setValue('abc')
@@ -85,17 +85,17 @@ describe('PricesCalculator: explicaciones y modificadores propios', () => {
     expect(wrapper.findAll('[data-testid="custom-item"]')).toHaveLength(0)
   })
 
-  it('no deja pasar de 30 modificadores propios, el máximo que acepta el estado guardado', async () => {
+  it('does not allow more than 30 custom modifiers, the maximum the saved state accepts', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     for (let i = 0; i < 35; i++) await wrapper.get('[data-testid="add-custom"]').trigger('click')
     expect(wrapper.findAll('[data-testid="custom-item"]')).toHaveLength(30)
     expect(wrapper.get('[data-testid="add-custom"]').attributes('disabled')).toBeDefined()
-    // El estado guardado se puede volver a cargar sin perder los modificadores
+    // The saved state can be loaded again without losing the modifiers
     const again = await mountSuspended(PricesCalculator)
     expect(again.findAll('[data-testid="custom-item"]')).toHaveLength(30)
   })
 
-  it('la ruta de migas dice "Players & GMs", como la insignia de la herramienta', async () => {
+  it('the breadcrumb says "Players & GMs", like the tool badge', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     expect(wrapper.get('nav').text()).toContain('Players & GMs')
   })

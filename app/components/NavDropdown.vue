@@ -9,7 +9,7 @@ const trigger = ref<HTMLButtonElement | null>(null)
 function onDocumentClick(event: MouseEvent) {
   if (root.value && !root.value.contains(event.target as Node)) open.value = false
 }
-// Escape cierra y devuelve el foco al botón, para no perder el sitio con el teclado
+// Escape closes and returns focus to the button, so keyboard users do not lose their place
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value) {
     open.value = false

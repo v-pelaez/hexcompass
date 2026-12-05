@@ -8,7 +8,7 @@ definePageMeta({
 const route = useRoute()
 const systemId = computed(() => String(route.params.system))
 
-// La página solo existe para los perfiles con bloque de viaje
+// The page only exists for profiles with a travel block
 if (!travelProfiles.some(item => item.id === systemId.value)) {
   throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
 }

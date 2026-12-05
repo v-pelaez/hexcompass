@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 type Messages = { [key: string]: string | Messages }
 
-// Aplana el árbol de mensajes a claves con puntos
+// Flattens the message tree into dotted keys
 function flatKeys(messages: Messages, prefix = ''): string[] {
   return Object.entries(messages).flatMap(([key, value]) =>
     typeof value === 'string' ? [`${prefix}${key}`] : flatKeys(value, `${prefix}${key}.`),
@@ -15,12 +15,12 @@ function load(file: string): Messages {
 }
 
 describe('locales', () => {
-  it('en.json y es.json tienen las mismas claves', () => {
+  it('en.json and es.json have the same keys', () => {
     expect(flatKeys(load('es.json')).sort()).toEqual(flatKeys(load('en.json')).sort())
   })
 })
 
-// Recorre una carpeta y devuelve los ficheros .vue y .ts que no son tests
+// Walks a folder and returns the .vue and .ts files that are not tests
 function sourceFiles(dir: URL): URL[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const child = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir)
@@ -29,9 +29,9 @@ function sourceFiles(dir: URL): URL[] {
   })
 }
 
-describe('claves de traducción usadas en el código', () => {
-  // Evita que una clave mal ubicada se muestre cruda en pantalla (ej. "converter.value")
-  it('toda clave literal t(\'...\') existe en en.json y es.json', () => {
+describe('translation keys used in the code', () => {
+  // Prevents a misplaced key from showing raw on screen (e.g. "converter.value")
+  it('every literal t(\'...\') key exists in en.json and es.json', () => {
     const available = [new Set(flatKeys(load('en.json'))), new Set(flatKeys(load('es.json')))]
     const missing: string[] = []
     for (const file of sourceFiles(new URL('../app/', import.meta.url))) {
@@ -44,7 +44,7 @@ describe('claves de traducción usadas en el código', () => {
     expect(missing).toEqual([])
   })
 
-  it('el conversor de escala tiene todas sus claves dinámicas', () => {
+  it('the scale converter has all its dynamic keys', () => {
     for (const messages of [load('en.json'), load('es.json')]) {
       const keys = new Set(flatKeys(messages))
       for (const unit of ['ft', 'm', 'km', 'mi']) expect(keys.has(`converter.units.${unit}`)).toBe(true)

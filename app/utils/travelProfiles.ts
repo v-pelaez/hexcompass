@@ -2,7 +2,7 @@ import type { SystemSummary } from '~/utils/systems'
 import type { SystemProfile } from '~~/core/validation'
 import type { TravelRules } from '~~/core/validation/schemas/system-profile'
 
-// Perfiles con bloque de viaje, leídos de data/systems en tiempo de compilación
+// Profiles with a travel block, read from data/systems at build time
 export interface TravelProfile {
   id: string
   names: { en: string, es?: string }
@@ -16,5 +16,5 @@ export const travelProfiles: TravelProfile[] = Object.values(modules)
   .flatMap(profile => profile.travel ? [{ id: profile.id, names: profile.names, attribution: profile.attribution as SystemSummary['attribution'], travel: profile.travel }] : [])
   .sort((a, b) => a.id.localeCompare(b.id))
 
-// Solo el perfil agnóstico permite editar ritmos, terrenos y raciones
+// Only the agnostic profile allows editing paces, terrains and rations
 export const EDITABLE_TRAVEL_SYSTEM = 'agnostic'

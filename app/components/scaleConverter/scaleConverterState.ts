@@ -13,7 +13,7 @@ export const GRID_PRESETS = [
 
 const unitSchema = z.enum(DISTANCE_UNITS as unknown as [DistanceUnit, ...DistanceUnit[]])
 
-// Los campos numéricos se guardan como texto para poder mostrar el error mientras se escribe
+// Numeric fields are stored as text so the error can be shown while typing
 export const scaleStateSchema = z.object({
   value: z.string(),
   unit: unitSchema,
@@ -31,7 +31,7 @@ export const defaultScaleState = (): ScaleState => ({
   value: '30', unit: 'ft', preset: 'ft5', gridSize: '5', gridUnit: 'ft', cells: '6', distance: '30', distanceUnit: 'ft',
 })
 
-// Parsea un número decimal no negativo; undefined si no es válido
+// Parses a non-negative decimal number; undefined if not valid
 export function parseAmount(text: string): number | undefined {
   const trimmed = text.trim().replace(',', '.')
   if (!/^\d*\.?\d+$|^\d+\.$/.test(trimmed)) return undefined

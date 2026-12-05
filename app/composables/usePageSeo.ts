@@ -1,21 +1,21 @@
 import { siteConfig } from '~~/site.config'
 
 interface PageSeoOptions {
-  // Claves i18n del título y la descripción de la página
+  // i18n keys of the page title and description
   titleKey: string
   descriptionKey: string
 }
 
-// Imagen OG estática por defecto, servida bajo la ruta base
+// Default static OG image, served under the base path
 const OG_IMAGE_PATH = 'og-default.svg'
 
-// URL absoluta de una ruta del router; la portada no lleva barra final (igual que la canónica)
+// Absolute URL of a router path; the home page has no trailing slash (same as the canonical)
 function absoluteUrl(path: string): string {
   const root = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
   return path === '/' ? root : `${root}${path}`
 }
 
-// Fija en una línea título, descripción, canónica, hreflang, OG y Twitter de la página
+// Sets the page's title, description, canonical, hreflang, OG and Twitter tags in one line
 export function usePageSeo({ titleKey, descriptionKey }: PageSeoOptions): void {
   const { t, locales, defaultLocale } = useI18n()
   const switchLocalePath = useSwitchLocalePath()
@@ -36,7 +36,7 @@ export function usePageSeo({ titleKey, descriptionKey }: PageSeoOptions): void {
     twitterImage: imageUrl,
   })
 
-  // hreflang con el código corto del idioma y x-default apuntando al idioma por defecto
+  // hreflang with the short language code and x-default pointing to the default language
   useHead({
     link: () => {
       const alternates = locales.value

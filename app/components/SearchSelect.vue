@@ -5,7 +5,7 @@ import { searchOptions, splitLabel } from '~/utils/search'
 interface Option {
   id: string
   label: string
-  // Texto secundario a la derecha (por ejemplo "CR 1/4 · 50 XP")
+  // Secondary text on the right (for example "CR 1/4 · 50 XP")
   detail?: string
   icon?: IconName
 }
@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
   options: Option[]
   label: string
   placeholder?: string
-  // Máximo de opciones visibles; si hay más se pide seguir escribiendo
+  // Maximum number of visible options; if there are more, the user is asked to keep typing
   limit?: number
 }>(), { placeholder: '', limit: 50 })
 
@@ -36,7 +36,7 @@ const truncated = computed(() => result.value.total > matches.value.length)
 const showList = computed(() => open.value)
 const activeId = computed(() => (showList.value && matches.value.length ? optionId(active.value) : undefined))
 
-// Texto que anuncia el lector de pantalla (región polite)
+// Text announced by the screen reader (polite region)
 const countText = computed(() => (result.value.total === 0 ? t('searchSelect.noResults') : t('searchSelect.matches', result.value.total, { named: { n: result.value.total } })))
 const announcement = computed(() => (showList.value ? countText.value : ''))
 

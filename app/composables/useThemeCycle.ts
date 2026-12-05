@@ -1,6 +1,6 @@
 export type ThemePreference = 'system' | 'light' | 'dark'
 
-// Orden del ciclo del selector de tema
+// Cycle order of the theme selector
 export const THEME_CYCLE: readonly ThemePreference[] = ['system', 'light', 'dark']
 
 export function nextTheme(current: string): ThemePreference {

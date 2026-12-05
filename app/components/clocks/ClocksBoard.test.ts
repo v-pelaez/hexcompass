@@ -6,7 +6,7 @@ import ClocksBoard from './ClocksBoard.vue'
 describe('ClocksBoard', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('añade un reloj, lo rellena con +/- y expone la etiqueta accesible', async () => {
+  it('adds a clock, fills it with +/- and exposes the accessible label', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-6"]').trigger('click')
     await wrapper.get('[data-testid="plus"]').trigger('click')
@@ -18,7 +18,7 @@ describe('ClocksBoard', () => {
     expect(stored.data.clocks[0]).toMatchObject({ segments: 6, filled: 3 })
   })
 
-  it('pulsar un segmento rellena y el último relleno vacía', async () => {
+  it('clicking a segment fills it and clicking the last filled one empties it', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')
     await wrapper.findAll('[data-testid="segment"]')[2]!.trigger('click')
@@ -27,7 +27,7 @@ describe('ClocksBoard', () => {
     expect(wrapper.get('[data-testid="clock-label"]').text()).toBe('2 of 4')
   })
 
-  it('rechaza segmentos personalizados fuera de 2-12', async () => {
+  it('rejects custom segment counts outside 2-12', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="custom"]').setValue('13')
     expect(wrapper.get('[data-testid="add-custom"]').attributes('disabled')).toBeDefined()
@@ -36,7 +36,7 @@ describe('ClocksBoard', () => {
     expect(wrapper.findAll('[data-testid="segment"]')).toHaveLength(12)
   })
 
-  it('avanza y retrocede todos, deshabilitando los botones sin efecto', async () => {
+  it('advances and rewinds all, disabling buttons that would have no effect', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')
     await wrapper.get('[data-testid="add-8"]').trigger('click')
@@ -48,7 +48,7 @@ describe('ClocksBoard', () => {
     expect(wrapper.get('[data-testid="rewind-all"]').attributes('disabled')).toBeDefined()
   })
 
-  it('reordena con el teclado desde el asa y lo anuncia', async () => {
+  it('reorders with the keyboard from the handle and announces it', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')
     await wrapper.get('[data-testid="add-8"]').trigger('click')
@@ -60,7 +60,7 @@ describe('ClocksBoard', () => {
     expect(stored.data.clocks[0].segments).toBe(8)
   })
 
-  it('elimina', async () => {
+  it('deletes', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')
     await wrapper.get('[data-testid="add-8"]').trigger('click')
@@ -68,20 +68,20 @@ describe('ClocksBoard', () => {
     expect(wrapper.findAll('[data-testid="clock"]')).toHaveLength(1)
   })
 
-  it('restaura el estado guardado y normaliza filled al importar', async () => {
+  it('restores the saved state and normalizes filled on import', async () => {
     window.localStorage.setItem('tool-state:progressClocks', JSON.stringify({ version: 1, data: { clocks: [{ id: 'a', name: 'X', segments: 4, filled: 9 }] } }))
     const wrapper = await mountSuspended(ClocksBoard)
     expect(wrapper.get('[data-testid="clock-label"]').text()).toBe('4 of 4')
   })
 
-  it('arrastrar el asa reordena aunque el puntero salga del asa y guarda al soltar', async () => {
+  it('dragging the handle reorders even if the pointer leaves it, and saves on drop', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')
     await wrapper.get('[data-testid="add-6"]').trigger('click')
     const names = () => wrapper.findAll('[data-testid="clock-name"]').map(input => (input.element as HTMLInputElement).value)
     const before = names()
     await wrapper.findAll('[data-testid="handle"]')[0]!.trigger('pointerdown', { button: 0, pointerType: 'mouse' })
-    // El puntero se mueve sobre window (no sobre el asa) hasta debajo del último reloj
+    // The pointer moves over window (not over the handle) to below the last clock
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 99999 }))
     await nextTick()
     window.dispatchEvent(new Event('pointerup'))
@@ -91,7 +91,7 @@ describe('ClocksBoard', () => {
     expect(stored.data.clocks.map((clock: { name: string }) => clock.name)).toEqual([before[1], before[0]])
   })
 
-  it('cancelar el arrastre no cambia el orden', async () => {
+  it('cancelling the drag does not change the order', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')
     await wrapper.get('[data-testid="add-6"]').trigger('click')

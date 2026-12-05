@@ -4,7 +4,7 @@ import type { TravelRules } from '../validation/schemas/system-profile.ts'
 
 export type Pace = 'slow' | 'normal' | 'fast'
 
-// Si un tramo no indica ritmo, usa el del grupo
+// If a leg does not set a pace, it uses the group's
 export type JourneyLeg = { distance: number; unit: DistanceUnit; terrain: string; pace?: Pace }
 
 export type JourneyInput = {
@@ -17,7 +17,7 @@ export type JourneyInput = {
 export type TimelineEntry = {
   day: number
   legIndex: number
-  // En la unidad del perfil
+  // In the profile's unit
   distance: number
   cumulative: number
 }
@@ -51,7 +51,7 @@ export function planJourney(rules: TravelRules, input: JourneyInput): JourneyPla
     throw new RangeError(`partySize must be a non-negative integer, got ${String(input.partySize)}`)
   }
 
-  // perDay está definido para rules.hoursPerDay (la tabla SRD redondea perHour*8, p. ej. 2 mph = 18 mi); perHour es informativo
+  // perDay is defined for rules.hoursPerDay (the SRD table rounds perHour*8, e.g. 2 mph = 18 mi); perHour is informative
   const perDayFor = (perDay: number) => (perDay * hoursPerDay) / rules.hoursPerDay
   const distancePerDay = perDayFor(pace.perDay)
 
@@ -68,7 +68,7 @@ export function planJourney(rules: TravelRules, input: JourneyInput): JourneyPla
   const wholeDays = Math.max(0, Math.ceil(fractionalDays - EPSILON))
   const totalDistance = segments.reduce((sum, s) => sum + s.distance, 0)
 
-  // Reparte cada tramo en los días que ocupa; un día puede contener varios tramos
+  // Splits each leg across the days it takes; one day can contain several legs
   const timeline: TimelineEntry[] = []
   let cumulative = 0
   let clock = 0
@@ -92,7 +92,7 @@ export function planJourney(rules: TravelRules, input: JourneyInput): JourneyPla
       }
       clock += used
       remaining -= used
-      // Evita deriva acumulada al cerrar un día
+      // Avoids accumulated drift when closing a day
       if (Math.abs(clock - Math.round(clock)) < EPSILON) clock = Math.round(clock)
     }
   }

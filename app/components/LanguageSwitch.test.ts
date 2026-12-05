@@ -7,19 +7,19 @@ describe('LanguageSwitch', () => {
     useRuntimeConfig().public.publishedLocales = ['en', 'es']
   })
 
-  it('enlaza a los dos idiomas cuando ambos estÃ¡n publicados', async () => {
+  it('links to both languages when both are published', async () => {
     useRuntimeConfig().public.publishedLocales = ['en', 'es']
     const wrapper = await mountSuspended(LanguageSwitch)
     expect(wrapper.findAll('a').map(link => link.attributes('hreflang'))).toEqual(['en', 'es'])
   })
 
-  it('oculta el selector si el espaÃ±ol no estÃ¡ publicado', async () => {
+  it('hides the selector if Spanish is not published', async () => {
     useRuntimeConfig().public.publishedLocales = ['en']
     const wrapper = await mountSuspended(LanguageSwitch)
     expect(wrapper.find('a').exists()).toBe(false)
   })
 
-  it('el botón compacto enlaza al otro idioma de la misma página', async () => {
+  it('the compact button links to the other language of the same page', async () => {
     const wrapper = await mountSuspended(LanguageSwitch, { props: { compact: true } })
     const link = wrapper.get('a')
     expect(link.text()).toBe('es')
@@ -28,7 +28,7 @@ describe('LanguageSwitch', () => {
     expect(link.attributes('href')).toMatch(/\/es\/?$/)
   })
 
-  it('el botón compacto no aparece si el espaÃ±ol no está publicado', async () => {
+  it('the compact button does not show if Spanish is not published', async () => {
     useRuntimeConfig().public.publishedLocales = ['en']
     const wrapper = await mountSuspended(LanguageSwitch, { props: { compact: true } })
     expect(wrapper.find('a').exists()).toBe(false)

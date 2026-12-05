@@ -1,4 +1,4 @@
-// Perfiles de sistema leídos de data/systems en tiempo de compilación
+// System profiles read from data/systems at build time
 export interface SystemSummary {
   id: string
   names: { en: string, es?: string }

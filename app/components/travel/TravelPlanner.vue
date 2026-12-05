@@ -37,7 +37,7 @@ const result = computed<{ plan?: JourneyPlan, error?: string }>(() => {
   }
 })
 
-// Días con sus tramos, para la línea de tiempo
+// Days with their legs, for the timeline
 const days = computed(() => {
   const plan = result.value.plan
   if (!plan) return []
@@ -58,7 +58,7 @@ function addLeg() {
   const last = data.value.legs[data.value.legs.length - 1]
   data.value.legs.push({ id: data.value.nextLegId++, distance: 0, unit: last?.unit ?? base.unit, terrain: 'normal' })
 }
-// Cadena vacía = usar el ritmo del grupo
+// Empty string = use the group's pace
 function setLegPace(leg: { pace?: Pace }, value: string) {
   leg.pace = (PACES as readonly string[]).includes(value) ? (value as Pace) : undefined
 }

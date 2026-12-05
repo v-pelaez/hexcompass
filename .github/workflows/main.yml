@@ -1,10 +1,10 @@
-# Verificación y despliegue de cada push a main
+# Checks and deployment for every push to main
 name: Main
 
 on:
   push:
     branches: [main]
-  # Permite relanzarlo a mano, p. ej. para desplegar justo después de encender el interruptor
+  # Allows re-running it by hand, e.g. to deploy right after turning the switch on
   workflow_dispatch:
 
 permissions:
@@ -20,13 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # La versión de Node sale de .nvmrc
+      # The Node version comes from .nvmrc
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      # postinstall ya ejecuta `nuxt prepare`
+      # postinstall already runs `nuxt prepare`
       - run: npm ci
 
       - name: Lint
@@ -38,22 +38,22 @@ jobs:
       - name: Tests
         run: npm test
 
-      - name: Validar datos
+      - name: Validate data
         run: npm run validate
 
-      - name: Validar esquemas JSON
+      - name: Validate JSON schemas
         run: npm run validate -- --check-schemas
 
-      # En main se exige cobertura de traducciones completa
-      - name: Validar datos en modo estricto
+      # main requires complete translation coverage
+      - name: Validate data in strict mode
         run: npm run validate -- --strict
 
-      - name: Generar sitio estático
+      - name: Generate static site
         run: npm run generate
 
-      # Se publica exactamente la build que ha pasado las comprobaciones.
-      # Se incluyen los ficheros ocultos (p. ej. un futuro `.well-known`), que la acción omite por defecto
-      - name: Guardar el sitio generado
+      # Exactly the build that passed the checks is what gets published.
+      # Hidden files are included (e.g. a future `.well-known`), which the action skips by default
+      - name: Save the generated site
         uses: actions/upload-artifact@v4
         with:
           name: site
@@ -62,9 +62,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Despliegue al VPS. Está apagado salvo que la variable de repositorio HEXCOMPASS_DEPLOY
-  # valga `true`; si no, el job se salta y el workflow sigue en verde. Una vez encendido,
-  # se puede lanzar a mano desde la pestaña Actions sin tocar el código
+  # Deployment to the VPS. It is off unless the repository variable HEXCOMPASS_DEPLOY
+  # is `true`; otherwise the job is skipped and the workflow stays green. Once turned on,
+  # it can be started by hand from the Actions tab without touching the code
   deploy:
     needs: verify
     if: vars.HEXCOMPASS_DEPLOY == 'true'
@@ -72,7 +72,7 @@ jobs:
     environment: production
     permissions:
       contents: read
-    # Un solo despliegue a la vez, y nunca se corta uno a medias
+    # Only one deployment at a time, and one is never cut off halfway
     concurrency:
       group: deploy-production
       cancel-in-progress: false
@@ -82,11 +82,11 @@ jobs:
           name: site
           path: site/
 
-      - name: Preparar SSH
+      - name: Set up SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        # `tr` quita los CR que pueda traer un secreto pegado desde Windows
+        # `tr` strips any CR that a secret pasted from Windows may carry
         run: |
           umask 077
           mkdir -p ~/.ssh
@@ -94,9 +94,9 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/deploy_key
 
-      # La clave está limitada en el servidor a su carpeta: la ruta vacía tras `:` es esa raíz.
-      # Sin -p/-o/-g para que los ficheros tomen los permisos por defecto del servidor
-      - name: Subir el sitio
+      # On the server the key is restricted to its folder: the empty path after `:` is that root.
+      # No -p/-o/-g, so that files get the server's default permissions
+      - name: Upload the site
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
@@ -105,8 +105,8 @@ jobs:
             -e "ssh -p $DEPLOY_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
             site/ "hexcompass-deploy@$DEPLOY_HOST:"
 
-      # Solo vale un 200: `-f` deja pasar las redirecciones, así que se mira el código.
-      # La página interior va sin barra final a propósito, que es la forma canónica
+      # Only a 200 will do: `-f` lets redirects through, so the status code is checked.
+      # The inner page deliberately has no trailing slash, which is the canonical form
       - name: Smoke test
         run: |
           check() {
@@ -118,5 +118,5 @@ jobs:
           check https://vpelaez.com/hexcompass/ home.html
           check https://vpelaez.com/hexcompass/es/dnd5e-2024/dificultad-de-encuentro
           asset=$(grep -oE '/hexcompass/_nuxt/[A-Za-z0-9._-]+\.js' home.html | head -n 1)
-          [ -n "$asset" ] || { echo "No hay ningún JS de _nuxt en la portada"; exit 1; }
+          [ -n "$asset" ] || { echo "No _nuxt JS found on the home page"; exit 1; }
           check "https://vpelaez.com$asset"

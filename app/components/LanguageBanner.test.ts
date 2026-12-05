@@ -13,7 +13,7 @@ describe('LanguageBanner', () => {
     localStorage.clear()
   })
 
-  it('ofrece español a un navegador en español y se queda descartada', async () => {
+  it('offers Spanish to a Spanish browser and stays dismissed', async () => {
     useRuntimeConfig().public.publishedLocales = ['en', 'es']
     setBrowserLanguages(['es-ES'])
     const wrapper = await mountSuspended(LanguageBanner)
@@ -28,14 +28,14 @@ describe('LanguageBanner', () => {
     expect(again.find('[data-testid="language-banner"]').exists()).toBe(false)
   })
 
-  it('no aparece si el navegador está en el idioma de la página', async () => {
+  it('does not show if the browser uses the language of the page', async () => {
     setBrowserLanguages(['en-US'])
     const wrapper = await mountSuspended(LanguageBanner)
     await nextTick()
     expect(wrapper.find('[data-testid="language-banner"]').exists()).toBe(false)
   })
 
-  it('no ofrece un idioma que no está publicado', async () => {
+  it('does not offer a language that is not published', async () => {
     useRuntimeConfig().public.publishedLocales = ['en']
     setBrowserLanguages(['es-ES'])
     const wrapper = await mountSuspended(LanguageBanner)

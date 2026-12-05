@@ -1,12 +1,12 @@
-// Lógica pura del seguimiento de iniciativa y condiciones (sin Vue ni almacenamiento)
+// Pure logic of the initiative and condition tracker (without Vue or storage)
 
 export type CombatantKind = 'pc' | 'npc'
 
-// Una condición: del dataset SRD (`custom: false`, `ref` es su id) o de texto libre (`ref` es el texto)
+// A condition: from the SRD dataset (`custom: false`, `ref` is its id) or free text (`ref` is the text)
 export interface AppliedCondition {
   ref: string
   custom: boolean
-  // Rondas restantes; sin valor dura hasta que se quite a mano
+  // Remaining rounds; without a value it lasts until removed by hand
   rounds?: number
 }
 
@@ -21,16 +21,16 @@ export interface Combatant {
 }
 
 export interface Encounter {
-  // En orden de inserción; el orden de turnos sale de `sortOrder`
+  // In insertion order; the turn order comes from `sortOrder`
   combatants: Combatant[]
   round: number
-  // Combatiente al que le toca; null mientras no ha empezado
+  // Combatant whose turn it is; null until the encounter has started
   activeId: string | null
 }
 
 export const emptyEncounter = (): Encounter => ({ combatants: [], round: 1, activeId: null })
 
-// Iniciativa descendente; con empate se mantiene el orden de inserción
+// Descending initiative; ties keep insertion order
 export function sortOrder(combatants: readonly Combatant[]): Combatant[] {
   return combatants
     .map((combatant, index) => ({ combatant, index }))
@@ -38,7 +38,7 @@ export function sortOrder(combatants: readonly Combatant[]): Combatant[] {
     .map(entry => entry.combatant)
 }
 
-// Resta una ronda a cada condición con duración y quita las que se agotan
+// Subtracts one round from each timed condition and removes the expired ones
 export function tickConditions(conditions: readonly AppliedCondition[]): AppliedCondition[] {
   const out: AppliedCondition[] = []
   for (const condition of conditions) {
@@ -51,7 +51,7 @@ export function tickConditions(conditions: readonly AppliedCondition[]): Applied
   return out
 }
 
-// Pasa al siguiente turno: tras el último suma una ronda; al empezar el turno cuentan atrás sus condiciones
+// Moves to the next turn: after the last one a round is added; a combatant's conditions count down when its turn starts
 export function nextTurn(encounter: Encounter): Encounter {
   const order = sortOrder(encounter.combatants)
   if (order.length === 0) return encounter
@@ -70,7 +70,7 @@ export function addCombatant(encounter: Encounter, combatant: Combatant): Encoun
   return { ...encounter, combatants: [...encounter.combatants, combatant] }
 }
 
-// Si se quita al combatiente activo, el turno pasa al siguiente sin descontar condiciones
+// If the active combatant is removed, the turn moves to the next one without counting down conditions
 export function removeCombatant(encounter: Encounter, id: string): Encounter {
   const order = sortOrder(encounter.combatants)
   const index = order.findIndex(combatant => combatant.id === id)
@@ -95,13 +95,13 @@ export function editCombatant(encounter: Encounter, id: string, patch: Partial<O
 
 const clamp = (value: number, max: number | undefined) => Math.max(0, max === undefined ? value : Math.min(value, max))
 
-// Quita puntos de golpe sin bajar de 0; sin hp definido no hace nada
+// Removes hit points without going below 0; does nothing if hp is not set
 export function applyDamage(combatant: Combatant, amount: number): Combatant {
   if (combatant.hp === undefined) return combatant
   return { ...combatant, hp: clamp(combatant.hp - Math.abs(amount), combatant.maxHp) }
 }
 
-// Cura sin pasar de maxHp (si lo hay); sin hp definido no hace nada
+// Heals without exceeding maxHp (if any); does nothing if hp is not set
 export function applyHeal(combatant: Combatant, amount: number): Combatant {
   if (combatant.hp === undefined) return combatant
   return { ...combatant, hp: clamp(combatant.hp + Math.abs(amount), combatant.maxHp) }

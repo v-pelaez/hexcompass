@@ -1,6 +1,6 @@
 import type { Generator, Recipe } from '~~/core/validation'
 
-// Listas y recetas leídas de data/ en tiempo de compilación: un archivo nuevo se incluye solo
+// Lists and recipes read from data/ at build time: a new file is included automatically
 const generatorModules = import.meta.glob<Generator>('~~/data/generators/*.json', { eager: true, import: 'default' })
 const recipeModules = import.meta.glob<Recipe>('~~/data/recipes/*.json', { eager: true, import: 'default' })
 

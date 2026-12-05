@@ -5,7 +5,7 @@ import { siteConfig } from './site.config'
 import { buildPrerenderRoutes, buildSitemapEntries, publishedLocales } from './scripts/site-routes'
 
 const prerenderRoutes = buildPrerenderRoutes()
-// Raíz absoluta del sitio sin barra final
+// Absolute site root without a trailing slash
 const siteRoot = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
 const absolute = (path: string) => `${siteRoot}${path === '/' ? '' : path}`
 
@@ -15,7 +15,7 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@nuxtjs/i18n', '@nuxtjs/color-mode', '@nuxtjs/seo'],
   css: ['~/assets/css/main.css'],
   app: {
-    // La base viene de site.config.ts para que todas las rutas y assets cuelguen de ella
+    // The base comes from site.config.ts so that every route and asset hangs from it
     baseURL: siteConfig.basePath,
     head: {
       title: siteConfig.brandName,
@@ -23,7 +23,7 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#FAFAF9', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#020617', media: '(prefers-color-scheme: dark)' },
       ],
-      // Los href no heredan baseURL automáticamente: se anteponen con la base del sitio
+      // hrefs do not inherit baseURL automatically: the site base is prepended
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: `${siteConfig.basePath}favicon.svg` },
         { rel: 'icon', sizes: '32x32', href: `${siteConfig.basePath}favicon.ico` },
@@ -32,11 +32,11 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
-    // Páginas fijas y rutas de herramientas; el sitemap lista solo lo generado
+    // Fixed pages and tool routes; the sitemap only lists what is generated
     prerender: { routes: prerenderRoutes, crawlLinks: false },
   },
   i18n: {
-    // Inglés por defecto sin prefijo; español bajo /es/ con slugs localizados
+    // English by default without prefix; Spanish under /es/ with localized slugs
     strategy: 'prefix_except_default',
     defaultLocale: 'en',
     locales: [
@@ -44,13 +44,13 @@ export default defineNuxtConfig({
       { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
     ],
     langDir: 'locales',
-    // Nunca se redirige por el idioma del navegador
+    // Never redirect based on the browser language
     detectBrowserLanguage: false,
     customRoutes: 'meta',
     vueI18n: './i18n.config.ts',
   },
   colorMode: {
-    // Sin sufijo: la clase `dark` en <html> coincide con el @custom-variant de Tailwind
+    // No suffix: the `dark` class on <html> matches Tailwind's @custom-variant
     classSuffix: '',
     preference: 'system',
     fallback: 'light',
@@ -61,27 +61,27 @@ export default defineNuxtConfig({
     name: siteConfig.brandName,
     indexable: siteConfig.indexable,
   },
-  // OG estática (public/og-default.svg): la generación dinámica exige un navegador en la build
+  // Static OG image (public/og-default.svg): dynamic generation requires a browser at build time
   ogImage: { enabled: false },
-  // Módulos del paquete que no aplican a un sitio estático sin servidor
+  // Modules of the package that do not apply to a static site without a server
   linkChecker: { enabled: false },
   aiReady: { enabled: false },
   skewProtection: { enabled: false },
-  // Un único sitemap con exactamente las rutas prerenderizadas
+  // A single sitemap with exactly the prerendered routes
   sitemap: {
     xsl: false,
     autoI18n: false,
     excludeAppSources: true,
-    // URLs absolutas con la base ya incluida: con rutas relativas el módulo duplica la base
+    // Absolute URLs with the base already included: with relative paths the module duplicates the base
     urls: buildSitemapEntries().map((entry) => ({
       loc: absolute(entry.path),
       alternatives: entry.alternates.map((alt) => ({ hreflang: alt.hreflang, href: absolute(alt.path) })),
     })),
   },
-  // robots.txt solo de referencia: el real vive en la raíz del dominio del portfolio, porque los
-  // buscadores solo leen /robots.txt en la raíz y este sitio cuelga de una subruta. El módulo se
-  // niega a generarlo con base URL, así que se escribe a mano en el hook de abajo. El módulo
-  // sigue emitiendo la meta robots por página según `site.indexable`.
+  // robots.txt for reference only: the real one lives at the root of the portfolio domain, because
+  // search engines only read /robots.txt at the root and this site hangs from a subpath. The module
+  // refuses to generate it with a base URL, so it is written by hand in the hook below. The module
+  // still emits the per-page robots meta according to `site.indexable`.
   robots: { robotsTxt: false },
   hooks: {
     'nitro:build:public-assets': (nitro) => {

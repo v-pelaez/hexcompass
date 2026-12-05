@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-// Prueba mínima para que el runner tenga algo que ejecutar
+// Minimal test so that the runner has something to run
 describe('smoke', () => {
-  it('ejecuta vitest sobre core/', () => {
+  it('runs vitest on core/', () => {
     expect(1 + 1).toBe(2)
   })
 })

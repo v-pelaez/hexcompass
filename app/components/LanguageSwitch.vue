@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Selector EN | ES; con `compact` es un único botón hacia el otro idioma publicado
+// EN | ES selector; with `compact` it is a single button to the other published language
 defineProps<{ compact?: boolean }>()
 
 const { t, locale, locales } = useI18n()

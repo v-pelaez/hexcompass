@@ -11,7 +11,7 @@ usePageSeo({ titleKey: 'about.title', descriptionKey: 'about.projectBody' })
 
 const sections = ['project', 'author', 'contribute', 'licenses'] as const
 const steps = ['fork', 'edit', 'pr'] as const
-// Avisos de atribución de cada SRD, en el idioma activo
+// Attribution notices of each SRD, in the active language
 const notices = computed(() =>
   systems.flatMap(system =>
     system.attribution
@@ -23,7 +23,7 @@ const notices = computed(() =>
 
 <template>
   <main class="mx-auto grid max-w-6xl gap-12 px-4 py-12 lg:grid-cols-[14rem_1fr]">
-    <!-- Índice fijo solo en escritorio -->
+    <!-- Sticky table of contents on desktop only -->
     <nav :aria-label="t('about.toc')" class="sticky top-24 hidden self-start lg:block">
       <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{{ t('about.toc') }}</p>
       <ul class="space-y-2 text-sm">

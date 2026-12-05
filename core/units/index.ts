@@ -3,7 +3,7 @@ import type { DistanceUnit } from '../../types/index.ts'
 
 export type Grid = { size: number; unit: DistanceUnit }
 
-// Metros por unidad (factores exactos)
+// Meters per unit (exact factors)
 const METERS_PER_UNIT: Record<DistanceUnit, number> = {
   m: 1,
   km: 1000,
@@ -36,14 +36,14 @@ export function convertDistance(value: number, from: DistanceUnit, to: DistanceU
   return (value * METERS_PER_UNIT[from]) / METERS_PER_UNIT[to]
 }
 
-// Distancia en la unidad de la cuadrícula; resultado fraccionario
+// Distance in the grid's unit; fractional result
 export function cellsToDistance(cells: number, grid: Grid): number {
   assertAmount(cells, 'Cells')
   assertGrid(grid)
   return cells * grid.size
 }
 
-// Celdas (fraccionarias) que ocupa una distancia dada en `unit`
+// Cells (fractional) covered by a distance given in `unit`
 export function distanceToCells(distance: number, unit: DistanceUnit, grid: Grid): number {
   assertAmount(distance, 'Distance')
   assertUnit(unit)

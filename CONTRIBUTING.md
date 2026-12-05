@@ -87,6 +87,6 @@ CI runs the same commands on every pull request.
 ## Conventions
 
 - Identifiers and file names in English.
-- Code comments in Spanish.
+- Code comments in English.
 - No `any` in TypeScript.
 - Keep `site.config.ts` as the only source of the site identity.

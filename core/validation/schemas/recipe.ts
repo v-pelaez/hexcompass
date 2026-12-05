@@ -1,14 +1,14 @@
 import { z } from 'zod'
 import { generatorCategorySchema, idSchema, localizedTextSchema, schemaRefSchema } from './common.ts'
 
-// Un campo de receta se rellena tirando en un generador
+// A recipe field is filled by rolling on a generator
 export const recipeFieldSchema = z.object({
   id: idSchema,
   names: localizedTextSchema,
   generatorId: idSchema,
 })
 
-// Una receta produce un resultado de varios campos (p. ej. nombre + dueño + especialidad)
+// A recipe produces a multi-field result (e.g. name + owner + specialty)
 export const recipeSchema = z.object({
   $schema: schemaRefSchema,
   id: idSchema,

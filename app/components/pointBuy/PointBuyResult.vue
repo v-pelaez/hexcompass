@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{
-  // undefined mientras las reglas no son válidas
+  // undefined while the rules are not valid
   budget?: number
   spent?: number
   remaining?: number

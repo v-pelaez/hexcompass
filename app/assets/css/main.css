@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-/* Modo oscuro por clase: se activa añadiendo `dark` al elemento <html> */
+/* Class-based dark mode: enabled by adding `dark` to the <html> element */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tokens de diseño: claro por defecto, oscuro bajo .dark */
+/* Design tokens: light by default, dark under .dark */
 :root {
   --bg: #fafaf9;
   --panel: #f5f5f4;

@@ -5,12 +5,12 @@ import type { PricingSelection } from '~~/core/pricing'
 
 export const pricingFile = pricingData as PricingFile
 
-// Máximo de modificadores propios; el esquema y la interfaz comparten el límite
+// Maximum number of custom modifiers; the schema and the interface share the limit
 export const MAX_CUSTOM = 30
 
 export const STEPS = ['0.01', '0.1', '0.5', '1', '5', '10'] as const
 
-// Los campos numéricos se guardan como texto para poder mostrar el error mientras se escribe
+// Numeric fields are stored as text so the error can be shown while typing
 export const priceStateSchema = z.object({
   name: z.string(),
   base: z.string(),
@@ -18,7 +18,7 @@ export const priceStateSchema = z.object({
   sellRatio: z.string(),
   step: z.string(),
   selection: z.record(z.string(), z.union([z.string(), z.boolean()])),
-  // Modificadores propios del usuario; los guardados antiguos no los tienen
+  // The user's own modifiers; older saved states lack them
   custom: z.array(z.object({
     id: z.number().int().nonnegative(),
     name: z.string(),
@@ -32,14 +32,14 @@ export type PriceState = z.infer<typeof priceStateSchema>
 
 export const defaultPriceState = (): PriceState => ({ name: '', base: '100', currency: 'gp', sellRatio: '0.5', step: '0.01', selection: {}, custom: [], nextCustomId: 0 })
 
-// Parsea un número decimal; undefined si no es un número válido
+// Parses a decimal number; undefined if it is not a valid number
 export function parseNumber(text: string): number | undefined {
   const trimmed = text.trim().replace(',', '.')
   if (!/^\d*\.?\d+$|^\d+\.$/.test(trimmed)) return undefined
   return Number(trimmed)
 }
 
-// Descarta grupos y opciones que ya no existen (p. ej. tras importar un estado antiguo)
+// Drops groups and options that no longer exist (e.g. after importing an old state)
 export function cleanSelection(selection: PricingSelection, groups: readonly PricingGroup[]): PricingSelection {
   const out: PricingSelection = {}
   for (const group of groups) {
@@ -53,14 +53,14 @@ export function cleanSelection(selection: PricingSelection, groups: readonly Pri
   return out
 }
 
-// Un multiplicador propio es válido si es un número mayor que cero
+// A custom multiplier is valid if it is a number greater than zero
 export function parseMultiplier(text: string): number | undefined {
   const value = parseNumber(text)
   return value !== undefined && value > 0 ? value : undefined
 }
 
-// Convierte los modificadores propios válidos en grupos de tipo interruptor ya activados,
-// así el motor de precios los trata igual que los del archivo de datos
+// Turns the valid custom modifiers into already enabled toggle groups,
+// so the pricing engine treats them like those from the data file
 export function customGroups(custom: PriceState['custom'], groupName: PricingGroup['names']): { groups: PricingGroup[], selection: PricingSelection } {
   const groups: PricingGroup[] = []
   const selection: PricingSelection = {}
