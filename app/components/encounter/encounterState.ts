@@ -1,6 +1,9 @@
 import { z } from 'zod'
+import type { PartyGroup } from '~~/core/encounter'
+import type { LibraryCreature } from '~~/core/library'
 
 const count = z.number().int().min(0).max(99)
+const MAX_PARTY_ROWS = 20
 
 // Older saves have rows that only point to a creature by id: with no name to show, they become plain rows
 function dropUnnamedCreature<T extends { creatureId?: string, name?: string }>(row: T): T {
@@ -11,9 +14,12 @@ function dropUnnamedCreature<T extends { creatureId?: string, name?: string }>(r
 }
 
 export const encounterStateSchema = z.object({
-  party: z.array(z.object({ level: z.number().int().min(1).max(30), count })).max(20),
+  party: z.array(z.object({ level: z.number().int().min(1).max(30), count })).max(MAX_PARTY_ROWS),
   enemies: z.array(z.object({
     creatureId: z.string().max(100).optional(),
+    // Link to a creature of the user library; name, mode, cr and xp are then its snapshot.
+    // No maximum length, because library ids have none
+    libraryId: z.string().min(1).optional(),
     name: z.string().max(60).optional(),
     mode: z.enum(['cr', 'xp']),
     cr: z.string().max(8),
@@ -64,6 +70,63 @@ export function addCustom(state: EncounterState, custom: CustomCreature): Encoun
     count: 1,
   }
   return { ...state, enemies: [...state.enemies, row] }
+}
+
+/** Creatures of the user library, indexed by id. */
+export type CreaturesById = ReadonlyMap<string, LibraryCreature>
+
+type Snapshot = Pick<EnemyRow, 'name' | 'mode' | 'cr' | 'xp'>
+
+// A library creature may keep both CR and XP, but only the one for its mode may reach a row.
+// Rows always have both fields, so the other one is left empty
+function valuesFor(mode: EnemyRow['mode'], cr = '', xp = 0): Omit<Snapshot, 'name'> {
+  return mode === 'cr' ? { mode, cr, xp: 0 } : { mode, cr: '', xp }
+}
+
+function snapshotOf(creature: LibraryCreature): Snapshot {
+  return { name: creature.name, ...valuesFor(creature.mode, creature.cr, creature.xp) }
+}
+
+/** Adds one library creature: bumps the row linked to it, or appends a new linked row. */
+export function addFromLibrary(state: EncounterState, creature: LibraryCreature): EncounterState {
+  const index = state.enemies.findIndex(row => row.libraryId === creature.id)
+  if (index >= 0) return increment(state, index)
+  if (state.enemies.length >= MAX_ROWS) return state
+  return { ...state, enemies: [...state.enemies, { libraryId: creature.id, ...snapshotOf(creature), count: 1 }] }
+}
+
+/**
+ * Rows to display and calculate with: linked rows take the current library values, and keep their snapshot
+ * if the creature is gone. Same length and order as `state.enemies`, so indexes match.
+ */
+export function resolveRows(state: EncounterState, creaturesById: CreaturesById): EnemyRow[] {
+  return state.enemies.map((row) => {
+    const creature = row.libraryId === undefined ? undefined : creaturesById.get(row.libraryId)
+    if (!creature) return row
+    const snapshot = snapshotOf(creature)
+    const keys = Object.keys(snapshot) as (keyof Snapshot)[]
+    return keys.every(key => row[key] === snapshot[key]) ? row : { ...row, ...snapshot }
+  })
+}
+
+/** Saves the current library values in the linked rows. Returns the same state if nothing changed. */
+export function refreshSnapshots(state: EncounterState, creaturesById: CreaturesById): EncounterState {
+  const enemies = resolveRows(state, creaturesById)
+  return enemies.every((row, index) => row === state.enemies[index]) ? state : { ...state, enemies }
+}
+
+/** Links a row to a library creature, e.g. after saving a custom row to the library. Out-of-range index is a no-op. */
+export function linkRow(state: EncounterState, index: number, libraryId: string): EncounterState {
+  const row = state.enemies[index]
+  if (!row) return state
+  const linked: EnemyRow = { ...row, ...valuesFor(row.mode, row.cr, row.xp), libraryId }
+  delete linked.creatureId
+  return replaceRow(state, index, linked)
+}
+
+/** Replaces the party rows, e.g. with those of a saved party. */
+export function applyParty(state: EncounterState, rows: readonly PartyGroup[]): EncounterState {
+  return { ...state, party: rows.slice(0, MAX_PARTY_ROWS).map(({ level, count }) => ({ level, count })) }
 }
 
 /** +1 on a row, capped at the schema max. Out-of-range index is a no-op. */
