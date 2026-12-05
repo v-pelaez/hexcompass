@@ -1,9 +1,11 @@
-# Verificación de cada push a main
+# Verificación y despliegue de cada push a main
 name: Main
 
 on:
   push:
     branches: [main]
+  # Permite relanzarlo a mano, p. ej. para desplegar justo después de encender el interruptor
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -49,13 +51,74 @@ jobs:
       - name: Generar sitio estático
         run: npm run generate
 
-  # Despliegue: se añadirá en el lanzamiento (publicar `.output/public` en el hosting).
-  # deploy:
-  #   needs: verify
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     pages: write
-  #     id-token: write
-  #   steps:
-  #     - uses: actions/download-artifact@v4
-  #     - uses: actions/deploy-pages@v4
+      # Se publica exactamente la build que ha pasado las comprobaciones.
+      # Se incluyen los ficheros ocultos (p. ej. un futuro `.well-known`), que la acción omite por defecto
+      - name: Guardar el sitio generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: .output/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Despliegue al VPS. Está apagado salvo que la variable de repositorio HEXCOMPASS_DEPLOY
+  # valga `true`; si no, el job se salta y el workflow sigue en verde. Una vez encendido,
+  # se puede lanzar a mano desde la pestaña Actions sin tocar el código
+  deploy:
+    needs: verify
+    # Only main may be published: a manual run can start from any branch or tag, and the
+    # rsync below (with deletion) would put that unreviewed build on the live site
+    if: vars.HEXCOMPASS_DEPLOY == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    # Un solo despliegue a la vez, y nunca se corta uno a medias
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site/
+
+      - name: Preparar SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        # `tr` quita los CR que pueda traer un secreto pegado desde Windows
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key
+
+      # La clave está limitada en el servidor a su carpeta: la ruta vacía tras `:` es esa raíz.
+      # Sin -p/-o/-g para que los ficheros tomen los permisos por defecto del servidor
+      - name: Subir el sitio
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          rsync -rlz --delete-delay --delay-updates \
+            -e "ssh -p $DEPLOY_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            site/ "hexcompass-deploy@$DEPLOY_HOST:"
+
+      # Solo vale un 200: `-f` deja pasar las redirecciones, así que se mira el código.
+      # La página interior va sin barra final a propósito, que es la forma canónica
+      - name: Smoke test
+        run: |
+          check() {
+            echo "GET $1"
+            code=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o "${2:-/dev/null}" -w '%{http_code}' "$1")
+            echo "HTTP $code"
+            [ "$code" = 200 ]
+          }
+          check https://vpelaez.com/hexcompass/ home.html
+          check https://vpelaez.com/hexcompass/es/dnd5e-2024/dificultad-de-encuentro
+          asset=$(grep -oE '/hexcompass/_nuxt/[A-Za-z0-9._-]+\.js' home.html | head -n 1)
+          [ -n "$asset" ] || { echo "No hay ningún JS de _nuxt en la portada"; exit 1; }
+          check "https://vpelaez.com$asset"

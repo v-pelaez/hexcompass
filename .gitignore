@@ -45,5 +45,10 @@ __screenshots__/
 .nitro
 .cache
 
+# Env files (secrets)
+.env
+.env.*
+!.env.example
+
 # Local link to the planning app; never committed
 agora.json
