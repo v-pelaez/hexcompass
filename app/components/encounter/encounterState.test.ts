@@ -7,7 +7,7 @@ import {
 } from './encounterState'
 
 const rules = profile2014.encounter as EncounterRules
-const goblin = { id: 'goblin', cr: '1/4' }
+const goblin = { id: 'goblin', label: 'Goblin', cr: '1/4' }
 
 describe('encounterState', () => {
   it('parses a legacy state and evaluates the same difficulty', () => {
@@ -19,10 +19,21 @@ describe('encounterState', () => {
       .toEqual(evaluateEncounter(rules, legacy.party, groups(legacy as EncounterState)))
   })
 
+  it('turns saved rows that only have a creature id into plain CR rows', () => {
+    const saved = { party: [{ level: 3, count: 4 }], enemies: [{ creatureId: 'goblin', mode: 'cr', cr: '1/4', xp: 0, count: 6 }, { name: 'Ogre', mode: 'cr', cr: '2', xp: 0, count: 1 }] }
+    const parsed = encounterStateSchema.parse(saved)
+    expect(parsed.enemies).toStrictEqual([{ mode: 'cr', cr: '1/4', xp: 0, count: 6 }, { name: 'Ogre', mode: 'cr', cr: '2', xp: 0, count: 1 }])
+  })
+
+  it('keeps picked rows through export/import', () => {
+    const state = addCreature(defaultEncounterState(), goblin)
+    expect(encounterStateSchema.parse(JSON.parse(JSON.stringify(state)))).toEqual(state)
+  })
+
   it('adding the same creature twice gives one row with count 2', () => {
     const state = addCreature(addCreature(defaultEncounterState(), goblin), goblin)
     expect(state.enemies).toHaveLength(1)
-    expect(state.enemies[0]).toMatchObject({ creatureId: 'goblin', mode: 'cr', cr: '1/4', count: 2 })
+    expect(state.enemies[0]).toMatchObject({ creatureId: 'goblin', name: 'Goblin', mode: 'cr', cr: '1/4', count: 2 })
   })
 
   it('does not mutate the input state', () => {

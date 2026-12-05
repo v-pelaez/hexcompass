@@ -56,14 +56,6 @@ import {
   TriangleAlert,
   Flame,
   Skull,
-  Eye,
-  PawPrint,
-  Cog,
-  Bird,
-  Mountain,
-  Biohazard,
-  Droplets,
-  Sprout,
 } from '@lucide/vue'
 
 /**
@@ -130,21 +122,6 @@ export const lucideIcons = {
   'triangle-alert': TriangleAlert,
   flame: Flame,
   skull: Skull,
-  // One icon per creature type (data/bestiary)
-  'creature-aberration': Eye,
-  'creature-beast': PawPrint,
-  'creature-celestial': Sun,
-  'creature-construct': Cog,
-  'creature-dragon': Bird,
-  'creature-elemental': Zap,
-  'creature-fey': Sparkles,
-  'creature-fiend': Flame,
-  'creature-giant': Mountain,
-  'creature-humanoid': User,
-  'creature-monstrosity': Biohazard,
-  'creature-ooze': Droplets,
-  'creature-plant': Sprout,
-  'creature-undead': Skull,
 } as const satisfies Record<string, Component>
 
 export type IconName = keyof typeof lucideIcons | 'github'

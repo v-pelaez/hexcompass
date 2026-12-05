@@ -2,6 +2,14 @@ import { z } from 'zod'
 
 const count = z.number().int().min(0).max(99)
 
+// Older saves have rows that only point to a creature by id: with no name to show, they become plain rows
+function dropUnnamedCreature<T extends { creatureId?: string, name?: string }>(row: T): T {
+  if (row.creatureId === undefined || row.name !== undefined) return row
+  const plain = { ...row }
+  delete plain.creatureId
+  return plain
+}
+
 export const encounterStateSchema = z.object({
   party: z.array(z.object({ level: z.number().int().min(1).max(30), count })).max(20),
   enemies: z.array(z.object({
@@ -11,7 +19,7 @@ export const encounterStateSchema = z.object({
     cr: z.string().max(8),
     xp: z.number().min(0).max(10_000_000),
     count,
-  })).max(40),
+  }).transform(dropUnnamedCreature)).max(40),
 })
 
 export type EncounterState = z.infer<typeof encounterStateSchema>
@@ -29,8 +37,8 @@ const MAX_ROWS = 40
 const MAX_COUNT = 99
 const MAX_NAME = 60
 
-/** Minimum a bestiary creature must expose to become a row. */
-export interface CreatureRef { id: string, cr: string }
+/** Minimum a listed creature must expose to become a row. */
+export interface CreatureRef { id: string, label: string, cr: string }
 
 export interface CustomCreature { name: string, mode: 'cr' | 'xp', cr?: string, xp?: number }
 
@@ -41,7 +49,7 @@ export function addCreature(state: EncounterState, creature: CreatureRef): Encou
   if (state.enemies.length >= MAX_ROWS) return state
   return {
     ...state,
-    enemies: [...state.enemies, { creatureId: creature.id, mode: 'cr', cr: creature.cr, xp: 0, count: 1 }],
+    enemies: [...state.enemies, { creatureId: creature.id, name: creature.label.slice(0, MAX_NAME), mode: 'cr', cr: creature.cr, xp: 0, count: 1 }],
   }
 }
 

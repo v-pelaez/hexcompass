@@ -4,14 +4,15 @@ import { useNuxtApp } from '#imports'
 import EncounterCalculator from './EncounterCalculator.vue'
 import profile2014 from '~~/data/systems/5e-2014.json'
 import profile2024 from '~~/data/systems/5e-2024.json'
-import bestiary51 from '~~/data/bestiary/srd-5-1.json'
 import type { EncounterRules } from '~~/core/encounter'
 
 const systems = [{ id: '5e-2014', names: { en: '5e (2014)' } }]
 const props = { systemId: '5e-2014', rules: profile2014.encounter as EncounterRules, systems }
-// A small, stable subset of the real bestiary
-const creatures = ['goblin', 'wolf', 'adult-black-dragon'].map(id => bestiary51.creatures.find(c => c.id === id)!)
-const withBestiary = { ...props, creatures }
+const creatures = [
+  { id: 'goblin', label: 'Goblin', cr: '1/4' },
+  { id: 'wolf', label: 'Wolf', cr: '1/4' },
+]
+const withCreatures = { ...props, creatures }
 
 const mountEs = (extra: Record<string, unknown>) => mountSuspended(EncounterCalculator, { props: { ...props, ...extra }, route: '/es/dificultad-de-encuentro' })
 const stored = () => JSON.parse(window.localStorage.getItem('tool-state:encounter:5e-2014')!).data
@@ -23,7 +24,7 @@ async function pick(wrapper: Wrapper, query: string) {
   await wrapper.get('[role=option]').trigger('click')
 }
 
-describe('EncounterCalculator without bestiary', () => {
+describe('EncounterCalculator without a creature list', () => {
   beforeEach(() => window.localStorage.clear())
 
   it('shows the empty state without enemies', async () => {
@@ -48,11 +49,11 @@ describe('EncounterCalculator without bestiary', () => {
   })
 })
 
-describe('EncounterCalculator with bestiary', () => {
+describe('EncounterCalculator with a creature list', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('adds through search with a type icon and CR · XP detail', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withBestiary })
+  it('adds through search with an icon and CR · XP detail', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
     await wrapper.get('[data-testid="creature-picker"] input').setValue('gob')
     expect(wrapper.get('[role=option]').text()).toContain('CR 1/4 · 50 XP')
     expect(wrapper.find('[role=option] svg').exists()).toBe(true)
@@ -67,7 +68,7 @@ describe('EncounterCalculator with bestiary', () => {
   })
 
   it('adding the same creature twice leaves one row with count 2', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withBestiary })
+    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
     await pick(wrapper, 'goblin')
     await pick(wrapper, 'goblin')
     expect(wrapper.findAll('[data-testid="enemy-row"]')).toHaveLength(1)
@@ -76,7 +77,7 @@ describe('EncounterCalculator with bestiary', () => {
   })
 
   it('+ and − change the count, and − at 1 removes the row', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withBestiary })
+    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
     await pick(wrapper, 'wolf')
     await wrapper.get('[data-testid="inc"]').trigger('click')
     await wrapper.get('[data-testid="inc"]').trigger('click')
@@ -91,7 +92,7 @@ describe('EncounterCalculator with bestiary', () => {
   })
 
   it('the remove button deletes the whole row', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withBestiary })
+    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
     await pick(wrapper, 'wolf')
     await wrapper.get('[data-testid="inc"]').trigger('click')
     await wrapper.get('[data-testid="remove"]').trigger('click')
@@ -99,7 +100,7 @@ describe('EncounterCalculator with bestiary', () => {
   })
 
   it('creates a custom creature by CR or by XP', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withBestiary })
+    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
     await wrapper.get('[data-testid="add-custom"]').trigger('click')
     expect(wrapper.get('[data-testid="custom-submit"]').attributes('disabled')).toBeDefined()
     await wrapper.get('#enc-custom-name').setValue('Clockwork Hound')
@@ -124,20 +125,32 @@ describe('EncounterCalculator with bestiary', () => {
       version: 1,
       data: { party: [{ level: 1, count: 4 }], enemies: [{ mode: 'cr', cr: '2', xp: 100, count: 2 }, { mode: 'xp', cr: '1', xp: 700, count: 1 }] },
     }))
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withBestiary })
+    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
     const rows = wrapper.findAll('[data-testid="enemy-row"]')
     expect(rows.map(r => r.get('[data-testid="row-name"]').text())).toEqual(['CR 2', 'XP 700'])
     expect(rows.map(r => r.get('[data-testid="row-meta"]').text())).toEqual(['Manual · 450 XP', 'Manual · 700 XP'])
     expect(wrapper.get('[data-testid="total-xp"]').text()).toBe('1,600')
-    // Without a bestiary the same rows are still edited with the old fields
+    // Without a creature list the same rows are still edited with the old fields
     window.localStorage.setItem('tool-state:encounter:5e-2014', window.localStorage.getItem('tool-state:encounter:5e-2014')!)
     const legacy = await mountSuspended(EncounterCalculator, { props })
     expect(legacy.findAll('[data-testid="enemy-legacy"]')).toHaveLength(2)
     expect(legacy.get('[data-testid="total-xp"]').text()).toBe('1,600')
   })
 
-  it('exporting and importing keeps bestiary and custom rows', async () => {
-    const wrapper = await mountSuspended(EncounterCalculator, { props: withBestiary })
+  it('loads saved rows that only have a creature id as plain CR rows', async () => {
+    window.localStorage.setItem('tool-state:encounter:5e-2014', JSON.stringify({
+      version: 1,
+      data: { party: [{ level: 1, count: 4 }], enemies: [{ creatureId: 'adult-black-dragon', mode: 'cr', cr: '2', xp: 0, count: 3 }] },
+    }))
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(wrapper.findAll('[data-testid="enemy-legacy"]')).toHaveLength(1)
+    expect((wrapper.get('#enc-cr-0').element as HTMLSelectElement).value).toBe('2')
+    expect((wrapper.get('#enc-ecount-0').element as HTMLInputElement).value).toBe('3')
+    expect(wrapper.text()).not.toContain('adult-black-dragon')
+  })
+
+  it('exporting and importing keeps picked and custom rows', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props: withCreatures })
     await pick(wrapper, 'wolf')
     await pick(wrapper, 'wolf')
     await wrapper.get('[data-testid="add-custom"]').trigger('click')
@@ -148,7 +161,7 @@ describe('EncounterCalculator with bestiary', () => {
     wrapper.unmount()
 
     window.localStorage.clear()
-    const fresh = await mountSuspended(EncounterCalculator, { props: withBestiary })
+    const fresh = await mountSuspended(EncounterCalculator, { props: withCreatures })
     expect(fresh.findAll('[data-testid="enemy-row"]')).toHaveLength(0)
     ;(fresh.findComponent({ name: 'ToolPage' }).vm as unknown as { $emit: (e: string, file: Blob) => void }).$emit('import', new Blob([exported]))
     await new Promise(resolve => setTimeout(resolve, 0))
@@ -160,7 +173,7 @@ describe('EncounterCalculator with bestiary', () => {
   })
 
   it('shows names and texts in Spanish when in Spanish', async () => {
-    const wrapper = await mountEs({ creatures })
+    const wrapper = await mountEs({ creatures: [{ id: 'wolf', label: 'Lobo', cr: '1/4' }] })
     await wrapper.get('[data-testid="creature-picker"] input').setValue('lobo')
     expect(wrapper.get('[role=option]').text()).toContain('Lobo')
     expect(wrapper.get('[role=option]').text()).toContain('VD 1/4 · 50 XP')
