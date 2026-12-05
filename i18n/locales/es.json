@@ -431,6 +431,28 @@
       "hp": "Introduce un número entero de 0 o más."
     }
   },
+  "encounterLibrary": {
+    "counts": {
+      "creatures": "{n} criaturas | {n} criatura | {n} criaturas",
+      "parties": "{n} grupos | {n} grupo | {n} grupos",
+      "list": "{creatures}, {parties}"
+    },
+    "results": {
+      "merged": "Importación terminada. Añadido: {added}. Omitido: {skipped}.",
+      "replaced": "Biblioteca reemplazada. Ahora contiene: {total}."
+    },
+    "errors": {
+      "importError": "No se pudo importar ese archivo. Tu biblioteca no ha cambiado.",
+      "otherSystem": "Ese archivo es de otro sistema ({system}). Tu biblioteca no ha cambiado.",
+      "creatureLimit": "La biblioteca está llena: admite hasta {max} criaturas.",
+      "partyLimit": "La biblioteca está llena: admite hasta {max} grupos.",
+      "tagLimit": "Una criatura puede tener hasta {max} etiquetas.",
+      "characterLimit": "Un grupo puede tener hasta {max} personajes.",
+      "invalidCreature": "No se pudo guardar esa criatura. Revisa sus campos.",
+      "invalidParty": "No se pudo guardar ese grupo. Revisa sus campos.",
+      "notFound": "Esa entrada ya no está en la biblioteca."
+    }
+  },
   "searchSelect": {
     "matches": "{n} resultados | {n} resultado | {n} resultados",
     "noResults": "Sin resultados",

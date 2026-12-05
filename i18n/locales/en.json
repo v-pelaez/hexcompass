@@ -431,6 +431,28 @@
       "hp": "Enter a whole number of 0 or more."
     }
   },
+  "encounterLibrary": {
+    "counts": {
+      "creatures": "{n} creatures | {n} creature | {n} creatures",
+      "parties": "{n} parties | {n} party | {n} parties",
+      "list": "{creatures}, {parties}"
+    },
+    "results": {
+      "merged": "Import finished. Added: {added}. Skipped: {skipped}.",
+      "replaced": "Library replaced. It now has: {total}."
+    },
+    "errors": {
+      "importError": "That file couldn't be imported. Your library is unchanged.",
+      "otherSystem": "That file belongs to another system ({system}). Your library is unchanged.",
+      "creatureLimit": "The library is full: it holds up to {max} creatures.",
+      "partyLimit": "The library is full: it holds up to {max} parties.",
+      "tagLimit": "A creature can have up to {max} tags.",
+      "characterLimit": "A party can have up to {max} characters.",
+      "invalidCreature": "That creature couldn't be saved. Check its fields.",
+      "invalidParty": "That party couldn't be saved. Check its fields.",
+      "notFound": "That entry is no longer in the library."
+    }
+  },
   "searchSelect": {
     "matches": "{n} matches | {n} match | {n} matches",
     "noResults": "No matches",
