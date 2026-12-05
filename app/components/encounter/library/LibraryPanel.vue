@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { xpOfCr } from '~~/core/encounter'
 import { filterCreatures, LIBRARY_LIMITS, type LibraryCharacter, type LibraryCreature } from '~~/core/library'
 import type { CreatureInput, EncounterLibrary, LibraryImportMode, PartyInput } from '~/composables/useEncounterLibrary'
 import CreatureForm from './CreatureForm.vue'
@@ -95,7 +96,7 @@ function removeParty(id: string) {
 function creatureMeta(creature: LibraryCreature): string {
   if (creature.mode === 'xp') return t('encounterLibrary.panel.metaXp', { xp: n(creature.xp ?? 0) })
   const cr = creature.cr ?? ''
-  const xp = props.xpByCr[cr]
+  const xp = xpOfCr(props.xpByCr, cr)
   return xp === undefined ? t('encounterLibrary.panel.metaCr', { cr }) : t('encounterLibrary.panel.metaCrXp', { cr, xp: n(xp) })
 }
 function characterLine(character: LibraryCharacter, index: number): string {

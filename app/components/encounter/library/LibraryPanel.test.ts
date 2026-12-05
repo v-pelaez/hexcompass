@@ -64,6 +64,12 @@ describe('LibraryPanel creatures', () => {
     expect(stored().creatures[0]).toMatchObject({ name: 'Goblin boss', mode: 'cr', cr: '2', tags: ['forest', 'boss'] })
   })
 
+  it('lists creatures whose CR is the name of an object member', async () => {
+    seed({ creatures: [{ ...goblin, cr: 'toString' }, { ...goblin, id: 'v', cr: 'valueOf' }], parties: [] })
+    const wrapper = await mount()
+    expect(wrapper.findAll('[data-testid="entry-meta"]').map(item => item.text())).toEqual(['CR toString', 'CR valueOf'])
+  })
+
   it('edits a creature, switching to XP without losing its CR', async () => {
     seed({ creatures: [goblin], parties: [] })
     const wrapper = await mount()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { evaluateEncounter, type EncounterRules } from '~~/core/encounter'
+import { evaluateEncounter, xpOfCr, type EncounterRules } from '~~/core/encounter'
 import { LIBRARY_LIMITS, type LibraryCreature } from '~~/core/library'
 import type { SystemSummary } from '~/utils/systems'
 import EncounterParty from './EncounterParty.vue'
@@ -41,8 +41,7 @@ watch([creaturesById, () => state.data.value], () => {
 const result = computed(() => evaluateEncounter(
   props.rules,
   state.data.value.party,
-  // A CR missing from the profile adds no XP
-  rows.value.map(row => row.mode === 'xp' ? { xp: row.xp, count: row.count } : { cr: xpOfCr(row.cr) === undefined ? undefined : row.cr, count: row.count }),
+  rows.value.map(row => row.mode === 'xp' ? { xp: row.xp, count: row.count } : { cr: row.cr, count: row.count }),
 ))
 const labels = computed(() => Object.fromEntries(props.rules.difficulties.map(item => [item.id, (locale.value === 'es' ? item.label.es : undefined) ?? item.label.en])))
 // Numeric order of CRs: 0, 1/8, 1/4, 1/2, 1, 2...
@@ -51,16 +50,12 @@ function crValue(cr: string): number {
   const [top, bottom] = cr.split('/')
   return bottom ? Number(top) / Number(bottom) : Number(top)
 }
-// Library creatures may use any text as CR, including names of object members
-function xpOfCr(cr: string): number | undefined {
-  return Object.hasOwn(props.rules.xpByCr, cr) ? props.rules.xpByCr[cr] : undefined
-}
 const maxLevel = computed(() => Math.max(...Object.keys(props.rules.model === 'xp-thresholds-multiplier' ? props.rules.thresholdsByLevel : props.rules.budgetByLevel).map(Number)))
 
 // "CR 2 · 450 XP", "450 XP" or a note that the system gives that CR no XP
 function valueText({ mode, cr = '', xp = 0 }: Pick<LibraryCreature, 'mode' | 'cr' | 'xp'>): string {
   if (mode === 'xp') return t('encounter.rowXp', { xp: n(xp) })
-  const listed = xpOfCr(cr)
+  const listed = xpOfCr(props.rules.xpByCr, cr)
   return listed === undefined ? t('encounter.rowUnknownCr', { cr }) : t('encounter.rowCr', { cr, xp: n(listed) })
 }
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { evaluateEncounter, type EncounterRules } from './index.ts'
+import { evaluateEncounter, xpOfCr, type EncounterRules } from './index.ts'
 
 const load = (id: string) => (JSON.parse(readFileSync(new URL(`../../data/systems/${id}.json`, import.meta.url), 'utf8')) as { encounter: EncounterRules }).encounter
 const r2014 = load('5e-2014')
@@ -133,5 +133,13 @@ describe('edge cases', () => {
   it('clamps out-of-range levels', () => {
     const result = evaluateEncounter(r2024, [{ level: 99, count: 1 }, { level: 0, count: 1 }], [{ cr: '1', count: 1 }])
     expect(thresholdOf(result, 'low')).toBe(budget2024['20']!.low! + budget2024['1']!.low!)
+  })
+})
+
+describe('CR lookup', () => {
+  it.each(['toString', 'valueOf', '99'])('a CR the profile does not list ("%s") adds no XP', (cr) => {
+    expect(xpOfCr(r2014.xpByCr, cr)).toBeUndefined()
+    const result = evaluateEncounter(r2014, [{ level: 1, count: 4 }], [{ cr, count: 2 }, { cr: '1', count: 1 }])
+    expect(result.totalXp).toBe(r2014.xpByCr['1'])
   })
 })
