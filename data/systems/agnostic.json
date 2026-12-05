@@ -3,6 +3,7 @@
   "id": "agnostic",
   "names": { "en": "System agnostic", "es": "Agnóstico de sistema" },
   "defaultDistanceUnit": "mi",
+  "attribution": { "source": "HexCompass", "license": "CC-BY-4.0" },
   "pointBuy": {
     "model": "cost-table",
     "budget": 27,

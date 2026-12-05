@@ -5,6 +5,7 @@ import ToolPage from './ToolPage.vue'
 const systems = [
   { id: 'a', names: { en: 'Alpha' }, attribution: { source: 'SRD 5.1', license: 'CC-BY-4.0', url: 'https://example.com', text: { en: 'Alpha text' } } },
   { id: 'b', names: { en: 'Beta' } },
+  { id: 'c', names: { en: 'Gamma' }, attribution: { source: 'HexCompass', license: 'CC-BY-4.0' } },
 ]
 const props = { title: 'Dice', lead: 'Roll them.', audienceKey: 'nav.players', toolId: 'diceRoller' }
 
@@ -44,5 +45,12 @@ describe('ToolPage', () => {
     expect(wrapper.get('[data-testid="attribution"]').text()).toContain('Alpha text')
     await wrapper.findAll('[data-testid="system-picker"] button')[1]!.trigger('click')
     expect(wrapper.emitted('update:systemId')?.[0]).toEqual(['b'])
+  })
+
+  it('shows a short attribution line for a profile without text or url', async () => {
+    const wrapper = await mountSuspended(ToolPage, { props: { ...props, systems, systemId: 'c' } })
+    const line = wrapper.get('[data-testid="attribution"]')
+    expect(line.text()).toBe('HexCompass · CC-BY-4.0')
+    expect(line.find('a').exists()).toBe(false)
   })
 })

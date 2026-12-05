@@ -18,8 +18,35 @@ Node version is pinned in `.nvmrc`.
 1. Copy an existing file in `data/systems/` (for example `agnostic.json`) and rename it to the new system id.
 2. Keep the `$schema` line at the top: your editor uses it for autocomplete and inline validation.
 3. Change `id` (it must match the file name and be unique), `names` and the rest of the fields.
-4. If the system comes from an open license, fill `attribution` with the source, license, url and the attribution text.
+4. Fill `attribution` (required, see below).
 5. Run `npm run validate`.
+
+### Attribution and licenses
+
+Every system profile needs an `attribution`.
+
+A profile written for this project uses this form:
+
+```json
+"attribution": { "source": "HexCompass", "license": "CC-BY-4.0" }
+```
+
+A profile with third-party rules (any other `source`) also needs a `url` and the attribution `text` in English and Spanish. This is an exception to the language policy above: here Spanish is required.
+
+```json
+"attribution": {
+  "source": "System Reference Document 5.1",
+  "license": "CC-BY-4.0",
+  "url": "https://www.dndbeyond.com/srd",
+  "text": { "en": "This work includes material from...", "es": "Esta obra incluye material de..." }
+}
+```
+
+Rules for third-party material:
+
+- Allowed licenses: CC-BY and ORC only. No OGL and no publisher-specific licenses.
+- Profiles carry rules (numbers) only: no monsters, places or named characters.
+- No trademarks in names.
 
 ## Add a generator entry
 
