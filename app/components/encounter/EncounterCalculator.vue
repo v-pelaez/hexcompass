@@ -2,6 +2,7 @@
 import { evaluateEncounter, type EncounterRules } from '~~/core/encounter'
 import type { SystemSummary } from '~/utils/systems'
 import type { IconName } from '~/utils/icons'
+import LibraryPanel from './library/LibraryPanel.vue'
 import { addCreature, addCustom, decrement, defaultEncounterState, encounterStateSchema, increment, newEnemy, type CreatureRef, type EnemyRow } from './encounterState'
 
 const props = withDefaults(defineProps<{
@@ -19,6 +20,9 @@ const state = useToolState('encounter', props.systemId, {
   schema: encounterStateSchema,
   label: t('encounter.stateLabel'),
 })
+
+// The only instance of the screen: whatever needs the library gets this one
+const library = useEncounterLibrary(props.systemId)
 
 const result = computed(() => evaluateEncounter(
   props.rules,
@@ -242,5 +246,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg 
       </ul>
       <button v-if="!hasCreatures" type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addEnemy') }}</button>
     </section>
+
+    <LibraryPanel :key="systemId" class="mt-6 border-t border-line pt-4" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" />
   </ToolPage>
 </template>

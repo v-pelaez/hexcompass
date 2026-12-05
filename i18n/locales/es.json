@@ -439,7 +439,8 @@
     },
     "results": {
       "merged": "Importación terminada. Añadido: {added}. Omitido: {skipped}.",
-      "replaced": "Biblioteca reemplazada. Ahora contiene: {total}."
+      "replaced": "Biblioteca reemplazada. Ahora contiene: {total}.",
+      "cleared": "Biblioteca borrada."
     },
     "errors": {
       "importError": "No se pudo importar ese archivo. Tu biblioteca no ha cambiado.",
@@ -451,6 +452,66 @@
       "invalidCreature": "No se pudo guardar esa criatura. Revisa sus campos.",
       "invalidParty": "No se pudo guardar ese grupo. Revisa sus campos.",
       "notFound": "Esa entrada ya no está en la biblioteca."
+    },
+    "panel": {
+      "title": "Mi biblioteca",
+      "hint": "Tus criaturas y grupos para este sistema de reglas, guardados en este navegador.",
+      "sections": "Secciones de la biblioteca",
+      "myCreatures": "Mis criaturas ({n})",
+      "myParties": "Mis grupos ({n})",
+      "usage": "{n} de {max}",
+      "addCreature": "Nueva criatura",
+      "addParty": "Nuevo grupo",
+      "filter": "Filtrar por nombre o etiqueta",
+      "noCreatures": "Aún no hay criaturas guardadas.",
+      "noMatches": "Ninguna criatura coincide con el filtro.",
+      "noParties": "Aún no hay grupos guardados.",
+      "tagList": "Etiquetas",
+      "metaCr": "VD {cr}",
+      "metaCrXp": "VD {cr} · {xp} PX",
+      "metaXp": "{xp} PX",
+      "metaLevel": "nivel {level}",
+      "editNamed": "Editar {name}",
+      "deleteNamed": "Borrar {name}",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "backup": "Copia de la biblioteca",
+      "importMode": "Al importar un archivo",
+      "modeMerge": "Combinarlo con mi biblioteca",
+      "modeReplace": "Reemplazar mi biblioteca con él",
+      "export": "Exportar biblioteca",
+      "import": "Importar biblioteca",
+      "deleteAll": "Borrar todo",
+      "replace": "Reemplazar",
+      "clearPrompt": "¿Borrar todas las criaturas y grupos de esta biblioteca? No se puede deshacer.",
+      "replacePrompt": "¿Reemplazar toda tu biblioteca con el contenido de {file}? No se puede deshacer.",
+      "dismiss": "Descartar mensaje"
+    },
+    "creatureForm": {
+      "newTitle": "Nueva criatura",
+      "editTitle": "Editar criatura",
+      "name": "Nombre de la criatura",
+      "source": "Origen de los PX",
+      "byCr": "Valor de desafío",
+      "byXp": "PX personalizados",
+      "cr": "VD",
+      "xp": "PX por criatura",
+      "tags": "Etiquetas (opcional)",
+      "tagsHint": "Separa las etiquetas con comas, hasta {max}.",
+      "tagTooLong": "Cada etiqueta admite hasta {max} caracteres."
+    },
+    "partyForm": {
+      "newTitle": "Nuevo grupo",
+      "editTitle": "Editar grupo",
+      "name": "Nombre del grupo",
+      "classNote": "La clase de un personaje es solo una etiqueta: no cambia el cálculo.",
+      "character": "Personaje {n}",
+      "characterName": "Nombre (opcional)",
+      "className": "Clase (opcional)",
+      "level": "Nivel",
+      "addCharacter": "Añadir personaje",
+      "removeCharacter": "Quitar personaje {n}",
+      "characterLimitReached": "Este grupo está lleno: admite hasta {max} personajes."
     }
   },
   "searchSelect": {
