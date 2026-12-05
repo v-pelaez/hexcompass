@@ -35,6 +35,8 @@ function parseEnvelope(text: string): z.infer<typeof envelopeSchema> | undefined
   }
 }
 
+export type EncounterLibrary = ReturnType<typeof useEncounterLibrary>
+
 // Encounter library of one system: creatures and parties persisted in localStorage, exportable and importable
 export function useEncounterLibrary(systemId: string) {
   const { t, locale } = useNuxtApp().$i18n

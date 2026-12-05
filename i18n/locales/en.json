@@ -439,7 +439,8 @@
     },
     "results": {
       "merged": "Import finished. Added: {added}. Skipped: {skipped}.",
-      "replaced": "Library replaced. It now has: {total}."
+      "replaced": "Library replaced. It now has: {total}.",
+      "cleared": "Library deleted."
     },
     "errors": {
       "importError": "That file couldn't be imported. Your library is unchanged.",
@@ -451,6 +452,66 @@
       "invalidCreature": "That creature couldn't be saved. Check its fields.",
       "invalidParty": "That party couldn't be saved. Check its fields.",
       "notFound": "That entry is no longer in the library."
+    },
+    "panel": {
+      "title": "My library",
+      "hint": "Your own creatures and parties for this rules system, saved in this browser.",
+      "sections": "Library sections",
+      "myCreatures": "My creatures ({n})",
+      "myParties": "My parties ({n})",
+      "usage": "{n} of {max}",
+      "addCreature": "New creature",
+      "addParty": "New party",
+      "filter": "Filter by name or tag",
+      "noCreatures": "No creatures saved yet.",
+      "noMatches": "No creatures match the filter.",
+      "noParties": "No parties saved yet.",
+      "tagList": "Tags",
+      "metaCr": "CR {cr}",
+      "metaCrXp": "CR {cr} · {xp} XP",
+      "metaXp": "{xp} XP",
+      "metaLevel": "level {level}",
+      "editNamed": "Edit {name}",
+      "deleteNamed": "Delete {name}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "backup": "Library backup",
+      "importMode": "When importing a file",
+      "modeMerge": "Merge it with my library",
+      "modeReplace": "Replace my library with it",
+      "export": "Export library",
+      "import": "Import library",
+      "deleteAll": "Delete all",
+      "replace": "Replace",
+      "clearPrompt": "Delete every creature and party in this library? This cannot be undone.",
+      "replacePrompt": "Replace your whole library with the contents of {file}? This cannot be undone.",
+      "dismiss": "Dismiss message"
+    },
+    "creatureForm": {
+      "newTitle": "New creature",
+      "editTitle": "Edit creature",
+      "name": "Creature name",
+      "source": "XP source",
+      "byCr": "Challenge rating",
+      "byXp": "Custom XP",
+      "cr": "CR",
+      "xp": "XP each",
+      "tags": "Tags (optional)",
+      "tagsHint": "Separate tags with commas, up to {max}.",
+      "tagTooLong": "Each tag can have up to {max} characters."
+    },
+    "partyForm": {
+      "newTitle": "New party",
+      "editTitle": "Edit party",
+      "name": "Party name",
+      "classNote": "A character's class is only a label: it does not change the calculation.",
+      "character": "Character {n}",
+      "characterName": "Name (optional)",
+      "className": "Class (optional)",
+      "level": "Level",
+      "addCharacter": "Add character",
+      "removeCharacter": "Remove character {n}",
+      "characterLimitReached": "This party is full: it holds up to {max} characters."
     }
   },
   "searchSelect": {
