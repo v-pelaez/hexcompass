@@ -10,7 +10,7 @@ describe('PointBuyCalculator', () => {
   beforeEach(() => window.localStorage.clear())
 
   it('the steppers go up and down and the budget updates', async () => {
-    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: 'dnd5e-2024' } })
+    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: '5e-2024' } })
     expect(wrapper.get('[data-testid="remaining"]').text()).toBe('27')
     expect(wrapper.get('[data-testid="dec-str"]').attributes('disabled')).toBeDefined()
     await wrapper.get('[data-testid="inc-str"]').trigger('click')
@@ -23,7 +23,7 @@ describe('PointBuyCalculator', () => {
   })
 
   it('disables + at the maximum and when the budget is not enough', async () => {
-    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: 'dnd5e-2024' } })
+    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: '5e-2024' } })
     for (let i = 0; i < 7; i++) await wrapper.get('[data-testid="inc-str"]').trigger('click')
     expect(wrapper.get('[data-testid="score-str"]').text()).toBe('15')
     expect(wrapper.get('[data-testid="inc-str"]').attributes('disabled')).toBeDefined()
@@ -36,10 +36,10 @@ describe('PointBuyCalculator', () => {
   })
 
   it('persists the scores per system', async () => {
-    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: 'dnd5e-2014' } })
+    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: '5e-2014' } })
     await wrapper.get('[data-testid="inc-wis"]').trigger('click')
-    expect(stored('tool-state:pointBuy:dnd5e-2014').data.scores.wis).toBe(9)
-    expect(window.localStorage.getItem('tool-state:pointBuy:dnd5e-2024')).toBeNull()
+    expect(stored('tool-state:pointBuy:5e-2014').data.scores.wis).toBe(9)
+    expect(window.localStorage.getItem('tool-state:pointBuy:5e-2024')).toBeNull()
   })
 
   it('invalid custom rules show errors and disable the calculator', async () => {
@@ -119,7 +119,7 @@ describe('PointBuyCalculator', () => {
   })
 
   it('customizing copies the profile rules to custom mode', async () => {
-    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: 'dnd5e-2014' } })
+    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: '5e-2014' } })
     await wrapper.get('[data-testid="inc-str"]').trigger('click')
     await wrapper.get('[data-testid="customize"]').trigger('click')
     const copy = stored(KEY).data

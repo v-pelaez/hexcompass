@@ -5,12 +5,12 @@ import { bestiarySchema } from '../core/validation/schemas/bestiary.ts'
 
 const read = (file: string): unknown => JSON.parse(readFileSync(join(process.cwd(), file), 'utf8'))
 const bestiary = bestiarySchema.parse(read('data/bestiary/srd-5-1.json'))
-const profile = read('data/systems/dnd5e-2014.json') as { attribution: unknown }
+const profile = read('data/systems/5e-2014.json') as { attribution: unknown }
 const byId = new Map(bestiary.creatures.map((c) => [c.id, c]))
 
 describe('SRD 5.1 bestiary', () => {
-  it('serves dnd5e-2014 with the profile attribution', () => {
-    expect(bestiary.systems).toEqual(['dnd5e-2014'])
+  it('serves 5e-2014 with the profile attribution', () => {
+    expect(bestiary.systems).toEqual(['5e-2014'])
     expect(bestiary.attribution).toEqual(profile.attribution)
   })
 
@@ -36,12 +36,12 @@ describe('SRD 5.1 bestiary', () => {
 })
 
 const bestiary52 = bestiarySchema.parse(read('data/bestiary/srd-5-2.json'))
-const profile52 = read('data/systems/dnd5e-2024.json') as { attribution: unknown }
+const profile52 = read('data/systems/5e-2024.json') as { attribution: unknown }
 const byId52 = new Map(bestiary52.creatures.map((c) => [c.id, c]))
 
 describe('SRD 5.2 bestiary', () => {
-  it('serves dnd5e-2024 with the profile attribution', () => {
-    expect(bestiary52.systems).toEqual(['dnd5e-2024'])
+  it('serves 5e-2024 with the profile attribution', () => {
+    expect(bestiary52.systems).toEqual(['5e-2024'])
     expect(bestiary52.attribution).toEqual(profile52.attribution)
   })
 

@@ -2,7 +2,7 @@
   "$schema": "../../schemas/bestiary.schema.json",
   "id": "srd-5-1",
   "systems": [
-    "dnd5e-2014"
+    "5e-2014"
   ],
   "attribution": {
     "source": "System Reference Document 5.1",

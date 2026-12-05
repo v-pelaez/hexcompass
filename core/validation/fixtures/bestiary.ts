@@ -1,7 +1,7 @@
 // Tiny bestiary for tests only; the real data lives in data/bestiary/
 export const bestiaryFixture = {
   id: 'fixture-bestiary',
-  systems: ['dnd5e-2014'],
+  systems: ['5e-2014'],
   attribution: {
     source: 'Fixture SRD',
     license: 'CC-BY-4.0',

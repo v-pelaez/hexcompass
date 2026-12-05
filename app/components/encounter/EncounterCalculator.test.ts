@@ -2,19 +2,19 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { useNuxtApp } from '#imports'
 import EncounterCalculator from './EncounterCalculator.vue'
-import profile2014 from '~~/data/systems/dnd5e-2014.json'
-import profile2024 from '~~/data/systems/dnd5e-2024.json'
+import profile2014 from '~~/data/systems/5e-2014.json'
+import profile2024 from '~~/data/systems/5e-2024.json'
 import bestiary51 from '~~/data/bestiary/srd-5-1.json'
 import type { EncounterRules } from '~~/core/encounter'
 
-const systems = [{ id: 'dnd5e-2014', names: { en: 'D&D 2014' } }]
-const props = { systemId: 'dnd5e-2014', rules: profile2014.encounter as EncounterRules, systems }
+const systems = [{ id: '5e-2014', names: { en: '5e (2014)' } }]
+const props = { systemId: '5e-2014', rules: profile2014.encounter as EncounterRules, systems }
 // A small, stable subset of the real bestiary
 const creatures = ['goblin', 'wolf', 'adult-black-dragon'].map(id => bestiary51.creatures.find(c => c.id === id)!)
 const withBestiary = { ...props, creatures }
 
 const mountEs = (extra: Record<string, unknown>) => mountSuspended(EncounterCalculator, { props: { ...props, ...extra }, route: '/es/dificultad-de-encuentro' })
-const stored = () => JSON.parse(window.localStorage.getItem('tool-state:encounter:dnd5e-2014')!).data
+const stored = () => JSON.parse(window.localStorage.getItem('tool-state:encounter:5e-2014')!).data
 
 type Wrapper = Awaited<ReturnType<typeof mountSuspended>>
 async function pick(wrapper: Wrapper, query: string) {
@@ -120,7 +120,7 @@ describe('EncounterCalculator with bestiary', () => {
   })
 
   it('loads the old state (without creatureId) with the same calculation', async () => {
-    window.localStorage.setItem('tool-state:encounter:dnd5e-2014', JSON.stringify({
+    window.localStorage.setItem('tool-state:encounter:5e-2014', JSON.stringify({
       version: 1,
       data: { party: [{ level: 1, count: 4 }], enemies: [{ mode: 'cr', cr: '2', xp: 100, count: 2 }, { mode: 'xp', cr: '1', xp: 700, count: 1 }] },
     }))
@@ -130,7 +130,7 @@ describe('EncounterCalculator with bestiary', () => {
     expect(rows.map(r => r.get('[data-testid="row-meta"]').text())).toEqual(['Manual · 450 XP', 'Manual · 700 XP'])
     expect(wrapper.get('[data-testid="total-xp"]').text()).toBe('1,600')
     // Without a bestiary the same rows are still edited with the old fields
-    window.localStorage.setItem('tool-state:encounter:dnd5e-2014', window.localStorage.getItem('tool-state:encounter:dnd5e-2014')!)
+    window.localStorage.setItem('tool-state:encounter:5e-2014', window.localStorage.getItem('tool-state:encounter:5e-2014')!)
     const legacy = await mountSuspended(EncounterCalculator, { props })
     expect(legacy.findAll('[data-testid="enemy-legacy"]')).toHaveLength(2)
     expect(legacy.get('[data-testid="total-xp"]').text()).toBe('1,600')
@@ -144,7 +144,7 @@ describe('EncounterCalculator with bestiary', () => {
     await wrapper.get('#enc-custom-name').setValue('Clockwork Hound')
     await wrapper.get('[data-testid="custom-form"]').trigger('submit')
     // What is exported is the same { version, data } envelope that gets saved
-    const exported = window.localStorage.getItem('tool-state:encounter:dnd5e-2014')!
+    const exported = window.localStorage.getItem('tool-state:encounter:5e-2014')!
     wrapper.unmount()
 
     window.localStorage.clear()
@@ -179,11 +179,11 @@ describe('EncounterResult in 2024', () => {
   })
 
   it('shows band icon and text (2024 reuses bands 1-3)', async () => {
-    window.localStorage.setItem('tool-state:encounter:dnd5e-2024', JSON.stringify({
+    window.localStorage.setItem('tool-state:encounter:5e-2024', JSON.stringify({
       version: 1,
       data: { party: [{ level: 1, count: 1 }], enemies: [{ mode: 'xp', cr: '1', xp: 100000, count: 1 }] },
     }))
-    const wrapper = await mountSuspended(EncounterCalculator, { props: { systemId: 'dnd5e-2024', rules: profile2024.encounter as EncounterRules, systems: [{ id: 'dnd5e-2024', names: { en: 'D&D 2024' } }] } })
+    const wrapper = await mountSuspended(EncounterCalculator, { props: { systemId: '5e-2024', rules: profile2024.encounter as EncounterRules, systems: [{ id: '5e-2024', names: { en: 'D&D 2024' } }] } })
     const band = wrapper.get('[data-testid="band"]')
     expect(band.attributes('data-band')).toBe('high')
     expect(band.text()).toBe('High')

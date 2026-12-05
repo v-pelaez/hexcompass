@@ -4,7 +4,7 @@ Free, static and bilingual (English/Spanish) tools for tabletop RPG game masters
 
 **Live demo:** [https://vpelaez.com/hexcompass/](https://vpelaez.com/hexcompass/)
 
-![Demo of HexCompass: from the home page, the encounter difficulty calculator for D&D 5e (2024) is opened and goblins are added with the creature search, raising the result from below the lowest difficulty to Low and then High](.github/media/demo.gif)
+![Demo of HexCompass: from the home page, the encounter difficulty calculator for 5e (2024) is opened and goblins are added with the creature search, raising the result from below the lowest difficulty to Low and then High](.github/media/demo.gif)
 
 ## Stack
 

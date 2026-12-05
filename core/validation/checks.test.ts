@@ -55,7 +55,7 @@ describe('checkRecipeRefs', () => {
 describe('checkBestiaryRefs', () => {
   const profile = (id: string, encounter?: unknown) => ({ file: `data/systems/${id}.json`, data: { id, encounter } })
   const profiles = [
-    profile('dnd5e-2014', { xpByCr: { '1/4': 50, '2': 450 } }),
+    profile('5e-2014', { xpByCr: { '1/4': 50, '2': 450 } }),
     profile('agnostic'),
   ]
   const bestiary = (patch: Record<string, unknown>) => [{ file: 'data/bestiary/fixture-bestiary.json', data: { ...bestiaryFixture, ...patch } }]
@@ -74,7 +74,7 @@ describe('checkBestiaryRefs', () => {
     const other = { file: 'data/bestiary/other-bestiary.json', data: { ...bestiaryFixture, id: 'other-bestiary' } }
     const issues = checkBestiaryRefs(profiles, [...bestiary({}), other]).map(formatIssue)
     expect(issues).toHaveLength(bestiaryFixture.creatures.length)
-    expect(issues[0]).toContain('is also used in data/bestiary/fixture-bestiary.json for system "dnd5e-2014"')
+    expect(issues[0]).toContain('is also used in data/bestiary/fixture-bestiary.json for system "5e-2014"')
   })
 
   it('reports a system without an encounter block', () => {
@@ -82,13 +82,13 @@ describe('checkBestiaryRefs', () => {
   })
 
   it('leaves unknown systems to checkSystemRefs', () => {
-    expect(run({ systems: ['dnd5e-2014', 'ghost'] })).toEqual([])
+    expect(run({ systems: ['5e-2014', 'ghost'] })).toEqual([])
     const doc = bestiary({ systems: ['ghost'] })
-    expect(checkSystemRefs(['dnd5e-2014'], doc).map(formatIssue)).toEqual(['data/bestiary/fixture-bestiary.json › systems.0: unknown system "ghost"'])
+    expect(checkSystemRefs(['5e-2014'], doc).map(formatIssue)).toEqual(['data/bestiary/fixture-bestiary.json › systems.0: unknown system "ghost"'])
   })
 
   it('reports a CR missing from xpByCr', () => {
     const creatures = [{ id: 'dragon', name: { en: 'Dragon', es: 'Dragón' }, cr: '17', type: 'dragon' }]
-    expect(run({ creatures })).toEqual(['data/bestiary/fixture-bestiary.json › creatures[0].cr: CR "17" is not in xpByCr of system "dnd5e-2014"'])
+    expect(run({ creatures })).toEqual(['data/bestiary/fixture-bestiary.json › creatures[0].cr: CR "17" is not in xpByCr of system "5e-2014"'])
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateEncounter, type EncounterRules } from '~~/core/encounter'
-import profile2014 from '~~/data/systems/dnd5e-2014.json'
+import profile2014 from '~~/data/systems/5e-2014.json'
 import {
   addCreature, addCustom, decrement, defaultEncounterState, encounterStateSchema, increment,
   type EncounterState,

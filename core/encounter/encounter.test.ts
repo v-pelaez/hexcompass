@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { evaluateEncounter, type EncounterRules } from './index.ts'
 
 const load = (id: string) => (JSON.parse(readFileSync(new URL(`../../data/systems/${id}.json`, import.meta.url), 'utf8')) as { encounter: EncounterRules }).encounter
-const r2014 = load('dnd5e-2014')
-const r2024 = load('dnd5e-2024')
+const r2014 = load('5e-2014')
+const r2024 = load('5e-2024')
 const table2014 = (r2014 as Extract<EncounterRules, { model: 'xp-thresholds-multiplier' }>).thresholdsByLevel
 const budget2024 = (r2024 as Extract<EncounterRules, { model: 'xp-budget-per-character' }>).budgetByLevel
 const thresholdOf = (result: ReturnType<typeof evaluateEncounter>, id: string) => result.thresholds.find((t) => t.id === id)?.value
