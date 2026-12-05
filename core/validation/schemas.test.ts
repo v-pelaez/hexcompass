@@ -1,8 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { bestiaryFixture } from './fixtures/bestiary.ts'
-import { bestiarySchema, generatorSchema, localizedTextSchema, presetSchema, recipeSchema, systemProfileSchema } from './index.ts'
+import { generatorSchema, localizedTextSchema, presetSchema, recipeSchema, systemProfileSchema } from './index.ts'
 
 const dataDir = join(process.cwd(), 'data')
 
@@ -17,6 +16,8 @@ const cases = [
   ['recipes', recipeSchema],
 ] as const
 
+const attribution = { source: 'HexCompass', license: 'CC-BY-4.0' }
+
 describe('seed data files', () => {
   for (const [dir, schema] of cases) {
     for (const file of readdirSync(join(dataDir, dir)).filter((f) => f.endsWith('.json'))) {
@@ -29,7 +30,7 @@ describe('seed data files', () => {
   }
 
   it('the 5e profiles carry point buy and SRD attribution', () => {
-    for (const [file, srd] of [['dnd5e-2014.json', '5.1'], ['dnd5e-2024.json', '5.2']] as const) {
+    for (const [file, srd] of [['5e-2014.json', '5.1'], ['5e-2024.json', '5.2']] as const) {
       const profile = systemProfileSchema.parse(readJson('systems', file))
       expect(profile.pointBuy?.budget).toBe(27)
       expect(profile.pointBuy?.modifier.model).toBe('d20-standard')
@@ -40,7 +41,7 @@ describe('seed data files', () => {
 })
 
 describe('SystemProfile', () => {
-  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi', attribution }
 
   it('is valid without tool blocks', () => {
     expect(systemProfileSchema.safeParse(base).success).toBe(true)
@@ -57,6 +58,34 @@ describe('SystemProfile', () => {
   })
 })
 
+describe('Attribution', () => {
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
+  const thirdParty = { source: 'Some SRD', license: 'ORC', url: 'https://example.com', text: { en: 'Notice', es: 'Aviso' } }
+  const paths = (value: unknown) =>
+    systemProfileSchema.safeParse({ ...base, attribution: value }).error?.issues.map((i) => i.path.join('.')) ?? []
+
+  it('is required on every profile', () => {
+    const result = systemProfileSchema.safeParse(base)
+    expect(result.error?.issues.map((i) => i.path.join('.'))).toEqual(['attribution'])
+  })
+
+  it('agnostic uses the project form, without url or text', () => {
+    expect(systemProfileSchema.parse(readJson('systems', 'agnostic.json')).attribution).toEqual(attribution)
+  })
+
+  it('accepts a complete third-party attribution', () => {
+    expect(paths(thirdParty)).toEqual([])
+  })
+
+  it('requires url and en/es text from third-party sources', () => {
+    const { url, text, ...bare } = thirdParty
+    expect(paths(bare)).toEqual(['attribution.url', 'attribution.text.en', 'attribution.text.es'])
+    expect(paths({ ...bare, text })).toEqual(['attribution.url'])
+    expect(paths({ ...bare, url, text: { en: text.en } })).toEqual(['attribution.text.es'])
+    expect(paths({ ...bare, url, text: { es: text.es } })).toContain('attribution.text.en')
+  })
+})
+
 describe('LocalizedText', () => {
   it('fails without en', () => {
     expect(localizedTextSchema.safeParse({ es: 'hola' }).success).toBe(false)
@@ -67,14 +96,14 @@ describe('LocalizedText', () => {
 })
 
 describe('Encounter', () => {
-  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'ft' }
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'ft', attribution }
   const load = (file: string) => JSON.parse(JSON.stringify(readJson('systems', file))) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   const parse = (encounter: unknown) => systemProfileSchema.safeParse({ ...base, encounter })
   const messages = (r: ReturnType<typeof parse>) => JSON.stringify(r.error?.issues)
 
   it('the 5e profiles carry complete SRD tables', () => {
-    const p14 = systemProfileSchema.parse(readJson('systems', 'dnd5e-2014.json')).encounter
-    const p24 = systemProfileSchema.parse(readJson('systems', 'dnd5e-2024.json')).encounter
+    const p14 = systemProfileSchema.parse(readJson('systems', '5e-2014.json')).encounter
+    const p24 = systemProfileSchema.parse(readJson('systems', '5e-2024.json')).encounter
     expect(p14?.model).toBe('xp-thresholds-multiplier')
     expect(p24?.model).toBe('xp-budget-per-character')
     for (const e of [p14, p24]) {
@@ -102,34 +131,34 @@ describe('Encounter', () => {
   })
 
   it('fails if a level is missing', () => {
-    const enc = load('dnd5e-2014.json').encounter
+    const enc = load('5e-2014.json').encounter
     delete enc.thresholdsByLevel['7']
     expect(messages(parse(enc))).toContain('thresholdsByLevel is missing level 7')
-    const enc24 = load('dnd5e-2024.json').encounter
+    const enc24 = load('5e-2024.json').encounter
     delete enc24.budgetByLevel['20']
     expect(messages(parse(enc24))).toContain('budgetByLevel is missing level 20')
   })
 
   it('fails if CRs are missing from xpByCr', () => {
-    const enc = load('dnd5e-2024.json').encounter
+    const enc = load('5e-2024.json').encounter
     delete enc.xpByCr['1/2']
     expect(messages(parse(enc))).toContain('xpByCr is missing CR 1/2')
   })
 
   it('fails if thresholds do not increase', () => {
-    const enc = load('dnd5e-2014.json').encounter
+    const enc = load('5e-2014.json').encounter
     enc.thresholdsByLevel['3'].medium = 40
     expect(messages(parse(enc))).toContain('must be greater than the previous difficulty')
-    const enc2 = load('dnd5e-2014.json').encounter
+    const enc2 = load('5e-2014.json').encounter
     enc2.thresholdsByLevel['5'].easy = 10
     expect(messages(parse(enc2))).toContain('must increase with level')
   })
 
   it('fails if multiplier ranges are not contiguous', () => {
-    const enc = load('dnd5e-2014.json').encounter
+    const enc = load('5e-2014.json').encounter
     enc.groupMultipliers[2].minEnemies = 4
     expect(messages(parse(enc))).toContain('not contiguous')
-    const open = load('dnd5e-2014.json').encounter
+    const open = load('5e-2014.json').encounter
     open.groupMultipliers[5].maxEnemies = 20
     expect(messages(parse(open))).toContain('open-ended')
   })
@@ -154,8 +183,8 @@ describe('tags and recipes', () => {
 })
 
 describe('Travel', () => {
-  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
-  const travel = () => JSON.parse(JSON.stringify(readJson('systems', 'dnd5e-2014.json'))).travel as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+  const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi', attribution }
+  const travel = () => JSON.parse(JSON.stringify(readJson('systems', '5e-2014.json'))).travel as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   const parse = (t: unknown) => systemProfileSchema.safeParse({ ...base, travel: t })
 
   it('accepts the SRD block', () => {
@@ -176,38 +205,5 @@ describe('Travel', () => {
     const u = travel()
     delete u.paces.fast
     expect(parse(u).success).toBe(false)
-  })
-})
-
-describe('Bestiary', () => {
-  const messages = (value: unknown): string[] => {
-    const result = bestiarySchema.safeParse(value)
-    return result.success ? [] : result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)
-  }
-  const withCreature = (patch: Record<string, unknown>) => ({
-    ...bestiaryFixture,
-    creatures: [{ ...bestiaryFixture.creatures[0], ...patch }],
-  })
-
-  it('accepts the fixture', () => {
-    expect(bestiarySchema.safeParse(bestiaryFixture).success).toBe(true)
-  })
-
-  it('rejects a creature without a Spanish name', () => {
-    const issues = messages(withCreature({ name: { en: 'Wolf' } }))
-    expect(issues.some((m) => m.startsWith('creatures.0.name.es'))).toBe(true)
-  })
-
-  it('rejects an unknown type', () => {
-    expect(messages(withCreature({ type: 'dinosaur' })).some((m) => m.startsWith('creatures.0.type'))).toBe(true)
-  })
-
-  it('rejects an extra field such as xp', () => {
-    expect(messages(withCreature({ xp: 50 })).join(' | ')).toContain('Unrecognized key')
-  })
-
-  it('rejects a bad id and a bad cr', () => {
-    expect(messages(withCreature({ id: 'Wolf Pack' })).some((m) => m.startsWith('creatures.0.id'))).toBe(true)
-    expect(messages(withCreature({ cr: 'high' })).join(' | ')).toContain('cr must be')
   })
 })

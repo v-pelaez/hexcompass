@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
-import { bestiarySchema, conditionSetSchema, generatorSchema, presetSchema, pricingSchema, recipeSchema, systemProfileSchema } from '../core/validation/schemas/index.ts'
+import { conditionSetSchema, generatorSchema, presetSchema, pricingSchema, recipeSchema, systemProfileSchema } from '../core/validation/schemas/index.ts'
 
 // Generates schemas/*.schema.json from the Zod schemas
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -15,7 +15,6 @@ const targets = {
   recipe: recipeSchema,
   pricing: pricingSchema,
   condition: conditionSetSchema,
-  bestiary: bestiarySchema,
 } as const
 
 // Returns the content of each file (name -> text) without writing anything

@@ -57,10 +57,16 @@ function partyThresholds(
   }))
 }
 
+// XP the profile gives to a CR; undefined if it does not list it.
+// A CR is user text, so names of object members such as "toString" must not match
+export function xpOfCr(xpByCr: Readonly<Record<string, number>>, cr: string): number | undefined {
+  return Object.hasOwn(xpByCr, cr) ? xpByCr[cr] : undefined
+}
+
 // XP of one enemy; undefined if it cannot be resolved (unknown CR or invalid XP)
 function enemyXp(xpByCr: Record<string, number>, enemy: EnemyGroup): number | undefined {
   if (enemy.xp !== undefined) return Number.isFinite(enemy.xp) && enemy.xp >= 0 ? enemy.xp : undefined
-  return enemy.cr === undefined ? undefined : xpByCr[enemy.cr]
+  return enemy.cr === undefined ? undefined : xpOfCr(xpByCr, enemy.cr)
 }
 
 function multiplierFor(rules: Extract<EncounterRules, { model: 'xp-thresholds-multiplier' }>, enemies: number, partySize: number): number {

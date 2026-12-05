@@ -68,8 +68,7 @@
       },
       "required": [
         "source",
-        "license",
-        "text"
+        "license"
       ]
     },
     "pointBuy": {
@@ -554,6 +553,7 @@
   "required": [
     "id",
     "names",
-    "defaultDistanceUnit"
+    "defaultDistanceUnit",
+    "attribution"
   ]
 }

@@ -16,7 +16,8 @@ export type ImportResult = { ok: true } | { ok: false, error: string }
 
 interface Envelope { version: number, data: unknown }
 
-function readStorage(key: string): string | null {
+// Storage and download helpers, shared with the other persisted stores
+export function readStorage(key: string): string | null {
   try {
     return window.localStorage.getItem(key)
   } catch {
@@ -24,12 +25,28 @@ function readStorage(key: string): string | null {
   }
 }
 
-function writeStorage(key: string, value: string | null): void {
+export function writeStorage(key: string, value: string | null): void {
   try {
     if (value === null) window.localStorage.removeItem(key)
     else window.localStorage.setItem(key, value)
   } catch {
     // No storage: the tool keeps working without persisting
+  }
+}
+
+export function downloadJson(filename: string, content: string): void {
+  try {
+    const blob = new Blob([content], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  } catch {
+    // Download unavailable: nothing to do
   }
 }
 
@@ -77,19 +94,7 @@ export function useToolState<T>(toolId: string, systemId: string | undefined, op
   watch(data, persist, { deep: true })
 
   function exportJson(): void {
-    try {
-      const blob = new Blob([serialize()], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${toolId}${systemId ? `-${systemId}` : ''}.json`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
-    } catch {
-      // Download unavailable: nothing to do
-    }
+    downloadJson(`${toolId}${systemId ? `-${systemId}` : ''}.json`, serialize())
   }
 
   // Validates the file before touching the state; on failure returns the localized error and changes nothing

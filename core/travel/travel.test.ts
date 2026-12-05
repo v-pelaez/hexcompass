@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { systemProfileSchema } from '../validation/index.ts'
 import { planJourney } from './index.ts'
 
-function rules(file = 'dnd5e-2014.json') {
+function rules(file = '5e-2014.json') {
   const profile = systemProfileSchema.parse(JSON.parse(readFileSync(join(process.cwd(), 'data/systems', file), 'utf8')))
   return profile.travel!
 }
@@ -25,7 +25,7 @@ describe('planJourney', () => {
   })
 
   it('uses the same SRD values in 2024', () => {
-    const plan = planJourney(rules('dnd5e-2024.json'), { legs: [leg(24)], pace: 'normal', partySize: 1 })
+    const plan = planJourney(rules('5e-2024.json'), { legs: [leg(24)], pace: 'normal', partySize: 1 })
     expect(plan.fractionalDays).toBeCloseTo(1)
   })
 

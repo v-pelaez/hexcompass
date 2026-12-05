@@ -13,7 +13,7 @@ export interface TravelProfile {
 const modules = import.meta.glob<SystemProfile>('~~/data/systems/*.json', { eager: true, import: 'default' })
 
 export const travelProfiles: TravelProfile[] = Object.values(modules)
-  .flatMap(profile => profile.travel ? [{ id: profile.id, names: profile.names, attribution: profile.attribution as SystemSummary['attribution'], travel: profile.travel }] : [])
+  .flatMap(profile => profile.travel ? [{ id: profile.id, names: profile.names, attribution: profile.attribution, travel: profile.travel }] : [])
   .sort((a, b) => a.id.localeCompare(b.id))
 
 // Only the agnostic profile allows editing paces, terrains and rations

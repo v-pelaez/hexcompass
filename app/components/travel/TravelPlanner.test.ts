@@ -8,7 +8,7 @@ describe('TravelPlanner', () => {
   beforeEach(() => window.localStorage.clear())
 
   it('calculates days, rations and water in an SRD profile', async () => {
-    const wrapper = await mountFor('dnd5e-2014')
+    const wrapper = await mountFor('5e-2014')
     await wrapper.get('[data-testid="leg-distance"]').setValue('60')
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('3')
     expect(wrapper.get('[data-testid="rations"]').text()).toBe('12')
@@ -18,7 +18,7 @@ describe('TravelPlanner', () => {
   })
 
   it('adds, reorders and removes legs, updating the result and the timeline', async () => {
-    const wrapper = await mountFor('dnd5e-2014')
+    const wrapper = await mountFor('5e-2014')
     await wrapper.get('[data-testid="leg-distance"]').setValue('24')
     await wrapper.get('[data-testid="add-leg"]').trigger('click')
     const distances = () => wrapper.findAll('[data-testid="leg-distance"]')
@@ -45,7 +45,7 @@ describe('TravelPlanner', () => {
   })
 
   it('a leg with its own pace changes the days without touching the group pace', async () => {
-    const wrapper = await mountFor('dnd5e-2014')
+    const wrapper = await mountFor('5e-2014')
     await wrapper.get('[data-testid="leg-distance"]').setValue('36')
     // Normal pace (24 mi/day): 36 mi = 1.5 days -> 2 days
     expect(wrapper.get('[data-testid="total-days"]').text()).toBe('2')
@@ -61,18 +61,18 @@ describe('TravelPlanner', () => {
   })
 
   it('the field labels of a leg do not repeat "Leg N"', async () => {
-    const wrapper = await mountFor('dnd5e-2014')
+    const wrapper = await mountFor('5e-2014')
     const labels = wrapper.findAll('[data-testid="leg"] label').map(label => label.text())
     expect(labels.some(text => /leg|tramo/i.test(text))).toBe(false)
     expect(wrapper.get('[data-testid="leg"]').attributes('role')).toBe('group')
   })
 
   it('persists the state and resets it', async () => {
-    const wrapper = await mountFor('dnd5e-2024')
+    const wrapper = await mountFor('5e-2024')
     await wrapper.get('[data-testid="leg-distance"]').setValue('30')
-    const stored = JSON.parse(window.localStorage.getItem('tool-state:travel:dnd5e-2024')!)
+    const stored = JSON.parse(window.localStorage.getItem('tool-state:travel:5e-2024')!)
     expect(stored.data.legs[0].distance).toBe(30)
-    const again = await mountFor('dnd5e-2024')
+    const again = await mountFor('5e-2024')
     expect((again.get('[data-testid="leg-distance"]').element as HTMLInputElement).value).toBe('30')
   })
 

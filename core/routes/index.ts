@@ -1,6 +1,8 @@
 import type { CoverageLocale, LocaleCoverage, SystemProfile } from '../validation/index.ts'
 import type { ProfileToolBlock, StandaloneToolDefinition, StandaloneToolId, ToolDefinition, ToolId } from './tools.ts'
 
+export { buildLegacyRedirects, LEGACY_SYSTEM_IDS } from './legacy.ts'
+export type { LegacyRedirect } from './legacy.ts'
 export { STANDALONE_TOOLS, TOOLS } from './tools.ts'
 export type { StandaloneToolDefinition, StandaloneToolId, ToolDefinition, ToolId } from './tools.ts'
 
