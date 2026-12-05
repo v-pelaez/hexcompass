@@ -67,7 +67,9 @@ jobs:
   # it can be started by hand from the Actions tab without touching the code
   deploy:
     needs: verify
-    if: vars.HEXCOMPASS_DEPLOY == 'true'
+    # Only main may be published: a manual run can start from any branch or tag, and the
+    # rsync below (with deletion) would put that unreviewed build on the live site
+    if: vars.HEXCOMPASS_DEPLOY == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     permissions:
