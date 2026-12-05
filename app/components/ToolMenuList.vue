@@ -2,7 +2,7 @@
 import { NuxtLink } from '#components'
 import { plannedToolPath, toolsFor, type ToolFilterValue } from '~/utils/plannedTools'
 
-// Chips de filtro y lista de herramientas: lo comparten el desplegable y la hoja del menú
+// Filter chips and tool list: shared by the dropdown and the menu sheet
 defineProps<{ columns?: 'one' | 'two' }>()
 
 const { t, locale } = useI18n()

@@ -5,14 +5,14 @@ const colorMode = useColorMode()
 const current = computed(() => colorMode.preference as ThemePreference)
 const label = computed(() => t('theme.toggle', { current: t(`theme.${current.value}`) }))
 
-// Ciclo Sistema -> Claro -> Oscuro
+// Cycle System -> Light -> Dark
 function cycle() {
   colorMode.preference = nextTheme(colorMode.preference)
 }
 </script>
 
 <template>
-  <!-- La preferencia solo se conoce en el cliente: se evita el desajuste de hidratación -->
+  <!-- The preference is only known on the client: this avoids a hydration mismatch -->
   <ClientOnly>
     <button
       type="button"

@@ -9,7 +9,7 @@ const systems = [
 const props = { title: 'Dice', lead: 'Roll them.', audienceKey: 'nav.players', toolId: 'diceRoller' }
 
 describe('ToolPage', () => {
-  it('muestra cabecera, barra de herramientas y deja el resultado antes que los datos', async () => {
+  it('shows header and toolbar, and places the result before the inputs', async () => {
     const wrapper = await mountSuspended(ToolPage, { props, slots: { default: 'INPUTS', result: 'RESULT' } })
     expect(wrapper.get('h1').text()).toBe('Dice')
     expect(wrapper.get('[data-testid="toolbar"]').findAll('button')).toHaveLength(3)
@@ -19,7 +19,7 @@ describe('ToolPage', () => {
     expect(html.indexOf('RESULT')).toBeLessThan(html.indexOf('INPUTS'))
   })
 
-  it('muestra el icono de la herramienta, el enlace a Inicio y la audiencia', async () => {
+  it('shows the tool icon, the Home link and the audience', async () => {
     const wrapper = await mountSuspended(ToolPage, { props })
     expect(wrapper.get('[data-testid="tool-icon"] svg').attributes('aria-hidden')).toBe('true')
     expect(wrapper.find('[data-testid="home-link"] svg').exists()).toBe(true)
@@ -27,7 +27,7 @@ describe('ToolPage', () => {
     for (const id of ['export', 'import', 'reset']) expect(wrapper.get(`[data-testid="${id}"] svg`).attributes('aria-hidden')).toBe('true')
   })
 
-  it('pide confirmación inline antes de restablecer', async () => {
+  it('asks for inline confirmation before resetting', async () => {
     const wrapper = await mountSuspended(ToolPage, { props })
     await wrapper.get('[data-testid="reset"]').trigger('click')
     await wrapper.get('[data-testid="reset-cancel"]').trigger('click')
@@ -38,7 +38,7 @@ describe('ToolPage', () => {
     expect(wrapper.find('[data-testid="reset-bar"]').exists()).toBe(false)
   })
 
-  it('muestra el error de importación y la atribución del sistema', async () => {
+  it('shows the import error and the system attribution', async () => {
     const wrapper = await mountSuspended(ToolPage, { props: { ...props, systems, systemId: 'a', importError: 'Bad file' } })
     expect(wrapper.get('[data-testid="import-error"]').text()).toContain('Bad file')
     expect(wrapper.get('[data-testid="attribution"]').text()).toContain('Alpha text')

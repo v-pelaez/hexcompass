@@ -1,15 +1,15 @@
 import type { PointBuyRules as PointBuySchema } from '../validation/index.ts'
 
-// Miembro `cost-table` del tipo de point buy del esquema
+// The `cost-table` member of the schema's point buy type
 export type PointBuyRules = Extract<PointBuySchema, { model: 'cost-table' }>
 export type Scores = Record<string, number>
 
-// Guarda de exhaustividad: un modelo nuevo es error de tipos hasta que se trate
+// Exhaustiveness guard: a new model is a type error until it is handled
 function assertNever(value: never): never {
   throw new Error(`Unhandled model: ${JSON.stringify(value)}`)
 }
 
-// Coste acumulado de una puntuación según la tabla de costes
+// Cumulative cost of a score according to the cost table
 function costOf(rules: PointBuyRules, score: number): number {
   switch (rules.model) {
     case 'cost-table': {
@@ -22,7 +22,7 @@ function costOf(rules: PointBuyRules, score: number): number {
   }
 }
 
-// Puntuación de un atributo; si falta, se parte del mínimo
+// Score of an attribute; if missing, it starts at the minimum
 function scoreOf(rules: PointBuyRules, scores: Scores, key: string): number {
   return scores[key] ?? rules.minScore
 }

@@ -16,7 +16,7 @@ describe('planJourney', () => {
     ['slow', 18],
     ['normal', 24],
     ['fast', 30],
-  ] as const)('ritmo %s cubre %i mi por día', (pace, perDay) => {
+  ] as const)('%s pace covers %i mi per day', (pace, perDay) => {
     const plan = planJourney(rules(), { legs: [leg(perDay * 2)], pace, partySize: 4 })
     expect(plan.fractionalDays).toBeCloseTo(2)
     expect(plan.wholeDays).toBe(2)
@@ -24,26 +24,26 @@ describe('planJourney', () => {
     expect(plan.water).toBe(8)
   })
 
-  it('usa los mismos valores SRD en 2024', () => {
+  it('uses the same SRD values in 2024', () => {
     const plan = planJourney(rules('dnd5e-2024.json'), { legs: [leg(24)], pace: 'normal', partySize: 1 })
     expect(plan.fractionalDays).toBeCloseTo(1)
   })
 
-  it('el terreno difícil dobla el tiempo', () => {
+  it('difficult terrain doubles the time', () => {
     const plan = planJourney(rules(), { legs: [leg(24, 'difficult')], pace: 'normal', partySize: 1 })
     expect(plan.fractionalDays).toBeCloseTo(2)
   })
 
-  it('días enteros = ceil de los fraccionarios', () => {
+  it('whole days = ceil of the fractional ones', () => {
     const plan = planJourney(rules(), { legs: [leg(30)], pace: 'normal', partySize: 2 })
     expect(plan.fractionalDays).toBeCloseTo(1.25)
     expect(plan.wholeDays).toBe(2)
     expect(plan.rations).toBe(4)
   })
 
-  it('multi-tramo: la línea de tiempo suma la distancia total y un día puede mezclar tramos', () => {
+  it('multi-leg: the timeline adds up to the total distance and one day can mix legs', () => {
     const plan = planJourney(rules(), { legs: [leg(12), leg(12, 'difficult'), leg(30)], pace: 'normal', partySize: 1 })
-    // 0.5 + 1 + 1.25 = 2.75 días
+    // 0.5 + 1 + 1.25 = 2.75 days
     expect(plan.fractionalDays).toBeCloseTo(2.75)
     expect(plan.wholeDays).toBe(3)
     expect(plan.totalDistance).toBeCloseTo(54)
@@ -55,7 +55,7 @@ describe('planJourney', () => {
     expect(Math.max(...plan.timeline.map((e) => e.day))).toBe(3)
   })
 
-  it('convierte tramos en otra unidad a la del perfil', () => {
+  it('converts legs in another unit to the profile unit', () => {
     const plan = planJourney(rules(), { legs: [leg(24 * 1.609344, 'normal', 'km')], pace: 'normal', partySize: 1 })
     expect(plan.totalDistance).toBeCloseTo(24)
     expect(plan.fractionalDays).toBeCloseTo(1)
@@ -63,27 +63,27 @@ describe('planJourney', () => {
     expect(feet.fractionalDays).toBeCloseTo(1)
   })
 
-  it('escala por horas de marcha', () => {
+  it('scales with hours of marching', () => {
     const srd = planJourney(rules(), { legs: [leg(12)], pace: 'normal', hoursPerDay: 4, partySize: 1 })
     expect(srd.fractionalDays).toBeCloseTo(1)
     const generic = planJourney(rules('agnostic.json'), { legs: [leg(12)], pace: 'normal', hoursPerDay: 4, partySize: 1 })
     expect(generic.fractionalDays).toBeCloseTo(1)
   })
 
-  it('viaje vacío y errores', () => {
+  it('empty journey and errors', () => {
     const empty = planJourney(rules(), { legs: [], pace: 'normal', partySize: 3 })
     expect(empty).toMatchObject({ wholeDays: 0, fractionalDays: 0, rations: 0, timeline: [] })
     expect(() => planJourney(rules(), { legs: [leg(1, 'swamp')], pace: 'normal', partySize: 1 })).toThrow(RangeError)
     expect(() => planJourney(rules(), { legs: [leg(1)], pace: 'normal', hoursPerDay: 0, partySize: 1 })).toThrow(RangeError)
   })
 
-  it('omite agua si el perfil no la define', () => {
+  it('omits water if the profile does not define it', () => {
     const r = { ...rules(), waterPerCharacterPerDay: undefined }
     expect(planJourney(r, { legs: [leg(24)], pace: 'normal', partySize: 1 }).water).toBeUndefined()
   })
 
-  it('cada tramo puede llevar su propio ritmo y, sin él, usa el del grupo', () => {
-    // 18 mi lento = 1 día; 30 mi rápido = 1 día; el tramo sin ritmo usa el normal del grupo (24 mi = 1 día)
+  it('each leg can have its own pace and, without it, uses the group one', () => {
+    // 18 mi slow = 1 day; 30 mi fast = 1 day; the leg without a pace uses the group's normal one (24 mi = 1 day)
     const plan = planJourney(rules(), {
       legs: [{ ...leg(18), pace: 'slow' }, { ...leg(30), pace: 'fast' }, leg(24)],
       pace: 'normal',
@@ -93,7 +93,7 @@ describe('planJourney', () => {
     expect(plan.distancePerDay).toBe(24)
   })
 
-  it('rechaza un ritmo de tramo desconocido', () => {
+  it('rejects an unknown leg pace', () => {
     const bad = { ...leg(1), pace: 'sprint' as never }
     expect(() => planJourney(rules(), { legs: [bad], pace: 'normal', partySize: 1 })).toThrow(RangeError)
   })

@@ -67,9 +67,9 @@ import {
 } from '@lucide/vue'
 
 /**
- * Mapa de nombres de la app a componentes de Lucide. Se importan por nombre
- * para que solo se empaqueten los iconos usados.
- * `github` no esta aqui: Lucide no tiene iconos de marca (ver AppIcon.vue).
+ * Map from the app's icon names to Lucide components. They are imported by name
+ * so that only the icons in use are bundled.
+ * `github` is not here: Lucide has no brand icons (see AppIcon.vue).
  */
 export const lucideIcons = {
   pointBuy: ChartColumn,
@@ -130,7 +130,7 @@ export const lucideIcons = {
   'triangle-alert': TriangleAlert,
   flame: Flame,
   skull: Skull,
-  // Un icono por tipo de criatura (data/bestiary)
+  // One icon per creature type (data/bestiary)
   'creature-aberration': Eye,
   'creature-beast': PawPrint,
   'creature-celestial': Sun,

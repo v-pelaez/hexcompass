@@ -1,4 +1,4 @@
-// Primitivas escritas a mano; todo lo demás se deriva de los esquemas Zod (core/validation)
+// Hand-written primitives; everything else is derived from the Zod schemas (core/validation)
 
 export const SUPPORTED_LOCALES = ['en', 'es'] as const
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
@@ -9,5 +9,5 @@ export type DistanceUnit = (typeof DISTANCE_UNITS)[number]
 export const GENERATOR_CATEGORIES = ['name', 'npc', 'place', 'loot', 'tavern', 'hook', 'other'] as const
 export type GeneratorCategory = (typeof GENERATOR_CATEGORIES)[number]
 
-// Inglés obligatorio; el resto de idiomas es opcional
+// English required; other languages are optional
 export type LocalizedText = { en: string } & Partial<Record<Exclude<SupportedLocale, 'en'>, string>>

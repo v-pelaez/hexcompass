@@ -2,12 +2,12 @@ import { z } from 'zod'
 import { pointBuySchema } from '~~/core/validation'
 import { initialScores, type PointBuyRules, type Scores } from '~~/core/pointBuy'
 
-// El perfil agnóstico es el modo de reglas propias: se edita y persiste el borrador de reglas
+// The agnostic profile is the custom rules mode: the rules draft is edited and persisted
 export const CUSTOM_SYSTEM_ID = 'agnostic'
-// Máximo de puntuaciones distintas entre mínimo y máximo (evita tablas enormes)
+// Maximum number of distinct scores between minimum and maximum (avoids huge tables)
 export const MAX_RANGE = 60
 
-// Borrador editable: todo texto para no perder lo que se está escribiendo
+// Editable draft: everything is text so that nothing being typed is lost
 const draftSchema = z.object({
   budget: z.string(),
   minScore: z.string(),
@@ -20,7 +20,7 @@ const draftSchema = z.object({
 
 export const pointBuyStateSchema = z.object({
   scores: z.record(z.string(), z.number().int()),
-  // Solo en modo propio
+  // Custom mode only
   rules: draftSchema.optional(),
 })
 
@@ -34,7 +34,7 @@ const FIELDS: readonly RulesField[] = ['budget', 'minScore', 'maxScore', 'attrib
 interface ProfileFile { id: string, pointBuy?: unknown }
 const modules = import.meta.glob<ProfileFile>('~~/data/systems/*.json', { eager: true, import: 'default' })
 
-// Perfiles con bloque pointBuy leídos de data/systems
+// Profiles with a pointBuy block read from data/systems
 export const pointBuyProfiles: { id: string, rules: PointBuyRules }[] = Object.values(modules)
   .filter((file) => file.pointBuy !== undefined)
   .map((file) => ({ id: file.id, rules: pointBuySchema.parse(file.pointBuy) }))
@@ -59,7 +59,7 @@ export function defaultState(rules: PointBuyRules, custom: boolean): PointBuySta
 
 const num = (text: string): number => (text.trim() === '' ? Number.NaN : Number(text))
 
-// Puntuaciones del rango del borrador; vacío si el rango no es válido
+// Scores in the draft's range; empty if the range is not valid
 export function draftRange(draft: RulesDraft): number[] {
   const min = num(draft.minScore)
   const max = num(draft.maxScore)
@@ -67,7 +67,7 @@ export function draftRange(draft: RulesDraft): number[] {
   return Array.from({ length: max - min + 1 }, (_, i) => min + i)
 }
 
-// Valida el borrador con el esquema de datos; devuelve las reglas o los campos con error
+// Validates the draft with the data schema; returns the rules or the fields with errors
 export function validateDraft(draft: RulesDraft): { rules?: PointBuyRules, errors: RulesErrors } {
   const errors: RulesErrors = {}
   const range = draftRange(draft)
@@ -96,7 +96,7 @@ export function validateDraft(draft: RulesDraft): { rules?: PointBuyRules, error
   return { rules: parsed.data, errors }
 }
 
-// Puntuaciones ajustadas al rango de las reglas (por si cambian los límites)
+// Scores clamped to the rules' range (in case the limits change)
 export function clampScores(rules: PointBuyRules, scores: Scores): Scores {
   return Object.fromEntries(rules.attributeKeys.map((key) => [
     key,

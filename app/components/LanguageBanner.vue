@@ -19,11 +19,11 @@ function dismiss() {
     localStorage.setItem(LANGUAGE_BANNER_KEY, '1')
   }
   catch {
-    // Almacenamiento no disponible: la barra solo se oculta en esta sesión
+    // Storage unavailable: the banner is only hidden for this session
   }
 }
 
-// Solo en cliente: nunca redirige, únicamente ofrece el otro idioma
+// Client only: it never redirects, it just offers the other language
 onMounted(() => {
   const preferred = navigator.languages?.length ? navigator.languages : [navigator.language]
   const wantsOther = preferred.some(language => language.toLowerCase().startsWith(code.value))
@@ -32,7 +32,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <!-- El texto está en el idioma ofrecido, por eso el atributo lang -->
+  <!-- The text is in the offered language, hence the lang attribute -->
   <div v-if="visible" :lang="code" data-testid="language-banner" class="flex items-center justify-center gap-3 border-b border-line bg-panel px-4 py-2 text-sm">
     <span>{{ t('language.bannerPrompt') }}</span>
     <NuxtLink :to="path" class="font-medium text-accent-ink underline">{{ t('language.bannerAction') }}</NuxtLink>

@@ -17,10 +17,10 @@ const cases = [
   ['recipes', recipeSchema],
 ] as const
 
-describe('archivos de datos semilla', () => {
+describe('seed data files', () => {
   for (const [dir, schema] of cases) {
     for (const file of readdirSync(join(dataDir, dir)).filter((f) => f.endsWith('.json'))) {
-      it(`${dir}/${file} es válido y declara $schema`, () => {
+      it(`${dir}/${file} is valid and declares $schema`, () => {
         const json = readJson(dir, file) as { $schema?: string }
         expect(json.$schema).toMatch(/^\.\.\/\.\.\/schemas\/.+\.schema\.json$/)
         expect(schema.safeParse(json).success).toBe(true)
@@ -28,7 +28,7 @@ describe('archivos de datos semilla', () => {
     }
   }
 
-  it('los perfiles 5e llevan point buy y atribución SRD', () => {
+  it('the 5e profiles carry point buy and SRD attribution', () => {
     for (const [file, srd] of [['dnd5e-2014.json', '5.1'], ['dnd5e-2024.json', '5.2']] as const) {
       const profile = systemProfileSchema.parse(readJson('systems', file))
       expect(profile.pointBuy?.budget).toBe(27)
@@ -42,26 +42,26 @@ describe('archivos de datos semilla', () => {
 describe('SystemProfile', () => {
   const base = { id: 'x', names: { en: 'X' }, defaultDistanceUnit: 'mi' }
 
-  it('es válido sin bloques de herramienta', () => {
+  it('is valid without tool blocks', () => {
     expect(systemProfileSchema.safeParse(base).success).toBe(true)
   })
 
-  it.each(['pointBuy', 'encounter', 'travel'])('falla con un model desconocido en %s', (block) => {
+  it.each(['pointBuy', 'encounter', 'travel'])('fails with an unknown model in %s', (block) => {
     const result = systemProfileSchema.safeParse({ ...base, [block]: { model: 'nope' } })
     expect(result.success).toBe(false)
   })
 
-  it('encounter y travel informan modelo desconocido', () => {
+  it('encounter and travel report an unknown model', () => {
     const result = systemProfileSchema.safeParse({ ...base, encounter: { model: 'nope' } })
     expect(JSON.stringify(result.error?.issues)).toContain('Unknown encounter model')
   })
 })
 
 describe('LocalizedText', () => {
-  it('falla sin en', () => {
+  it('fails without en', () => {
     expect(localizedTextSchema.safeParse({ es: 'hola' }).success).toBe(false)
   })
-  it('pasa sin es', () => {
+  it('passes without es', () => {
     expect(localizedTextSchema.safeParse({ en: 'hello' }).success).toBe(true)
   })
 })
@@ -72,7 +72,7 @@ describe('Encounter', () => {
   const parse = (encounter: unknown) => systemProfileSchema.safeParse({ ...base, encounter })
   const messages = (r: ReturnType<typeof parse>) => JSON.stringify(r.error?.issues)
 
-  it('los perfiles 5e llevan tablas SRD completas', () => {
+  it('the 5e profiles carry complete SRD tables', () => {
     const p14 = systemProfileSchema.parse(readJson('systems', 'dnd5e-2014.json')).encounter
     const p24 = systemProfileSchema.parse(readJson('systems', 'dnd5e-2024.json')).encounter
     expect(p14?.model).toBe('xp-thresholds-multiplier')
@@ -93,15 +93,15 @@ describe('Encounter', () => {
     }
   })
 
-  it('agnostic no tiene bloque encounter', () => {
+  it('agnostic has no encounter block', () => {
     expect(readJson('systems', 'agnostic.json')).not.toHaveProperty('encounter')
   })
 
-  it('un modelo desconocido informa un mensaje claro', () => {
+  it('an unknown model reports a clear message', () => {
     expect(messages(parse({ model: 'nope' }))).toContain('Unknown encounter model: \\"nope\\"')
   })
 
-  it('falla si falta un nivel', () => {
+  it('fails if a level is missing', () => {
     const enc = load('dnd5e-2014.json').encounter
     delete enc.thresholdsByLevel['7']
     expect(messages(parse(enc))).toContain('thresholdsByLevel is missing level 7')
@@ -110,13 +110,13 @@ describe('Encounter', () => {
     expect(messages(parse(enc24))).toContain('budgetByLevel is missing level 20')
   })
 
-  it('falla si faltan CR en xpByCr', () => {
+  it('fails if CRs are missing from xpByCr', () => {
     const enc = load('dnd5e-2024.json').encounter
     delete enc.xpByCr['1/2']
     expect(messages(parse(enc))).toContain('xpByCr is missing CR 1/2')
   })
 
-  it('falla si los umbrales no crecen', () => {
+  it('fails if thresholds do not increase', () => {
     const enc = load('dnd5e-2014.json').encounter
     enc.thresholdsByLevel['3'].medium = 40
     expect(messages(parse(enc))).toContain('must be greater than the previous difficulty')
@@ -125,7 +125,7 @@ describe('Encounter', () => {
     expect(messages(parse(enc2))).toContain('must increase with level')
   })
 
-  it('falla si los rangos de multiplicador no son contiguos', () => {
+  it('fails if multiplier ranges are not contiguous', () => {
     const enc = load('dnd5e-2014.json').encounter
     enc.groupMultipliers[2].minEnemies = 4
     expect(messages(parse(enc))).toContain('not contiguous')
@@ -135,17 +135,17 @@ describe('Encounter', () => {
   })
 })
 
-describe('etiquetas y recetas', () => {
+describe('tags and recipes', () => {
   const text = { en: 'x' }
 
-  it('las entradas de generador aceptan tags opcionales', () => {
+  it('generator entries accept optional tags', () => {
     const base = { id: 'g', category: 'tavern', names: text }
     expect(generatorSchema.safeParse({ ...base, entries: [{ text, tags: ['cheap'] }] }).success).toBe(true)
     expect(generatorSchema.safeParse({ ...base, entries: [{ text }] }).success).toBe(true)
     expect(generatorSchema.safeParse({ ...base, entries: [{ text, tags: [1] }] }).success).toBe(false)
   })
 
-  it('una receta necesita al menos un campo con generatorId', () => {
+  it('a recipe needs at least one field with generatorId', () => {
     const recipe = { id: 'r', category: 'tavern', names: text, fields: [{ id: 'a', names: text, generatorId: 'g' }] }
     expect(recipeSchema.safeParse(recipe).success).toBe(true)
     expect(recipeSchema.safeParse({ ...recipe, fields: [] }).success).toBe(false)
@@ -158,10 +158,10 @@ describe('Travel', () => {
   const travel = () => JSON.parse(JSON.stringify(readJson('systems', 'dnd5e-2014.json'))).travel as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   const parse = (t: unknown) => systemProfileSchema.safeParse({ ...base, travel: t })
 
-  it('acepta el bloque SRD', () => {
+  it('accepts the SRD block', () => {
     expect(parse(travel()).success).toBe(true)
   })
-  it('exige terrenos normal=1 y difficult=0.5', () => {
+  it('requires terrains normal=1 and difficult=0.5', () => {
     const t = travel()
     t.terrains = t.terrains.filter((x: { id: string }) => x.id !== 'difficult')
     expect(parse(t).success).toBe(false)
@@ -169,7 +169,7 @@ describe('Travel', () => {
     u.terrains[1].multiplier = 0.75
     expect(parse(u).success).toBe(false)
   })
-  it('rechaza terrenos duplicados y ritmos incompletos', () => {
+  it('rejects duplicate terrains and incomplete paces', () => {
     const t = travel()
     t.terrains.push(t.terrains[0])
     expect(parse(t).success).toBe(false)

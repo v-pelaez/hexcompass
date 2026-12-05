@@ -27,7 +27,7 @@ function update(next: Clock) {
 const canAdvance = computed(() => data.value.clocks.some(clock => clock.filled < clock.segments))
 const canRewind = computed(() => data.value.clocks.some(clock => clock.filled > 0))
 
-// Orden mostrado: durante un arrastre es un borrador local; se guarda al soltar
+// Displayed order: during a drag it is a local draft; it is saved on drop
 const draft = ref<Clock[] | null>(null)
 const dragId = ref<string | null>(null)
 const shown = computed(() => draft.value ?? data.value.clocks)
@@ -55,7 +55,7 @@ function stopListening() {
 function dragStart(clock: Clock) {
   dragId.value = clock.id
   draft.value = [...data.value.clocks]
-  // Se escucha en window para seguir el arrastre aunque el puntero salga del asa o el <li> cambie de sitio
+  // Listens on window to keep following the drag even if the pointer leaves the handle or the <li> moves
   window.addEventListener('pointermove', dragMove)
   window.addEventListener('pointerup', onPointerUp)
   window.addEventListener('pointercancel', onPointerCancel)
@@ -67,7 +67,7 @@ function dragMove(event: PointerEvent) {
   if (!id || !list || !listEl.value) return
   const rects = [...listEl.value.querySelectorAll<HTMLElement>('[data-clock-id]')].map(el => el.getBoundingClientRect())
   if (rects.length !== list.length) return
-  // El reloj destino es aquel cuya franja vertical contiene el puntero (o el extremo más cercano)
+  // The target clock is the one whose vertical band contains the pointer (or the nearest end)
   let to = rects.findIndex(rect => event.clientY < rect.bottom)
   if (to < 0) to = rects.length - 1
   const from = list.findIndex(clock => clock.id === id)

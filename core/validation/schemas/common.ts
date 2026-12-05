@@ -9,8 +9,8 @@ export const localizedTextSchema = z.object({
   es: z.string().min(1).optional(),
 }) satisfies z.ZodType<LocalizedText>
 
-// Ruta relativa al esquema JSON que declara cada archivo de datos
+// Relative path to the JSON schema that each data file declares
 export const schemaRefSchema = z.string().optional()
 
-// Identificador estable en minúsculas con guiones
+// Stable lowercase identifier with hyphens
 export const idSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)

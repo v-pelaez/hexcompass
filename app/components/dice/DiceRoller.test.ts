@@ -5,7 +5,7 @@ import DiceRoller from './DiceRoller.vue'
 describe('DiceRoller', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('muestra un error inline con notación inválida', async () => {
+  it('shows an inline error for invalid notation', async () => {
     const wrapper = await mountSuspended(DiceRoller)
     await wrapper.get('[data-testid="notation"]').setValue('2d')
     await wrapper.get('form').trigger('submit')
@@ -14,7 +14,7 @@ describe('DiceRoller', () => {
     expect(wrapper.find('[data-testid="history"]').exists()).toBe(false)
   })
 
-  it('tira, guarda en el historial con un máximo de 20 y persiste', async () => {
+  it('rolls, saves to a history of at most 20 and persists', async () => {
     const wrapper = await mountSuspended(DiceRoller)
     await wrapper.get('[data-testid="notation"]').setValue('2d6+1')
     await wrapper.get('form').trigger('submit')
@@ -25,7 +25,7 @@ describe('DiceRoller', () => {
     expect(stored.data.history).toHaveLength(20)
   })
 
-  it('ventaja tira 2d20 y marca un dado descartado', async () => {
+  it('advantage rolls 2d20 and marks one dropped die', async () => {
     const wrapper = await mountSuspended(DiceRoller)
     await wrapper.get('[data-testid="advantage"]').trigger('click')
     expect(wrapper.findAll('[data-testid="die"]')).toHaveLength(2)

@@ -1,4 +1,4 @@
-// Única fuente de verdad de la identidad del sitio. Nada más debe hardcodear estos valores.
+// Single source of truth for the site identity. Nothing else should hardcode these values.
 export const siteConfig = {
   brandName: 'HexCompass',
   basePath: '/hexcompass/',

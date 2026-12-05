@@ -20,7 +20,7 @@ const inCategory = <T extends { category: string }>(items: readonly T[]) =>
   items.filter(item => !data.value.category || item.category === data.value.category)
 
 const visibleRecipes = computed(() => inCategory(recipes))
-// La pestaña "Una lista" no tiene selector de categoría, así que muestra todas las listas
+// The "One list" tab has no category selector, so it shows every list
 const visibleGenerators = computed(() => generators)
 const recipe = computed(() => visibleRecipes.value.find(item => item.id === data.value.recipeId) ?? visibleRecipes.value[0])
 const generator = computed(() => visibleGenerators.value.find(item => item.id === data.value.generatorId) ?? visibleGenerators.value[0])
@@ -80,7 +80,7 @@ async function copy(text: string) {
 
 const modes = ['recipe', 'list'] as const
 const mode = computed(() => data.value.mode)
-// Flechas izquierda y derecha mueven la selección entre pestañas, como en un tablist estándar
+// Left and right arrows move the selection between tabs, as in a standard tablist
 function onTabKey(event: KeyboardEvent) {
   const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
   if (!delta) return
