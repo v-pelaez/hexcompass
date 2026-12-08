@@ -1,9 +1,11 @@
-# Verificación de cada push a main
+# Checks and deployment for every push to main
 name: Main
 
 on:
   push:
     branches: [main]
+  # Allows re-running it by hand, e.g. to deploy right after turning the switch on
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,13 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # La versión de Node sale de .nvmrc
+      # The Node version comes from .nvmrc
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      # postinstall ya ejecuta `nuxt prepare`
+      # postinstall already runs `nuxt prepare`
       - run: npm ci
 
       - name: Lint
@@ -36,26 +38,87 @@ jobs:
       - name: Tests
         run: npm test
 
-      - name: Validar datos
+      - name: Validate data
         run: npm run validate
 
-      - name: Validar esquemas JSON
+      - name: Validate JSON schemas
         run: npm run validate -- --check-schemas
 
-      # En main se exige cobertura de traducciones completa
-      - name: Validar datos en modo estricto
+      # main requires complete translation coverage
+      - name: Validate data in strict mode
         run: npm run validate -- --strict
 
-      - name: Generar sitio estático
+      - name: Generate static site
         run: npm run generate
 
-  # Despliegue: se añadirá en el lanzamiento (publicar `.output/public` en el hosting).
-  # deploy:
-  #   needs: verify
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     pages: write
-  #     id-token: write
-  #   steps:
-  #     - uses: actions/download-artifact@v4
-  #     - uses: actions/deploy-pages@v4
+      # Exactly the build that passed the checks is what gets published.
+      # Hidden files are included (e.g. a future `.well-known`), which the action skips by default
+      - name: Save the generated site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: .output/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  # Deployment to the VPS. It is off unless the repository variable HEXCOMPASS_DEPLOY
+  # is `true`; otherwise the job is skipped and the workflow stays green. Once turned on,
+  # it can be started by hand from the Actions tab without touching the code
+  deploy:
+    needs: verify
+    # Only main may be published: a manual run can start from any branch or tag, and the
+    # rsync below (with deletion) would put that unreviewed build on the live site
+    if: vars.HEXCOMPASS_DEPLOY == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    # Only one deployment at a time, and one is never cut off halfway
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site/
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        # `tr` strips any CR that a secret pasted from Windows may carry
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key
+
+      # On the server the key is restricted to its folder: the empty path after `:` is that root.
+      # No -p/-o/-g, so that files get the server's default permissions
+      - name: Upload the site
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          rsync -rlz --delete-delay --delay-updates \
+            -e "ssh -p $DEPLOY_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
+            site/ "hexcompass-deploy@$DEPLOY_HOST:"
+
+      # Only a 200 will do: `-f` lets redirects through, so the status code is checked.
+      # The inner page deliberately has no trailing slash, which is the canonical form
+      - name: Smoke test
+        run: |
+          check() {
+            echo "GET $1"
+            code=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o "${2:-/dev/null}" -w '%{http_code}' "$1")
+            echo "HTTP $code"
+            [ "$code" = 200 ]
+          }
+          check https://vpelaez.com/hexcompass/ home.html
+          check https://vpelaez.com/hexcompass/es/5e-2024/dificultad-de-encuentro
+          asset=$(grep -oE '/hexcompass/_nuxt/[A-Za-z0-9._-]+\.js' home.html | head -n 1)
+          [ -n "$asset" ] || { echo "No _nuxt JS found on the home page"; exit 1; }
+          check "https://vpelaez.com$asset"

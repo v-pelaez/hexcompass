@@ -1,8 +1,10 @@
-// Perfiles de sistema leídos de data/systems en tiempo de compilación
+import type { Attribution } from '~~/core/validation/schemas/system-profile'
+
+// System profiles read from data/systems at build time
 export interface SystemSummary {
   id: string
   names: { en: string, es?: string }
-  attribution?: { source: string, license: string, url: string, text: { en: string, es?: string } }
+  attribution?: Attribution
 }
 
 const modules = import.meta.glob<SystemSummary>('~~/data/systems/*.json', { eager: true, import: 'default' })

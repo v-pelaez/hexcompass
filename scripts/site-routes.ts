@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildStandaloneRoutes, buildToolRoutes, STANDALONE_TOOLS, TOOLS } from '../core/routes/index.ts'
+import { buildLegacyRedirects, buildStandaloneRoutes, buildToolRoutes, STANDALONE_TOOLS, TOOLS, type LegacyRedirect, type ToolRoute } from '../core/routes/index.ts'
 import { computeCoverage, systemProfileSchema, type CoverageLocale, type DataDoc, type LocaleCoverage } from '../core/validation/index.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -16,7 +16,7 @@ function readDocs(dir: string): DataDoc[] {
     .map((name) => ({ file: `data/${dir}/${name}`, data: readJson(`data/${dir}/${name}`) }))
 }
 
-// Páginas estáticas de la interfaz por idioma (el inglés no lleva prefijo)
+// Static interface pages per language (English has no prefix)
 const PAGE_ROUTES = { en: ['/', '/about'], es: ['/es', '/es/acerca-de'] } as const
 
 function loadCoverage(): LocaleCoverage[] {
@@ -24,19 +24,19 @@ function loadCoverage(): LocaleCoverage[] {
   return computeCoverage(docs, { en: readJson('i18n/locales/en.json'), es: readJson('i18n/locales/es.json') })
 }
 
-// Idiomas publicados: el español solo con cobertura completa
+// Published languages: Spanish only with complete coverage
 export function publishedLocales(): CoverageLocale[] {
   const spanishReady = loadCoverage().some((entry) => entry.locale === 'es' && entry.percent >= 100)
   return spanishReady ? ['en', 'es'] : ['en']
 }
 
-// Una entrada del sitemap: su ruta y las alternativas por idioma (incluida ella misma)
+// A sitemap entry: its path and the alternates per language (itself included)
 export interface SitemapEntry {
   path: string
   alternates: { hreflang: string, path: string }[]
 }
 
-// Agrupa rutas por clave (herramienta y sistema) para que cada una enlace a su equivalente en el otro idioma
+// Groups routes by key (tool and system) so that each one links to its counterpart in the other language
 function groupEntries(routes: { key: string, locale: CoverageLocale, path: string }[]): SitemapEntry[] {
   const groups = new Map<string, { locale: CoverageLocale, path: string }[]>()
   for (const route of routes) groups.set(route.key, [...(groups.get(route.key) ?? []), route])
@@ -53,25 +53,35 @@ function groupEntries(routes: { key: string, locale: CoverageLocale, path: strin
   })
 }
 
-// Rutas a prerenderizar: páginas fijas más las de herramientas; el español solo con cobertura completa
-export function buildSitemapEntries(): SitemapEntry[] {
-  const coverage = loadCoverage()
+// Profile tool pages that exist, for every system with the matching block
+function existingToolRoutes(coverage: LocaleCoverage[]): ToolRoute[] {
   const profiles = readDocs('systems').map((doc) => systemProfileSchema.parse(doc.data))
-  const pages = publishedLocales().flatMap((locale) =>
-    PAGE_ROUTES[locale].map((path, index) => ({ key: `page:${index}`, locale, path })))
-  // Una herramienta de perfil solo se prerenderiza si existe su página (app/pages/[system]/<id>.vue o <slug en>.vue); si no, daría 404
+  // A profile tool is only prerendered if its page exists (app/pages/[system]/<id>.vue or <en slug>.vue); otherwise it would 404
   const profileTools = TOOLS.filter((tool) =>
     [tool.id, tool.slugs.en].some((name) => existsSync(join(root, 'app', 'pages', '[system]', `${name}.vue`))),
   )
-  const toolRoutes = buildToolRoutes(profiles, profileTools, coverage).map((route) => ({ key: `${route.tool}:${route.systemId}`, locale: route.locale, path: route.path }))
-  // Una herramienta suelta solo se prerenderiza si existe su página (app/pages/<id>.vue o <id>/index.vue)
+  return buildToolRoutes(profiles, profileTools, coverage)
+}
+
+// Routes to prerender: fixed pages plus tool pages; Spanish only with complete coverage
+export function buildSitemapEntries(): SitemapEntry[] {
+  const coverage = loadCoverage()
+  const pages = publishedLocales().flatMap((locale) =>
+    PAGE_ROUTES[locale].map((path, index) => ({ key: `page:${index}`, locale, path })))
+  const toolRoutes = existingToolRoutes(coverage).map((route) => ({ key: `${route.tool}:${route.systemId}`, locale: route.locale, path: route.path }))
+  // A standalone tool is only prerendered if its page exists (app/pages/<id>.vue or <id>/index.vue)
   const standalone = STANDALONE_TOOLS.filter((tool) =>
     existsSync(join(root, 'app', 'pages', `${tool.id}.vue`)) || existsSync(join(root, 'app', 'pages', tool.id, 'index.vue')))
   const standaloneRoutes = buildStandaloneRoutes(standalone, coverage).map((route) => ({ key: route.tool, locale: route.locale, path: route.path }))
   return groupEntries([...pages, ...toolRoutes, ...standaloneRoutes])
 }
 
-// Rutas a prerenderizar: las mismas del sitemap
+// Redirects from the former paths of the tool pages; they are generated too but stay out of the sitemap
+export function buildLegacyToolRedirects(): LegacyRedirect[] {
+  return buildLegacyRedirects(existingToolRoutes(loadCoverage()))
+}
+
+// Pages to prerender: the same as in the sitemap (redirects are added apart)
 export function buildPrerenderRoutes(): string[] {
   return buildSitemapEntries().map((entry) => entry.path)
 }

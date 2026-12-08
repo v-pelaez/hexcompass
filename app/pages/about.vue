@@ -11,19 +11,19 @@ usePageSeo({ titleKey: 'about.title', descriptionKey: 'about.projectBody' })
 
 const sections = ['project', 'author', 'contribute', 'licenses'] as const
 const steps = ['fork', 'edit', 'pr'] as const
-// Avisos de atribución de cada SRD, en el idioma activo
+// Third-party attribution notices, in the active language. Project profiles have
+// no notice text: the "project data" license line already covers them.
 const notices = computed(() =>
-  systems.flatMap(system =>
-    system.attribution
-      ? [{ id: system.id, text: (locale.value === 'es' ? system.attribution.text.es : undefined) ?? system.attribution.text.en }]
-      : [],
-  ),
+  systems.flatMap((system) => {
+    const text = (locale.value === 'es' ? system.attribution?.text?.es : undefined) ?? system.attribution?.text?.en
+    return text ? [{ id: system.id, text }] : []
+  }),
 )
 </script>
 
 <template>
   <main class="mx-auto grid max-w-6xl gap-12 px-4 py-12 lg:grid-cols-[14rem_1fr]">
-    <!-- Índice fijo solo en escritorio -->
+    <!-- Sticky table of contents on desktop only -->
     <nav :aria-label="t('about.toc')" class="sticky top-24 hidden self-start lg:block">
       <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{{ t('about.toc') }}</p>
       <ul class="space-y-2 text-sm">

@@ -4,7 +4,7 @@ import ScaleConverterPanel from './ScaleConverterPanel.vue'
 import { parseAmount } from './scaleConverterState'
 
 describe('parseAmount', () => {
-  it('acepta decimales y rechaza basura', () => {
+  it('accepts decimals and rejects garbage', () => {
     expect(parseAmount('2,5')).toBe(2.5)
     expect(parseAmount('abc')).toBeUndefined()
     expect(parseAmount('-1')).toBeUndefined()
@@ -14,7 +14,7 @@ describe('parseAmount', () => {
 describe('ScaleConverterPanel', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('convierte en vivo a todas las demás unidades', async () => {
+  it('converts live to all the other units', async () => {
     const wrapper = await mountSuspended(ScaleConverterPanel)
     await wrapper.get('[data-testid="value"]').setValue('1')
     await wrapper.get('[data-testid="unit"]').setValue('km')
@@ -23,7 +23,7 @@ describe('ScaleConverterPanel', () => {
     expect(wrapper.find('[data-testid="out-km"]').exists()).toBe(false)
   })
 
-  it('muestra error inline con valor inválido', async () => {
+  it('shows an inline error for an invalid value', async () => {
     const wrapper = await mountSuspended(ScaleConverterPanel)
     await wrapper.get('[data-testid="value"]').setValue('abc')
     expect(wrapper.get('[data-testid="value-error"]').text()).not.toBe('')
@@ -31,7 +31,7 @@ describe('ScaleConverterPanel', () => {
     expect(wrapper.find('[data-testid="result-empty"]').exists()).toBe(true)
   })
 
-  it('convierte celdas y distancia con presets y cuadrícula propia', async () => {
+  it('converts cells and distance with presets and a custom grid', async () => {
     const wrapper = await mountSuspended(ScaleConverterPanel)
     await wrapper.get('[data-testid="cells"]').setValue('4')
     expect(wrapper.get('[data-testid="cells-distance"]').text()).toBe('20')
@@ -47,7 +47,7 @@ describe('ScaleConverterPanel', () => {
     expect(wrapper.get('[data-testid="grid-error"]').text()).not.toBe('')
   })
 
-  it('persiste el estado', async () => {
+  it('persists the state', async () => {
     const wrapper = await mountSuspended(ScaleConverterPanel)
     await wrapper.get('[data-testid="value"]').setValue('42')
     await wrapper.get('[data-testid="preset"]').setValue('m15')

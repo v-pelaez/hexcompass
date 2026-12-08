@@ -5,7 +5,7 @@ import { toolStateKey } from '~/utils/storageKeys'
 import { parseInteger } from './initiativeState'
 
 describe('parseInteger', () => {
-  it('acepta enteros y rechaza el resto', () => {
+  it('accepts integers and rejects everything else', () => {
     expect(parseInteger('14')).toBe(14)
     expect(parseInteger('-2')).toBe(-2)
     expect(parseInteger('1.5')).toBeUndefined()
@@ -23,7 +23,7 @@ describe('InitiativeTracker', () => {
     await wrapper.get('form').trigger('submit')
   }
 
-  it('ordena, avanza turnos, aplica daño y condiciones, y persiste', async () => {
+  it('sorts, advances turns, applies damage and conditions, and persists', async () => {
     const wrapper = await mountSuspended(InitiativeTracker)
     await addOne(wrapper, 'Goblin', '8', '10')
     await addOne(wrapper, 'Elf', '18')

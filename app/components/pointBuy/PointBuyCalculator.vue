@@ -21,7 +21,7 @@ const state = useToolState('pointBuy', props.systemId, {
 })
 const data = state.data
 
-// Un archivo sin reglas (de otro perfil) en modo propio parte de las del perfil
+// A file without rules (from another profile) in custom mode starts from the profile's rules
 if (custom) {
   watch(() => data.value.rules, (rules) => {
     if (!rules) data.value.rules = rulesToDraft(profile.rules)
@@ -42,7 +42,7 @@ function step(key: string, delta: 1 | -1) {
   data.value.scores = { ...scores.value, [key]: (scores.value[key] ?? rules.value.minScore) + delta }
 }
 
-// Renombrar conserva la puntuación del atributo
+// Renaming keeps the attribute's score
 function rename(index: number, key: string) {
   const list = [...draft.value.attributeKeys]
   const old = list[index]!
@@ -79,13 +79,13 @@ const toolPath = (systemId: string) => {
 const profileSystems = computed(() => systems.filter((item) => pointBuyProfiles.some((entry) => entry.id === item.id)))
 const goToSystem = (id: string) => navigateTo(toolPath(id))
 
-// Copia las reglas (y las puntuaciones actuales) del perfil al modo propio y navega allí
+// Copies the profile's rules (and current scores) to custom mode and navigates there
 async function customize() {
   try {
     const payload = { version: state.version, data: { scores: scores.value, rules: rulesToDraft(profile!.rules) } }
     window.localStorage.setItem(toolStateKey('pointBuy', CUSTOM_SYSTEM_ID), JSON.stringify(payload))
   } catch {
-    // Sin almacenamiento: se abre el modo propio con las reglas por defecto
+    // No storage: custom mode opens with the default rules
   }
   await navigateTo(toolPath(CUSTOM_SYSTEM_ID))
 }

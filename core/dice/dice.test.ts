@@ -22,11 +22,11 @@ describe('parseNotation', () => {
     ['2d%', '2d100'],
     ['d100', '1d100'],
     ['7', '7'],
-  ])('acepta %s', (text, canonical) => {
+  ])('accepts %s', (text, canonical) => {
     expect(formatNotation(ok(text)).replace(/^d/, '1d')).toBe(canonical.replace(/^d/, '1d'))
   })
 
-  it('construye el AST', () => {
+  it('builds the AST', () => {
     expect(ok('4d6kh3-2').terms).toEqual([
       { kind: 'dice', sign: 1, count: 4, sides: 6, keep: { mode: 'h', count: 3 } },
       { kind: 'constant', sign: -1, value: 2 },
@@ -50,30 +50,30 @@ describe('parseNotation', () => {
     ['4d6kh0', 'invalidKeep', 5],
     ['4d6kh', 'expectedTerm', 5],
     ['1000000', 'modifierTooBig', 0],
-  ])('rechaza "%s" con %s en %i', (text, code, position) => {
+  ])('rejects "%s" with %s at %i', (text, code, position) => {
     const result = parseNotation(text)
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.error).toMatchObject({ code, position })
   })
 
-  it('acepta los límites exactos', () => {
+  it('accepts the exact limits', () => {
     expect(parseNotation('100d1000').ok).toBe(true)
   })
 })
 
 describe('roll', () => {
-  it('es determinista con la misma semilla', () => {
+  it('is deterministic with the same seed', () => {
     const notation = ok('4d6kh3+1d8+2')
     expect(roll(notation, seededRng(42))).toEqual(roll(notation, seededRng(42)))
     expect(roll(notation, seededRng(42))).not.toEqual(roll(notation, seededRng(43)))
   })
 
-  it('mantiene los valores dentro del rango', () => {
+  it('keeps values within range', () => {
     const result = roll(ok('100d6'), seededRng(1))
     expect(result.terms[0]!.dice.every(die => die.value >= 1 && die.value <= 6)).toBe(true)
   })
 
-  it('suma términos y modificadores con signo', () => {
+  it('adds terms and signed modifiers', () => {
     const values = [0.0, 0.99, 0.5]
     let i = 0
     const result = roll(ok('1d6+1d4-2'), () => values[i++]!)
@@ -82,7 +82,7 @@ describe('roll', () => {
     expect(result.terms.map(term => term.subtotal)).toEqual([1, 4, -2])
   })
 
-  it('descarta los más bajos con kh', () => {
+  it('drops the lowest with kh', () => {
     const values = [0.0, 0.99, 0.5, 0.2] // d6: 1, 6, 4, 2
     let i = 0
     const result = roll(ok('4d6kh3'), () => values[i++]!)
@@ -92,7 +92,7 @@ describe('roll', () => {
     expect(result.total).toBe(12)
   })
 
-  it('descarta los más altos con kl', () => {
+  it('drops the highest with kl', () => {
     const values = [0.99, 0.0] // d20: 20, 1
     let i = 0
     const result = roll(ok('2d20kl1'), () => values[i++]!)
@@ -100,12 +100,12 @@ describe('roll', () => {
     expect(result.total).toBe(1)
   })
 
-  it('en un empate descarta el último dado tirado', () => {
+  it('on a tie drops the last die rolled', () => {
     const result = roll(ok('3d6kh1'), () => 0.5)
     expect(result.terms[0]!.dice.map(die => die.kept)).toEqual([true, false, false])
   })
 
-  it('un término negativo resta solo los dados conservados', () => {
+  it('a negative term only subtracts the kept dice', () => {
     const values = [0.99, 0.0, 0.99]
     let i = 0
     const result = roll(ok('10-2d6kh1'), () => values[i++]!)

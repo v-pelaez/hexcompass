@@ -8,11 +8,11 @@ export interface LocaleCoverage {
   total: number
   translated: number
   percent: number
-  // Elementos sin traducir, como `<archivo> › <ruta>`
+  // Untranslated items, as `<file> › <path>`
   missing: string[]
 }
 
-// Un LocalizedText es un objeto con `en` de texto y como mucho la clave `es`
+// A LocalizedText is an object with a text `en` and at most the `es` key besides
 function isLocalizedText(value: Record<string, unknown>): boolean {
   return typeof value.en === 'string' && Object.keys(value).every((key) => key === 'en' || key === 'es')
 }
@@ -33,18 +33,18 @@ export interface UiLocales {
   en: unknown
   es: unknown
   files?: { en: string; es: string }
-  // Claves de UI que deben existir aunque ningún idioma las tenga todavía (p. ej. nombres de etiquetas)
+  // UI keys that must exist even if no language has them yet (e.g. tag names)
   requiredKeys?: readonly string[]
 }
 
-// Cobertura por idioma sobre todos los LocalizedText de los datos y sobre las claves de UI
+// Coverage per language over every LocalizedText in the data and over the UI keys
 export function computeCoverage(docs: DataDoc[], ui: UiLocales): LocaleCoverage[] {
   const files = ui.files ?? { en: 'i18n/locales/en.json', es: 'i18n/locales/es.json' }
   const uiTexts: Record<CoverageLocale, Record<string, string>> = {
     en: flattenKeys(ui.en),
     es: flattenKeys(ui.es),
   }
-  // La lista de claves de referencia es la unión de ambos idiomas
+  // The reference key list is the union of both languages
   const uiKeys = [...new Set([...Object.keys(uiTexts.en), ...Object.keys(uiTexts.es), ...(ui.requiredKeys ?? [])])]
 
   return LOCALES.map((locale) => {

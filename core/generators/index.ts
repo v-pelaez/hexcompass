@@ -1,8 +1,8 @@
-// Generadores de tablas: tirada ponderada, recetas con campos bloqueables y texto plano. Sin Vue ni almacenamiento
+// Table generators: weighted rolls, recipes with lockable fields and plain text. Without Vue or storage
 import type { Generator, GeneratorEntry } from '../validation/schemas/generator.ts'
 import type { Recipe } from '../validation/schemas/recipe.ts'
 
-// Número en [0, 1), inyectable para tests deterministas
+// Number in [0, 1), injectable for deterministic tests
 export type Rng = () => number
 
 export type Text = { en: string, es?: string }
@@ -14,19 +14,19 @@ export interface FieldResult {
 }
 
 export interface RecipeResult {
-  // `generator:<id>` cuando se tira una sola lista
+  // `generator:<id>` when a single list is rolled
   recipeId: string
   title: Text
   fields: FieldResult[]
 }
 
 export interface EntryFilter {
-  // Una entrada pasa si tiene al menos una de estas etiquetas; vacío = sin filtro
+  // An entry passes if it has at least one of these tags; empty = no filter
   tags?: readonly string[]
 }
 
 export interface RollOptions {
-  // Ids de campo que conservan su valor
+  // Ids of the fields that keep their value
   locked?: readonly string[]
   previous?: RecipeResult
   tags?: readonly string[]
@@ -40,7 +40,7 @@ export function matchesTags(entry: GeneratorEntry, tags?: readonly string[]): bo
   return entry.tags?.some(tag => tags.includes(tag)) ?? false
 }
 
-// Elige una entrada según su peso (1 por defecto); undefined si el filtro no deja ninguna
+// Picks an entry by weight (1 by default); undefined if the filter leaves none
 export function pickWeighted(entries: readonly GeneratorEntry[], rng: Rng, filter?: EntryFilter): GeneratorEntry | undefined {
   const pool = entries.filter(entry => matchesTags(entry, filter?.tags))
   const total = pool.reduce((sum, entry) => sum + (entry.weight ?? 1), 0)
@@ -53,12 +53,12 @@ export function pickWeighted(entries: readonly GeneratorEntry[], rng: Rng, filte
   return pool[pool.length - 1]
 }
 
-// Etiquetas distintas de una lista de generadores, ordenadas
+// Distinct tags of a list of generators, sorted
 export function collectTags(generators: readonly Generator[]): string[] {
   return [...new Set(generators.flatMap(generator => generator.entries.flatMap(entry => entry.tags ?? [])))].sort()
 }
 
-// Tira un campo evitando repetir el valor anterior si hay alternativa; si el filtro vacía la lista, ignora las etiquetas
+// Rolls a field avoiding a repeat of the previous value if there is an alternative; if the filter empties the list, tags are ignored
 function pickField(generator: Generator, rng: Rng, tags: readonly string[] | undefined, previous: Text | undefined): GeneratorEntry | undefined {
   let entries = generator.entries.filter(entry => matchesTags(entry, tags))
   if (!entries.length) entries = generator.entries
@@ -76,7 +76,7 @@ export function rollGenerator(generator: Generator, rng: Rng, tags?: readonly st
   }
 }
 
-// Tira la receta conservando los campos bloqueados del resultado anterior y volviendo a tirar el resto
+// Rolls the recipe, keeping the locked fields of the previous result and re-rolling the rest
 export function rollRecipe(recipe: Recipe, generators: readonly Generator[], options: RollOptions, rng: Rng): RecipeResult {
   const previous = options.previous?.recipeId === recipe.id ? options.previous : undefined
   const fields: FieldResult[] = []
@@ -93,9 +93,9 @@ export function rollRecipe(recipe: Recipe, generators: readonly Generator[], opt
   return { recipeId: recipe.id, title: recipe.names, fields }
 }
 
-// Un resultado guardado es una foto de los datos de cuando se tiró: si el texto no tenía `es` entonces,
-// seguiría en inglés para siempre. Se vuelve a resolver contra los datos actuales por id y texto en inglés;
-// lo que ya no existe en los datos se deja tal cual
+// A saved result is a snapshot of the data at the time of rolling: if a text had no `es` then,
+// it would stay in English forever. It is resolved again against the current data by id and English text;
+// whatever no longer exists in the data is left as is
 export function refreshResult(result: RecipeResult, recipes: readonly Recipe[], generators: readonly Generator[]): RecipeResult {
   const entryText = (generator: Generator | undefined, text: Text): Text =>
     generator?.entries.find(entry => entry.text.en === text.en)?.text ?? text
@@ -120,7 +120,7 @@ export function refreshResult(result: RecipeResult, recipes: readonly Recipe[], 
   }
 }
 
-// Texto plano en el idioma actual: título y una línea "Campo: valor" por campo
+// Plain text in the current language: title and one "Field: value" line per field
 export function formatResult(result: RecipeResult, locale: string): string {
   const lines = result.fields.map(field => `${localize(field.name, locale)}: ${localize(field.text, locale)}`)
   return [localize(result.title, locale), ...lines].join('\n')

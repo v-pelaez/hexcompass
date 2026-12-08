@@ -1,4 +1,4 @@
-// Notación de dados (`2d6+1d4+3`, `4d6kh3`, `d%`): analizador y tirador puros, sin Vue ni almacenamiento
+// Dice notation (`2d6+1d4+3`, `4d6kh3`, `d%`): pure parser and roller, without Vue or storage
 
 export const MAX_DICE = 100
 export const MAX_SIDES = 1000
@@ -7,7 +7,7 @@ export const MAX_MODIFIER = 100000
 export type Sign = 1 | -1
 
 export interface KeepRule {
-  // `h` conserva los más altos, `l` los más bajos
+  // `h` keeps the highest, `l` the lowest
   mode: 'h' | 'l'
   count: number
 }
@@ -46,9 +46,9 @@ export type DiceErrorCode =
 
 export interface DiceError {
   code: DiceErrorCode
-  // Posición (base 0) del carácter de la entrada de texto original donde falla
+  // Position (0-based) of the failing character in the original input text
   position: number
-  // Valores para el mensaje localizado (límite, carácter...)
+  // Values for the localized message (limit, character...)
   params: Record<string, string | number>
 }
 
@@ -64,7 +64,7 @@ function fail(code: DiceErrorCode, position: number, params: Record<string, stri
   throw new Failure({ code, position, params })
 }
 
-// Analiza la notación; devuelve el AST o un error tipado con su posición
+// Parses the notation; returns the AST or a typed error with its position
 export function parseNotation(text: string): ParseResult {
   try {
     return { ok: true, notation: parse(text) }
@@ -153,10 +153,10 @@ function parse(text: string): DiceNotation {
   return { terms }
 }
 
-// Generador aleatorio inyectable: devuelve un número en [0, 1)
+// Injectable random generator: returns a number in [0, 1)
 export type Rng = () => number
 
-// Generador con semilla (mulberry32) para pruebas y tiradas reproducibles
+// Seeded generator (mulberry32) for tests and reproducible rolls
 export function seededRng(seed: number): Rng {
   let state = seed >>> 0
   return () => {
@@ -170,14 +170,14 @@ export function seededRng(seed: number): Rng {
 
 export interface DieResult {
   value: number
-  // false si el dado se descartó por `kh`/`kl`
+  // false if the die was dropped by `kh`/`kl`
   kept: boolean
 }
 
 export interface DiceTermResult {
   term: Term
   dice: DieResult[]
-  // Aporte al total con su signo
+  // Signed contribution to the total
   subtotal: number
 }
 
@@ -186,7 +186,7 @@ export interface RollResult {
   terms: DiceTermResult[]
 }
 
-// Tira todos los términos; ante empate al conservar, se descartan los últimos dados tirados
+// Rolls every term; on a tie when keeping, the last dice rolled are dropped
 export function roll(notation: DiceNotation, rng: Rng): RollResult {
   const terms = notation.terms.map((term): DiceTermResult => {
     if (term.kind === 'constant') return { term, dice: [], subtotal: term.sign * term.value }
@@ -207,7 +207,7 @@ export function roll(notation: DiceNotation, rng: Rng): RollResult {
   return { total: terms.reduce((acc, item) => acc + item.subtotal, 0), terms }
 }
 
-// Texto canónico de la notación (`2d6+1d4-3`, `d%` se escribe `1d100`)
+// Canonical text of the notation (`2d6+1d4-3`, `d%` is written `1d100`)
 export function formatNotation(notation: DiceNotation): string {
   return notation.terms.map((term, index) => {
     const sign = term.sign === -1 ? '-' : index === 0 ? '' : '+'

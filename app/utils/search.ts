@@ -7,23 +7,23 @@ export interface SearchOption {
 
 export interface SearchMatch<T extends SearchOption = SearchOption> {
   option: T
-  // Trozo de la etiqueta que coincide, como [inicio, fin) sobre la etiqueta original
+  // Part of the label that matches, as [start, end) over the original label
   range: [number, number] | null
 }
 
 export interface SearchResult<T extends SearchOption = SearchOption> {
   matches: SearchMatch<T>[]
-  // Coincidencias totales, antes de recortar la lista
+  // Total matches, before trimming the list
   total: number
 }
 
-/** Minúsculas y sin acentos: "Dragón" -> "dragon". */
+/** Lowercase and without accents: "Dragón" -> "dragon". */
 export function normalize(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-// Normaliza carácter a carácter para poder volver del texto normalizado al original
-// (así el resaltado cae sobre las letras reales aunque haya acentos).
+// Normalizes character by character so positions in the normalized text map back to the original
+// (so the highlight falls on the real letters even when there are accents).
 function normalizeWithMap(text: string): { norm: string, map: number[] } {
   let norm = ''
   const map: number[] = []
@@ -39,8 +39,8 @@ function normalizeWithMap(text: string): { norm: string, map: number[] } {
 }
 
 /**
- * Filtra por subcadena sin distinguir mayúsculas ni acentos. Los que empiezan
- * por la consulta van primero; dentro de cada grupo se conserva el orden original.
+ * Filters by substring, ignoring case and accents. Options that start with
+ * the query come first; within each group the original order is kept.
  */
 export function searchOptions<T extends SearchOption>(options: readonly T[], query: string, limit = 50): SearchResult<T> {
   const q = normalize(query.trim())
@@ -60,7 +60,7 @@ export function searchOptions<T extends SearchOption>(options: readonly T[], que
   return { matches: all.slice(0, limit), total: all.length }
 }
 
-/** Parte la etiqueta en antes / coincidencia / después para resaltarla. */
+/** Splits the label into before / match / after, to highlight it. */
 export function splitLabel(label: string, range: [number, number] | null): [string, string, string] {
   if (!range) return [label, '', '']
   return [label.slice(0, range[0]), label.slice(range[0], range[1]), label.slice(range[1])]

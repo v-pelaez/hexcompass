@@ -2,11 +2,7 @@
 
 Free, static and bilingual (English/Spanish) tools for tabletop RPG game masters: generators, calculators and system profiles, driven by open data files that anyone can contribute to.
 
-<!-- Demo en vivo: PENDIENTE (añadir enlace en el lanzamiento) -->
-**Live demo:** _coming soon_
-
-<!-- GIF: PENDIENTE (añadir captura animada en el lanzamiento) -->
-_Demo GIF coming soon._
+**Live demo:** [https://vpelaez.com/hexcompass/](https://vpelaez.com/hexcompass/)
 
 ## Stack
 

@@ -4,17 +4,17 @@ import { plannedTools } from '~/utils/plannedTools'
 
 const props = defineProps<{
   title: string
-  // Id de la herramienta en plannedTools: de ahí salen el icono y la audiencia
+  // Tool id in plannedTools: the icon and the audience come from there
   toolId: string
   lead: string
-  // Clave i18n de la audiencia para la ruta de navegación ("nav.players" | "nav.gms")
+  // i18n key of the audience for the breadcrumb ("nav.players" | "nav.gms")
   audienceKey: string
-  // Selector de sistema (solo herramientas de perfil) y atribución SRD del sistema activo
+  // System selector (profile tools only) and attribution of the active system
   systems?: readonly SystemSummary[]
   systemId?: string
-  // Mensaje de error de importación (ya localizado)
+  // Import error message (already localized)
   importError?: string | null
-  // Nombre localizado de lo que se restablece, para la confirmación
+  // Localized name of what gets reset, for the confirmation
   resetLabel?: string
 }>()
 
@@ -36,17 +36,22 @@ const planned = computed(() => plannedTools.find(item => item.id === props.toolI
 const activeSystem = computed(() => props.systems?.find(item => item.id === props.systemId))
 const attribution = computed(() => {
   const info = activeSystem.value?.attribution
-  return info ? { ...info, text: (locale.value === 'es' ? info.text.es : undefined) ?? info.text.en } : undefined
+  return info ? { ...info, text: (locale.value === 'es' ? info.text?.es : undefined) ?? info.text?.en } : undefined
 })
 const separator = '›'
-const attributionLine = computed(() => attribution.value ? ` · ${attribution.value.license}. ${attribution.value.text}` : '')
+// Project profiles have no notice text: the line is just the source and the license
+const attributionLine = computed(() => {
+  if (!attribution.value) return ''
+  const { license, text } = attribution.value
+  return text ? ` · ${license}. ${text}` : ` · ${license}`
+})
 const systemName = (item: SystemSummary) => (locale.value === 'es' ? item.names.es : undefined) ?? item.names.en
 
 function onFile(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (file) emit('import', file)
-  // Permite volver a elegir el mismo archivo
+  // Allows picking the same file again
   input.value = ''
 }
 
@@ -152,7 +157,7 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
     </div>
 
     <p v-if="attribution" class="mt-6 text-sm text-muted" data-testid="attribution">
-      <a :href="attribution.url" rel="noopener" class="underline">{{ attribution.source }}</a>{{ attributionLine }}
+      <a v-if="attribution.url" :href="attribution.url" rel="noopener" class="underline">{{ attribution.source }}</a><span v-else>{{ attribution.source }}</span>{{ attributionLine }}
     </p>
   </main>
 </template>

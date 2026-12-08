@@ -6,7 +6,7 @@ const props = defineProps<{ tool: PlannedTool }>()
 
 const { t, locale } = useI18n()
 
-// Solo es enlace si la herramienta está disponible y tiene ruta en este idioma
+// It is only a link if the tool is available and has a route in this language
 const path = computed(() => (props.tool.available ? plannedToolPath(props.tool, locale.value) : undefined))
 </script>
 

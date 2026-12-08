@@ -3,11 +3,11 @@ import type { IconName } from '~/utils/icons'
 import type { ToolFilterValue } from '~/utils/plannedTools'
 
 defineProps<{
-  // Número de herramientas de cada filtro
+  // Number of tools for each filter
   counts: Record<ToolFilterValue, number>
 }>()
 
-// Filtro activo; no se guarda: la home siempre arranca en "Todas"
+// Active filter; not saved: the home page always starts on "All"
 const model = defineModel<ToolFilterValue>({ required: true })
 
 const { t } = useI18n()

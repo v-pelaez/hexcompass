@@ -3,32 +3,32 @@ import type { EncounterRules } from '../validation/index.ts'
 export type { EncounterRules }
 
 export interface PartyGroup { level: number, count: number }
-// Un enemigo: por CR (tabla de XP del perfil) o con XP propia; `xp` manda sobre `cr`
+// An enemy: by CR (the profile's XP table) or with its own XP; `xp` takes precedence over `cr`
 export interface EnemyGroup { cr?: string, xp?: number, count: number }
 
 export interface BandThreshold { id: string, value: number }
 
 export interface EncounterResult {
-  // 'none' = grupo vacío o sin enemigos: no hay nada que evaluar
+  // 'none' = empty party or no enemies: there is nothing to evaluate
   status: 'none' | 'evaluated'
   model: EncounterRules['model']
   totalXp: number
-  // XP ajustada: con multiplicador en 2014; igual que la total en 2024
+  // Adjusted XP: with multiplier in 2014; same as the total in 2024
   adjustedXp: number
-  // Multiplicador aplicado (siempre 1 en 2024 y en el resultado 'none')
+  // Multiplier applied (always 1 in 2024 and in the 'none' result)
   multiplier: number
-  // Umbrales o presupuestos del grupo por dificultad, de menor a mayor
+  // Party thresholds or budgets per difficulty, lowest to highest
   thresholds: BandThreshold[]
-  // Mayor dificultad alcanzada; null si no se alcanza la más baja
+  // Highest difficulty reached; null if the lowest is not reached
   band: string | null
   belowLowest: boolean
-  // Se supera la dificultad más alta (no hay siguiente)
+  // The highest difficulty is exceeded (there is no next one)
   aboveHighest: boolean
-  // Siguiente dificultad y XP (ajustada) que falta para alcanzarla
+  // Next difficulty and the (adjusted) XP missing to reach it
   next: { id: string, xpNeeded: number } | null
 }
 
-// Guarda de exhaustividad: un modelo nuevo es error de tipos hasta que se trate
+// Exhaustiveness guard: a new model is a type error until it is handled
 function assertNever(value: never): never {
   throw new Error(`Unhandled model: ${JSON.stringify(value)}`)
 }
@@ -37,7 +37,7 @@ function validCount(count: number): number {
   return Number.isFinite(count) && count > 0 ? Math.floor(count) : 0
 }
 
-// Nivel acotado al rango de la tabla (claves numéricas de nivel)
+// Level clamped to the table's range (numeric level keys)
 function clampLevel(table: Record<string, unknown>, level: number): string {
   const levels = Object.keys(table).map(Number).sort((a, b) => a - b)
   const min = levels[0] ?? 1
@@ -57,10 +57,16 @@ function partyThresholds(
   }))
 }
 
-// XP de un enemigo; undefined si no se puede resolver (CR desconocido o XP inválida)
+// XP the profile gives to a CR; undefined if it does not list it.
+// A CR is user text, so names of object members such as "toString" must not match
+export function xpOfCr(xpByCr: Readonly<Record<string, number>>, cr: string): number | undefined {
+  return Object.hasOwn(xpByCr, cr) ? xpByCr[cr] : undefined
+}
+
+// XP of one enemy; undefined if it cannot be resolved (unknown CR or invalid XP)
 function enemyXp(xpByCr: Record<string, number>, enemy: EnemyGroup): number | undefined {
   if (enemy.xp !== undefined) return Number.isFinite(enemy.xp) && enemy.xp >= 0 ? enemy.xp : undefined
-  return enemy.cr === undefined ? undefined : xpByCr[enemy.cr]
+  return enemy.cr === undefined ? undefined : xpOfCr(xpByCr, enemy.cr)
 }
 
 function multiplierFor(rules: Extract<EncounterRules, { model: 'xp-thresholds-multiplier' }>, enemies: number, partySize: number): number {

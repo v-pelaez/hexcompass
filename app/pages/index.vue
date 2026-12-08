@@ -2,7 +2,7 @@
 const { t, locale } = useI18n()
 
 usePageSeo({ titleKey: 'home.title', descriptionKey: 'home.lead' })
-// El WebSite JSON-LD (nombre y URL desde site.config) lo emite nuxt-schema-org en cada página, portada incluida
+// nuxt-schema-org emits the WebSite JSON-LD (name and URL from site.config) on every page, including the home page
 
 const kicker = [
   { key: 'free', icon: 'heart' },
@@ -10,7 +10,7 @@ const kicker = [
   { key: 'any', icon: 'hexagon' },
 ] as const
 
-// Filtro de la rejilla: no se guarda, siempre arranca en "Todas"
+// Grid filter: not saved, always starts on "All"
 const filter = ref<ToolFilterValue>('all')
 const visibleTools = computed(() => toolsFor(filter.value))
 const counts = { all: toolsFor('all').length, players: toolsFor('players').length, gms: toolsFor('gms').length }

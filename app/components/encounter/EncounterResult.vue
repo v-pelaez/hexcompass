@@ -4,13 +4,13 @@ import type { IconName } from '~/utils/icons'
 
 const props = defineProps<{
   result: EncounterResult
-  // Etiquetas localizadas por id de dificultad
+  // Localized labels by difficulty id
   labels: Record<string, string>
 }>()
 const { t, n } = useI18n()
 
-// Icono y color por banda: 2014 (easy..deadly) y 2024 (low..high, reutiliza las bandas 1-3).
-// Las clases van escritas enteras para que Tailwind las detecte
+// Icon and color per band: 2014 (easy..deadly) and 2024 (low..high, reuses bands 1-3).
+// Class names are written in full so that Tailwind detects them
 interface BandStyle { icon: IconName, text: string, bg: string, border: string }
 const band1: BandStyle = { icon: 'circle-check', text: 'text-band-1', bg: 'bg-band-1', border: 'border-band-1' }
 const band2: BandStyle = { icon: 'triangle-alert', text: 'text-band-2', bg: 'bg-band-2', border: 'border-band-2' }
@@ -20,7 +20,7 @@ const bandStyles: Record<string, BandStyle> = { easy: band1, medium: band2, hard
 const style = (id: string | null | undefined) => (id == null ? undefined : bandStyles[id])
 
 const label = (id: string) => props.labels[id] ?? id
-// Progreso hacia el siguiente umbral (de 0 al umbral, o 100 si ya no hay siguiente)
+// Progress towards the next threshold (from 0 to the threshold, or 100 if there is no next one)
 const progress = computed(() => {
   const { thresholds, adjustedXp, next } = props.result
   if (!next) return 100

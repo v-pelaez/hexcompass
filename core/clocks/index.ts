@@ -1,4 +1,4 @@
-// Relojes de progreso: lógica pura, sin Vue ni almacenamiento
+// Progress clocks: pure logic, without Vue or storage
 export const MIN_SEGMENTS = 2
 export const MAX_SEGMENTS = 12
 
@@ -13,7 +13,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-// Número de segmentos válido: entero entre 2 y 12 (los decimales se truncan)
+// Valid number of segments: integer between 2 and 12 (decimals are truncated)
 export function clampSegments(segments: number): number {
   return clamp(Number.isFinite(segments) ? Math.trunc(segments) : MIN_SEGMENTS, MIN_SEGMENTS, MAX_SEGMENTS)
 }
@@ -26,13 +26,13 @@ export function renameClock(clock: Clock, name: string): Clock {
   return { ...clock, name }
 }
 
-// Pulsar el segmento n (1..segments) rellena hasta n; pulsar el último relleno lo vacía
+// Clicking segment n (1..segments) fills up to n; clicking the last filled one empties it
 export function clickSegment(clock: Clock, n: number): Clock {
   const target = clamp(Math.trunc(n), 1, clock.segments)
   return { ...clock, filled: clock.filled === target ? target - 1 : target }
 }
 
-// Suma o resta segmentos rellenos (botones +/-), sin salir de 0..segments
+// Adds or removes filled segments (+/- buttons), staying within 0..segments
 export function stepClock(clock: Clock, delta: number): Clock {
   return { ...clock, filled: clamp(clock.filled + delta, 0, clock.segments) }
 }
@@ -46,12 +46,12 @@ export function isComplete(clock: Clock): boolean {
   return clock.filled >= clock.segments
 }
 
-// Suma o resta a todos los relojes (avanzar/retroceder todos); los llenos o vacíos no cambian
+// Adds to or subtracts from every clock (advance/rewind all); full or empty ones do not change
 export function stepAll(clocks: readonly Clock[], delta: number): Clock[] {
   return clocks.map(clock => stepClock(clock, delta))
 }
 
-// Mueve el reloj de la posición `from` a `to` (índices base 0); fuera de rango no cambia nada
+// Moves the clock at position `from` to `to` (0-based indexes); out of range changes nothing
 export function moveClock(clocks: readonly Clock[], from: number, to: number): Clock[] {
   const last = clocks.length - 1
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from > last || to < 0 || to > last || from === to) return [...clocks]

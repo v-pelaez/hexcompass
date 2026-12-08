@@ -1,7 +1,12 @@
-// Clave de localStorage de la barra de idioma descartada
+// localStorage key of the dismissed language banner
 export const LANGUAGE_BANNER_KEY = 'language-banner-dismissed'
 
-// Clave del estado persistido de una herramienta (por sistema si es de perfil)
+// Key of a tool's persisted state (per system if profile-based)
 export function toolStateKey(toolId: string, systemId?: string): string {
   return systemId ? `tool-state:${toolId}:${systemId}` : `tool-state:${toolId}`
+}
+
+// Key of the encounter library of a system
+export function encounterLibraryKey(systemId: string): string {
+  return `library:encounter:${systemId}`
 }

@@ -15,7 +15,7 @@ const recipeTexts = (recipeId: string, fieldId: string) => {
 describe('GeneratorsPanel', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('muestra el candado abierto si el campo no está bloqueado y cerrado si lo está', async () => {
+  it('shows an open padlock if the field is unlocked and a closed one if it is locked', async () => {
     const wrapper = await mountPanel()
     await wrapper.get('[data-testid="recipe"]').setValue('tavern')
     await wrapper.get('[data-testid="roll"]').trigger('click')
@@ -29,14 +29,14 @@ describe('GeneratorsPanel', () => {
     expect(lock.find('svg').classes()).toContain('lucide-lock-open')
   })
 
-  it('las etiquetas se muestran con su nombre traducido, no con el id', async () => {
+  it('tags are shown with their translated name, not their id', async () => {
     const label = (wrapper: Awaited<ReturnType<typeof mountPanel>>) =>
       wrapper.get('[data-testid="tag-travel"]').element.closest('label')!.textContent!.trim()
     expect(label(await mountPanel())).toBe('Travel')
     expect(label(await mountPanel('es'))).toBe('Viajes')
   })
 
-  it('en español la receta, la lista suelta y el texto copiado salen en español', async () => {
+  it('in Spanish the recipe, the single list and the copied text come out in Spanish', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const wrapper = await mountPanel('es')
@@ -60,7 +60,7 @@ describe('GeneratorsPanel', () => {
     expect(writeText.mock.calls[1]![0]).toBe(`Rumores\nRumores: ${wrapper.get('[data-testid="single-value"]').text()}`)
   })
 
-  it('un resultado guardado sin es se vuelve a resolver contra los datos y sale en español', async () => {
+  it('a saved result without es is resolved again against the data and comes out in Spanish', async () => {
     const recipe = recipes.find(item => item.id === 'tavern')!
     const wrapper = await mountPanel('es')
     await wrapper.get('[data-testid="recipe"]').setValue('tavern')
@@ -77,7 +77,7 @@ describe('GeneratorsPanel', () => {
     expect(again.get('[data-testid="field-value"]').text()).toBeOneOf(recipeTexts('tavern', first.id))
   })
 
-  it('tira la receta, bloquea un campo y persiste el estado', async () => {
+  it('rolls the recipe, locks a field and persists the state', async () => {
     const wrapper = await mountPanel()
     expect(wrapper.find('[data-testid="field-row"]').exists()).toBe(false)
     await wrapper.get('[data-testid="recipe"]').setValue('tavern')
@@ -95,7 +95,7 @@ describe('GeneratorsPanel', () => {
     expect(stored.data.result.fields.length).toBeGreaterThan(0)
   })
 
-  it('copia texto plano', async () => {
+  it('copies plain text', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const wrapper = await mountPanel()
@@ -105,21 +105,21 @@ describe('GeneratorsPanel', () => {
     expect(writeText.mock.calls[0]![0]).toMatch(/^.+\n.+: .+/)
   })
 
-  it('tira una lista suelta', async () => {
+  it('rolls a single list', async () => {
     const wrapper = await mountPanel()
     await wrapper.get('[data-testid="tab-list"]').trigger('click')
     await wrapper.get('[data-testid="roll-single"]').trigger('click')
     expect(wrapper.get('[data-testid="single-value"]').text()).not.toBe('')
   })
 
-  it('el panel de ayuda está abierto por defecto y explica los tres pasos', async () => {
+  it('the help panel is open by default and explains the three steps', async () => {
     const wrapper = await mountPanel()
     const help = wrapper.get('[data-testid="how-it-works"]')
     expect(help.attributes('open')).toBeDefined()
     expect(help.findAll('li')).toHaveLength(3)
   })
 
-  it('las pestañas separan resultado completo y una lista, con flechas y estado guardado', async () => {
+  it('the tabs separate full result and single list, with arrow keys and saved state', async () => {
     const wrapper = await mountPanel()
     const recipeTab = wrapper.get('[data-testid="tab-recipe"]')
     const listTab = wrapper.get('[data-testid="tab-list"]')
@@ -134,7 +134,7 @@ describe('GeneratorsPanel', () => {
     expect((await mountPanel()).get('[data-testid="tab-list"]').attributes('aria-selected')).toBe('true')
   })
 
-  it('antes de tirar el resultado explica qué saldrá y cada control tiene ayuda', async () => {
+  it('before rolling, the result explains what will appear and every control has help', async () => {
     const wrapper = await mountPanel()
     expect(wrapper.get('[data-testid="empty-state"]').text()).toContain('You will get:')
     for (const id of ['gen-category-help', 'gen-recipe-help']) expect(wrapper.find(`#${id}`).text().length).toBeGreaterThan(10)
@@ -143,7 +143,7 @@ describe('GeneratorsPanel', () => {
     expect(wrapper.get('#gen-list-help').text().length).toBeGreaterThan(10)
   })
 
-  it('cada candado tiene un tooltip y la pantalla no usa emojis', async () => {
+  it('each padlock has a tooltip and the screen uses no emojis', async () => {
     const wrapper = await mountPanel()
     await wrapper.get('[data-testid="roll"]').trigger('click')
     expect(wrapper.findAll('[data-testid="lock-tip"]').length).toBeGreaterThan(0)
@@ -151,7 +151,7 @@ describe('GeneratorsPanel', () => {
     expect(wrapper.text()).not.toMatch(/\p{Extended_Pictographic}/u)
   })
 
-  it('la pestaña "Una lista" ofrece todas las listas aunque se haya elegido una categoría', async () => {
+  it('the "One list" tab offers every list even if a category was chosen', async () => {
     const wrapper = await mountPanel()
     await wrapper.get('[data-testid="category"]').setValue('tavern')
     await wrapper.get('[data-testid="tab-list"]').trigger('click')

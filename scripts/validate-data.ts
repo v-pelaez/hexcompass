@@ -3,8 +3,6 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { z } from 'zod'
 import {
-  bestiarySchema,
-  checkBestiaryRefs,
   checkGeneratorRefs,
   checkRecipeRefs,
   checkIdMatchesFilename,
@@ -28,7 +26,7 @@ import { buildSchemas } from './generate-schemas.ts'
 
 const defaultRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 
-// Carpeta de data/ -> esquema con el que se valida
+// data/ folder -> schema it is validated with
 const SCHEMA_BY_DIR: Record<string, z.ZodType> = {
   systems: systemProfileSchema,
   generators: generatorSchema,
@@ -36,7 +34,6 @@ const SCHEMA_BY_DIR: Record<string, z.ZodType> = {
   recipes: recipeSchema,
   pricing: pricingSchema,
   conditions: conditionSetSchema,
-  bestiary: bestiarySchema,
 }
 
 export interface ValidateOptions {
@@ -78,7 +75,7 @@ function valueAt(data: unknown, path: readonly PropertyKey[]): unknown {
   return current
 }
 
-// Convierte una incidencia de Zod en un mensaje legible
+// Turns a Zod issue into a readable message
 function zodIssues(file: string, data: unknown, error: z.ZodError): Issue[] {
   return error.issues.map((issue) => {
     const path = issue.path.length === 0 ? '$' : issue.path.map(String).join('.')
@@ -120,7 +117,7 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
   const docsByDir: Record<string, DataDoc[]> = {}
   const allDocs: DataDoc[] = []
 
-  // 1. Esquemas Zod por archivo
+  // 1. Zod schemas per file
   for (const [dir, schema] of Object.entries(SCHEMA_BY_DIR)) {
     docsByDir[dir] = []
     const dirPath = join(root, 'data', dir)
@@ -131,13 +128,13 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
       if (data === undefined) continue
       const parsed = schema.safeParse(data)
       if (!parsed.success) issues.push(...zodIssues(file, data, parsed.error))
-      // Las comprobaciones cruzadas usan el dato bruto aunque falle el esquema
+      // Cross-file checks use the raw data even if the schema fails
       docsByDir[dir].push({ file, data })
       allDocs.push({ file, data })
     }
   }
 
-  // Carpetas de data/ sin esquema asociado
+  // data/ folders without a registered schema
   const dataDir = join(root, 'data')
   if (existsSync(dataDir)) {
     for (const entry of readdirSync(dataDir, { withFileTypes: true })) {
@@ -147,22 +144,21 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
     }
   }
 
-  // 2. Identificadores únicos por tipo
+  // 2. Unique identifiers per type
   const idOf = (doc: DataDoc): { file: string; id: string }[] =>
     isRecord(doc.data) && typeof doc.data.id === 'string' ? [{ file: doc.file, id: doc.data.id }] : []
   for (const docs of Object.values(docsByDir)) issues.push(...checkUniqueIds(docs.flatMap(idOf)))
 
   issues.push(...checkIdMatchesFilename(allDocs))
 
-  // 3. Referencias a sistemas
+  // 3. References to systems
   const systemIds = (docsByDir.systems ?? []).flatMap(idOf).map((entry) => entry.id)
   issues.push(...checkSystemRefs(systemIds, allDocs))
   const generatorIds = (docsByDir.generators ?? []).flatMap(idOf).map((entry) => entry.id)
   issues.push(...checkGeneratorRefs(generatorIds, docsByDir.presets ?? []))
   issues.push(...checkRecipeRefs(generatorIds, docsByDir.recipes ?? []))
-  issues.push(...checkBestiaryRefs(docsByDir.systems ?? [], docsByDir.bestiary ?? []))
 
-  // 4. Traducciones de la interfaz
+  // 4. Interface translations
   const enFile = 'i18n/locales/en.json'
   const esFile = 'i18n/locales/es.json'
   const en = readJson(root, enFile, issues)
@@ -172,7 +168,7 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
   let belowFull = false
   if (en !== undefined && es !== undefined) {
     issues.push(...checkLocaleKeyParity(en, es, { en: enFile, es: esFile }))
-    // Cada etiqueta usada en los generadores necesita su nombre en generators.tagNames.<etiqueta>
+    // Each tag used in the generators needs its name in generators.tagNames.<tag>
     const tags = [...new Set((docsByDir.generators ?? []).flatMap(collectDocTags))].sort()
     const tagKeys = tags.map((tag) => `generators.tagNames.${tag}`)
     const enKeys = flattenKeys(en)
@@ -190,12 +186,12 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
     }
   }
 
-  // 5. Esquemas JSON generados al día
+  // 5. Generated JSON Schemas up to date
   if (options.checkSchemas) {
     for (const [name, content] of Object.entries(buildSchemas())) {
       const file = `schemas/${name}`
       const path = join(root, file)
-      // Se normalizan los saltos de línea (autocrlf en Windows)
+      // Line endings are normalized (autocrlf on Windows)
       const current = existsSync(path) ? readFileSync(path, 'utf8').replaceAll('\r\n', '\n') : undefined
       if (current !== content) {
         issues.push({ file, path: '$', message: 'generated JSON Schema is stale; run "npm run schemas"' })
@@ -204,7 +200,7 @@ export function validateData(options: ValidateOptions = {}): ValidateResult {
   }
 
   const errors = issues.map(formatIssue)
-  // En modo estricto, cualquier idioma por debajo del 100 % es un error
+  // In strict mode, any language below 100% is an error
   if (options.strict && belowFull) {
     errors.push(...warnings.map((w) => `${w} (strict mode)`))
     warnings.length = 0

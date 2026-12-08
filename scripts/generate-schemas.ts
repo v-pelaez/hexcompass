@@ -2,9 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
-import { bestiarySchema, conditionSetSchema, generatorSchema, presetSchema, pricingSchema, recipeSchema, systemProfileSchema } from '../core/validation/schemas/index.ts'
+import { conditionSetSchema, generatorSchema, presetSchema, pricingSchema, recipeSchema, systemProfileSchema } from '../core/validation/schemas/index.ts'
 
-// Genera schemas/*.schema.json a partir de los esquemas Zod
+// Generates schemas/*.schema.json from the Zod schemas
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = join(root, 'schemas')
 
@@ -15,10 +15,9 @@ const targets = {
   recipe: recipeSchema,
   pricing: pricingSchema,
   condition: conditionSetSchema,
-  bestiary: bestiarySchema,
 } as const
 
-// Devuelve el contenido de cada archivo (nombre -> texto) sin escribir nada
+// Returns the content of each file (name -> text) without writing anything
 export function buildSchemas(): Record<string, string> {
   const files: Record<string, string> = {}
   for (const [name, schema] of Object.entries(targets)) {
@@ -27,7 +26,7 @@ export function buildSchemas(): Record<string, string> {
   return files
 }
 
-// Solo escribe al ejecutarse directamente, no al importarse desde validate-data
+// Only writes when run directly, not when imported from validate-data
 if (import.meta.main) {
   mkdirSync(outDir, { recursive: true })
   for (const [file, content] of Object.entries(buildSchemas())) {

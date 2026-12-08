@@ -9,36 +9,36 @@ const options = [
 ]
 
 describe('normalize', () => {
-  it('quita acentos y pasa a minúsculas', () => {
+  it('removes accents and lowercases', () => {
     expect(normalize('Dragón ÑANDÚ')).toBe('dragon nandu')
   })
 })
 
 describe('searchOptions', () => {
-  it('ignora mayúsculas y acentos', () => {
+  it('ignores case and accents', () => {
     expect(searchOptions(options, 'DRAGON').matches.map(m => m.option.id)).toEqual(['b', 'd', 'a'])
     expect(searchOptions(options, 'dragón').total).toBe(3)
   })
 
-  it('pone primero los que empiezan por la consulta y conserva el orden', () => {
+  it('puts options starting with the query first and keeps the order', () => {
     expect(searchOptions(options, 'dra').matches.map(m => m.option.id)).toEqual(['b', 'd', 'a'])
   })
 
-  it('una consulta vacía devuelve todo', () => {
+  it('an empty query returns everything', () => {
     expect(searchOptions(options, '  ').total).toBe(4)
   })
 
-  it('recorta la lista pero cuenta el total', () => {
+  it('trims the list but counts the total', () => {
     const result = searchOptions(options, 'o', 2)
     expect(result.matches).toHaveLength(2)
     expect(result.total).toBe(4)
   })
 
-  it('sin coincidencias devuelve vacío', () => {
+  it('returns nothing without matches', () => {
     expect(searchOptions(options, 'zzz')).toEqual({ matches: [], total: 0 })
   })
 
-  it('el rango cae sobre la etiqueta original con acentos', () => {
+  it('the range falls on the original accented label', () => {
     const [match] = searchOptions(options, 'rojo').matches
     expect(splitLabel(match!.option.label, match!.range)).toEqual(['Dragón ', 'rojo', ''])
     const [accent] = searchOptions(options, 'on r').matches

@@ -1,4 +1,4 @@
-// Única lista de herramientas: la usan la home, los desplegables y la hoja del menú
+// The single list of tools: used by the home page, the dropdowns and the menu sheet
 import { STANDALONE_TOOLS, TOOLS } from '~~/core/routes/tools'
 
 import type { IconName } from '~/utils/icons'
@@ -6,23 +6,23 @@ import type { IconName } from '~/utils/icons'
 export type ToolAudience = 'players' | 'gms' | 'both'
 export type ToolFilterValue = 'all' | 'players' | 'gms'
 
-// Enlace de una herramienta: de perfil (por sistema) o suelta
+// Link of a tool: profile-based (per system) or standalone
 export type ToolTarget = { kind: 'profile', toolId: string } | { kind: 'standalone', toolId: string }
 
 export interface PlannedTool {
   id: string
   audience: ToolAudience
   icon: IconName
-  // Claves i18n del nombre y de la descripción de una línea
+  // i18n keys of the name and of the one-line description
   nameKey: string
   descriptionKey: string
   target: ToolTarget
-  // Cada ticket de herramienta activa la suya cuando existe su página
+  // Each tool is switched on once its page exists
   available: boolean
 }
 
-// Sistema al que enlazan las herramientas de perfil desde la home y los menús
-export const DEFAULT_SYSTEM_ID = 'dnd5e-2024'
+// System that profile tools link to from the home page and the menus
+export const DEFAULT_SYSTEM_ID = '5e-2024'
 
 function tool(id: string, audience: ToolAudience, icon: IconName, target: ToolTarget, available = false): PlannedTool {
   return { id, audience, icon, nameKey: `tools.${id}.name`, descriptionKey: `tools.${id}.description`, target, available }
@@ -40,13 +40,13 @@ export const plannedTools: readonly PlannedTool[] = [
   tool('progressClocks', 'gms', 'clocks', { kind: 'standalone', toolId: 'clocks' }, true),
 ]
 
-// Todas las herramientas, o las de una audiencia más las de ambas
+// All tools, or those for one audience plus those for both
 export function toolsFor(filter: ToolFilterValue): PlannedTool[] {
   if (filter === 'all') return [...plannedTools]
   return plannedTools.filter(item => item.audience === filter || item.audience === 'both')
 }
 
-// Ruta de la herramienta en un idioma (el inglés sin prefijo); undefined si no hay slug
+// Path of the tool in a language (English without prefix); undefined if there is no slug
 export function plannedToolPath(item: PlannedTool, locale: string): string | undefined {
   const lang = locale === 'es' ? 'es' : 'en'
   const prefix = lang === 'en' ? '' : `/${lang}`

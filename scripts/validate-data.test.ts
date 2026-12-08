@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { validateData } from './validate-data.ts'
 
-// Cada test trabaja sobre una copia del repo real (data, locales y schemas)
+// Each test works on a copy of the real repo (data, locales and schemas)
 let root = ''
 
 beforeEach(() => {
@@ -22,13 +22,13 @@ function edit(file: string, change: (json: Record<string, unknown>) => void): vo
 }
 
 describe('validateData', () => {
-  it('los datos reales son válidos', () => {
+  it('the real data is valid', () => {
     const result = validateData({ root, strict: true, checkSchemas: true })
     expect(result.errors).toEqual([])
     expect(result.exitCode).toBe(0)
   })
 
-  it('falla con un archivo de precios inválido', () => {
+  it('fails with an invalid pricing file', () => {
     edit('data/pricing/standard.json', (j) => {
       ;((j.groups as Record<string, unknown>[])[0] as Record<string, unknown>).default = "nowhere"
     })
@@ -37,32 +37,46 @@ describe('validateData', () => {
     expect(result.errors).toContain('data/pricing/standard.json › groups.0.default: default "nowhere" is not one of the group options')
   })
 
-  it('falla con un campo obligatorio ausente', () => {
+  it('fails with a missing required field', () => {
     edit('data/presets/classic-fantasy.json', (j) => delete j.systemId)
     const result = validateData({ root })
     expect(result.exitCode).toBe(1)
     expect(result.errors).toContain('data/presets/classic-fantasy.json › systemId: required field is missing')
   })
 
-  it('falla con un tipo incorrecto', () => {
-    edit('data/systems/dnd5e-2014.json', (j) => {
+  it('fails with a wrong type', () => {
+    edit('data/systems/5e-2014.json', (j) => {
       ;(j.pointBuy as Record<string, unknown>).costTable = [1, 2]
     })
     const result = validateData({ root })
     expect(result.exitCode).toBe(1)
-    expect(result.errors).toContain('data/systems/dnd5e-2014.json › pointBuy.costTable: expected an object, got a list')
+    expect(result.errors).toContain('data/systems/5e-2014.json › pointBuy.costTable: expected an object, got a list')
   })
 
-  it('falla con un id repetido', () => {
+  it('fails with a system profile without attribution', () => {
+    edit('data/systems/agnostic.json', (j) => delete j.attribution)
+    const result = validateData({ root })
+    expect(result.exitCode).toBe(1)
+    expect(result.errors).toContain('data/systems/agnostic.json › attribution: required field is missing')
+  })
+
+  it('names the file and the field missing from a third-party attribution', () => {
+    edit('data/systems/5e-2014.json', (j) => delete (j.attribution as Record<string, unknown>).url)
+    const result = validateData({ root })
+    expect(result.exitCode).toBe(1)
+    expect(result.errors).toContain('data/systems/5e-2014.json › attribution.url: attribution.url is required when attribution.source is not "HexCompass"')
+  })
+
+  it('fails with a repeated id', () => {
     edit('data/systems/agnostic.json', (j) => {
-      j.id = 'dnd5e-2014'
+      j.id = '5e-2014'
     })
     const result = validateData({ root })
     expect(result.exitCode).toBe(1)
-    expect(result.errors.some((e) => e.startsWith('data/systems/dnd5e-2014.json › id: duplicate id "dnd5e-2014"'))).toBe(true)
+    expect(result.errors.some((e) => e.startsWith('data/systems/agnostic.json › id: duplicate id "5e-2014"'))).toBe(true)
   })
 
-  it('falla con un sistema desconocido', () => {
+  it('fails with an unknown system', () => {
     edit('data/presets/classic-fantasy.json', (j) => {
       j.systemId = 'no-such-system'
     })
@@ -71,7 +85,7 @@ describe('validateData', () => {
     expect(result.errors).toContain('data/presets/classic-fantasy.json › systemId: unknown system "no-such-system"')
   })
 
-  it('reporta claves de en y es que no coinciden', () => {
+  it('reports en and es keys that do not match', () => {
     edit('i18n/locales/es.json', (j) => {
       delete (j.nav as Record<string, unknown>).home
       ;(j.nav as Record<string, unknown>).extra = 'Extra'
@@ -82,7 +96,7 @@ describe('validateData', () => {
     expect(result.errors).toContain('i18n/locales/en.json › nav.extra: key exists in es.json but is missing here')
   })
 
-  describe('cobertura de traducciones', () => {
+  describe('translation coverage', () => {
     beforeEach(() => {
       edit('data/generators/tavern-names.json', (j) => {
         const entries = j.entries as { text: Record<string, string> }[]
@@ -90,7 +104,7 @@ describe('validateData', () => {
       })
     })
 
-    it('el español ausente es un aviso con cobertura por idioma', () => {
+    it('missing Spanish is a warning with coverage per language', () => {
       const result = validateData({ root })
       expect(result.exitCode).toBe(0)
       expect(result.warnings).toContain('data/generators/tavern-names.json › entries.0.text: missing es translation')
@@ -98,7 +112,7 @@ describe('validateData', () => {
       expect(result.info.some((l) => l.startsWith('coverage es:') && !l.includes('100.0%'))).toBe(true)
     })
 
-    it('--strict convierte el aviso en error', () => {
+    it('--strict turns the warning into an error', () => {
       const result = validateData({ root, strict: true })
       expect(result.exitCode).toBe(1)
       expect(result.warnings).toEqual([])
@@ -106,7 +120,7 @@ describe('validateData', () => {
     })
   })
 
-  describe('nombres de etiquetas', () => {
+  describe('tag names', () => {
     const tag = 'brand-new'
     beforeEach(() => {
       edit('data/generators/tavern-names.json', (j) => {
@@ -115,25 +129,25 @@ describe('validateData', () => {
       })
     })
 
-    it('una etiqueta sin nombre en inglés es un error', () => {
+    it('a tag without an English name is an error', () => {
       const result = validateData({ root })
       expect(result.exitCode).toBe(1)
       expect(result.errors.some((e) => e.startsWith(`i18n/locales/en.json › generators.tagNames.${tag}:`))).toBe(true)
     })
 
-    it('con nombre en inglés pero sin español avisa y cuenta en la cobertura', () => {
+    it('with an English name but no Spanish one it warns and counts in coverage', () => {
       const withEnglish = (j: Record<string, unknown>) => {
         ;((j.generators as Record<string, unknown>).tagNames as Record<string, string>)[tag] = 'Brand new'
       }
       edit('i18n/locales/en.json', withEnglish)
       const result = validateData({ root })
-      expect(result.errors.some((e) => e.includes('generators.tagNames.brand-new'))).toBe(true) // paridad en/es
+      expect(result.errors.some((e) => e.includes('generators.tagNames.brand-new'))).toBe(true) // en/es parity
       expect(result.warnings).toContain(`i18n/locales/es.json › generators.tagNames.${tag}: missing es translation`)
       expect(result.info.some((l) => l.startsWith('coverage es:') && !l.includes('100.0%'))).toBe(true)
     })
   })
 
-  it('--check-schemas detecta schemas desactualizados', () => {
+  it('--check-schemas detects stale schemas', () => {
     writeFileSync(join(root, 'schemas/preset.schema.json'), '{}\n')
     expect(validateData({ root }).exitCode).toBe(0)
     const result = validateData({ root, checkSchemas: true })

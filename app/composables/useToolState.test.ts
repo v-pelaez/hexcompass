@@ -4,7 +4,7 @@ import { useToolState } from './useToolState'
 
 const schema = z.object({ count: z.number() })
 const options = { defaults: () => ({ count: 0 }), schema, label: 'counters' }
-const KEY = 'tool-state:demo:dnd5e-2024'
+const KEY = 'tool-state:demo:5e-2024'
 
 function file(content: string): Blob {
   return new Blob([content], { type: 'application/json' })
@@ -14,27 +14,27 @@ describe('useToolState', () => {
   beforeEach(() => window.localStorage.clear())
   afterEach(() => vi.restoreAllMocks())
 
-  it('persiste { version, data } y lo recupera', async () => {
-    const state = useToolState('demo', 'dnd5e-2024', options)
+  it('persists { version, data } and restores it', async () => {
+    const state = useToolState('demo', '5e-2024', options)
     state.data.value.count = 5
     await nextTick()
     expect(JSON.parse(window.localStorage.getItem(KEY) as string)).toEqual({ version: 1, data: { count: 5 } })
-    expect(useToolState('demo', 'dnd5e-2024', options).data.value).toEqual({ count: 5 })
+    expect(useToolState('demo', '5e-2024', options).data.value).toEqual({ count: 5 })
   })
 
-  it('importa un archivo válido y lo guarda', async () => {
-    const state = useToolState('demo', 'dnd5e-2024', options)
+  it('imports a valid file and saves it', async () => {
+    const state = useToolState('demo', '5e-2024', options)
     expect(await state.importJson(file('{"version":1,"data":{"count":9}}'))).toEqual({ ok: true })
     expect(state.data.value).toEqual({ count: 9 })
     expect(JSON.parse(window.localStorage.getItem(KEY) as string).data).toEqual({ count: 9 })
   })
 
-  it('una importación inválida devuelve error localizado y no toca el estado', async () => {
-    const state = useToolState('demo', 'dnd5e-2024', options)
+  it('an invalid import returns a localized error and leaves the state untouched', async () => {
+    const state = useToolState('demo', '5e-2024', options)
     state.data.value.count = 3
     await nextTick()
     const before = window.localStorage.getItem(KEY)
-    for (const bad of ['no es json', '{"version":2,"data":{"count":1}}', '{"version":1,"data":{"count":"x"}}']) {
+    for (const bad of ['not json', '{"version":2,"data":{"count":1}}', '{"version":1,"data":{"count":"x"}}']) {
       const result = await state.importJson(file(bad))
       expect(result).toEqual({ ok: false, error: expect.stringContaining('counters') })
     }
@@ -43,8 +43,8 @@ describe('useToolState', () => {
     expect(state.importError.value).toContain('unchanged')
   })
 
-  it('reset restaura los valores por defecto', async () => {
-    const state = useToolState('demo', 'dnd5e-2024', options)
+  it('reset restores the default values', async () => {
+    const state = useToolState('demo', '5e-2024', options)
     state.data.value.count = 4
     state.reset()
     await nextTick()
@@ -52,7 +52,7 @@ describe('useToolState', () => {
     expect(JSON.parse(window.localStorage.getItem(KEY) as string).data).toEqual({ count: 0 })
   })
 
-  it('funciona cuando localStorage lanza', async () => {
+  it('works when localStorage throws', async () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied') })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('denied') })
     vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => { throw new Error('denied') })
@@ -64,11 +64,11 @@ describe('useToolState', () => {
     expect(state.data.value).toEqual({ count: 0 })
   })
 
-  it('exportJson descarga un archivo', () => {
+  it('exportJson downloads a file', () => {
     const createObjectURL = vi.fn(() => 'blob:x')
     Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    useToolState('demo', 'dnd5e-2024', options).exportJson()
+    useToolState('demo', '5e-2024', options).exportJson()
     expect(createObjectURL).toHaveBeenCalled()
     expect(click).toHaveBeenCalled()
   })

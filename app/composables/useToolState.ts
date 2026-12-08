@@ -2,13 +2,13 @@ import type { ZodType } from 'zod'
 import { toolStateKey } from '~/utils/storageKeys'
 
 export interface ToolStateOptions<T> {
-  // Estado inicial y al restablecer
+  // Initial state, also used on reset
   defaults: () => T
-  // Valida los datos importados y los leídos de localStorage
+  // Validates imported data and data read from localStorage
   schema: ZodType<T>
-  // Versión del formato guardado; un archivo de otra versión se rechaza
+  // Version of the saved format; a file with another version is rejected
   version?: number
-  // Nombre localizado de lo que se pierde al fallar la importación ("Your current … are unchanged")
+  // Localized name of what is affected when an import fails ("Your current … are unchanged")
   label?: string
 }
 
@@ -16,7 +16,8 @@ export type ImportResult = { ok: true } | { ok: false, error: string }
 
 interface Envelope { version: number, data: unknown }
 
-function readStorage(key: string): string | null {
+// Storage and download helpers, shared with the other persisted stores
+export function readStorage(key: string): string | null {
   try {
     return window.localStorage.getItem(key)
   } catch {
@@ -24,16 +25,32 @@ function readStorage(key: string): string | null {
   }
 }
 
-function writeStorage(key: string, value: string | null): void {
+export function writeStorage(key: string, value: string | null): void {
   try {
     if (value === null) window.localStorage.removeItem(key)
     else window.localStorage.setItem(key, value)
   } catch {
-    // Sin almacenamiento: la herramienta sigue funcionando sin persistir
+    // No storage: the tool keeps working without persisting
   }
 }
 
-// Estado persistido de una herramienta: { version, data } en localStorage, exportable e importable
+export function downloadJson(filename: string, content: string): void {
+  try {
+    const blob = new Blob([content], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  } catch {
+    // Download unavailable: nothing to do
+  }
+}
+
+// Persisted state of a tool: { version, data } in localStorage, exportable and importable
 export function useToolState<T>(toolId: string, systemId: string | undefined, options: ToolStateOptions<T>) {
   const { t } = useNuxtApp().$i18n
   const key = toolStateKey(toolId, systemId)
@@ -42,7 +59,7 @@ export function useToolState<T>(toolId: string, systemId: string | undefined, op
   const importError = ref<string | null>(null)
   let hydrated = false
 
-  // Interpreta un { version, data } validando con el esquema; undefined si no es válido
+  // Parses a { version, data } object, validating with the schema; undefined if not valid
   function parse(text: string): T | undefined {
     try {
       const envelope = JSON.parse(text) as Envelope | null
@@ -62,7 +79,7 @@ export function useToolState<T>(toolId: string, systemId: string | undefined, op
     if (hydrated) writeStorage(key, serialize())
   }
 
-  // El almacenamiento solo existe en el cliente: se hidrata al montar para no romper la hidratación
+  // Storage only exists on the client: hydrate on mount so as not to break hydration
   function hydrate() {
     const stored = readStorage(key)
     const parsed = stored === null ? undefined : parse(stored)
@@ -77,22 +94,10 @@ export function useToolState<T>(toolId: string, systemId: string | undefined, op
   watch(data, persist, { deep: true })
 
   function exportJson(): void {
-    try {
-      const blob = new Blob([serialize()], { type: 'application/json' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${toolId}${systemId ? `-${systemId}` : ''}.json`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
-    } catch {
-      // Sin descarga disponible: no hay nada que hacer
-    }
+    downloadJson(`${toolId}${systemId ? `-${systemId}` : ''}.json`, serialize())
   }
 
-  // Valida el archivo antes de tocar el estado; si falla devuelve el error localizado y no cambia nada
+  // Validates the file before touching the state; on failure returns the localized error and changes nothing
   async function importJson(file: Blob): Promise<ImportResult> {
     let parsed: T | undefined
     try {

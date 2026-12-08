@@ -3,7 +3,7 @@ import { MAX_SEGMENTS, MIN_SEGMENTS, type Clock } from '~~/core/clocks'
 
 export const PRESETS = [4, 6, 8] as const
 
-// Los relojes importados se normalizan: filled nunca supera segments
+// Imported clocks are normalized: filled never exceeds segments
 export const clockSchema = z.object({
   id: z.string().min(1),
   name: z.string(),
@@ -21,7 +21,7 @@ export function newClockId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 }
 
-// Trazado de un segmento del reloj (sector circular) entre dos ángulos, en grados desde las 12 en punto
+// Path of one clock segment (circular sector) between two angles, in degrees from 12 o'clock
 export function segmentPath(index: number, segments: number, radius = 46, center = 50): string {
   const gap = segments > 1 ? 2 : 0
   const size = 360 / segments
