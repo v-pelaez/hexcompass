@@ -1,0 +1,12 @@
+# Applies to the site image build (docker/site.Dockerfile). Patterns are relative to
+# the build context, so `**/` is needed to match at every depth.
+#
+# Environment files and git metadata must never end up in the image. The staging
+# directory should not contain them in the first place; this is the second barrier,
+# and scripts/verify-site-image.sh is the third.
+**/.env*
+**/.git
+**/.gitmodules
+**/node_modules
+
+# Hidden files are otherwise kept on purpose: the site may serve `.well-known/`

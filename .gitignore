@@ -52,3 +52,6 @@ __screenshots__/
 
 # Local link to the planning app; never committed
 agora.json
+
+# Staging directory of the site image build
+/image-context
