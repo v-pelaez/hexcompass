@@ -36,6 +36,18 @@ npm run dev
 | `npm run generate` | Builds the static site |
 | `npm run preview` | Previews the generated site |
 
+## Published image
+
+Every push to `main` that passes the checks publishes the generated site as an image, `ghcr.io/v-pelaez/hexcompass-site:sha-<full commit sha>`. It is built `FROM scratch` and only holds the site under `/site/` (including `version.json` with the commit it was built from); it has no command and is meant to be unpacked, not run. The workflow checks that it has no symlinks, `.env*` files or git metadata before pushing it.
+
+Tags can be moved, so use the digest. The image comes with a build provenance attestation stored in the registry, which names the repository and the commit:
+
+```bash
+gh attestation verify oci://ghcr.io/v-pelaez/hexcompass-site@<digest> --repo v-pelaez/hexcompass
+```
+
+A package published for the first time is private; the repository owner makes it public in the package settings on GitHub.
+
 ## Contributing
 
 Most contributions are JSON files in `data/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
