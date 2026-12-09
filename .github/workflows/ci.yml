@@ -43,3 +43,11 @@ jobs:
 
       - name: Generate static site
         run: npm run generate
+
+      # Builds the site image without publishing it, so that a broken Dockerfile or a
+      # symlink or secret in the site shows up before the merge, not on main
+      - name: Build and check the site image
+        run: |
+          bash scripts/stage-site-image.sh .output/public "$GITHUB_SHA" image-context
+          docker build -f docker/site.Dockerfile --build-arg COMMIT="$GITHUB_SHA" -t hexcompass-site:ci image-context
+          bash scripts/verify-site-image.sh hexcompass-site:ci "$GITHUB_SHA"
