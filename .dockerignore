@@ -1,0 +1,13 @@
+# The site image is built from a staging directory, not from the repository root, and
+# its own ignore file is docker/site.Dockerfile.dockerignore. This one only protects
+# against a build that uses the repository root as its context.
+**/.env*
+**/.git
+**/.gitmodules
+**/node_modules
+.nuxt
+.output
+.data
+.nitro
+.cache
+coverage

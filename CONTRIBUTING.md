@@ -101,7 +101,7 @@ npm run validate -- --check-schemas
 npm run generate
 ```
 
-CI runs the same commands on every pull request.
+CI runs the same commands on every pull request. It also builds the site image (without publishing it) and checks its contents, see `scripts/verify-site-image.sh`.
 
 ## Conventions
 
