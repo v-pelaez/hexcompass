@@ -1,10 +1,11 @@
-# Checks and deployment for every push to main
+# Checks and site image for every push to main. CI never reaches the server: the server
+# deploys from deploy tags signed by the owner, pulling the image published here
 name: Main
 
 on:
   push:
     branches: [main]
-  # Allows re-running it by hand, e.g. to deploy right after turning the switch on
+  # Allows re-running it by hand, e.g. to publish the image again after a failed run
   workflow_dispatch:
 
 permissions:
@@ -65,8 +66,8 @@ jobs:
   # Publishes the site as an image on GHCR, for servers that pull an exact, verified
   # artifact instead of having a build pushed to them. The image only carries the files
   # (it is never run) and gets a build provenance attestation, so that a server can
-  # check that this repository built that digest on main. It runs whether or not the
-  # push-based deploy below is turned on
+  # check that this repository built that digest on main. The server deploys only images
+  # whose attestation verifies
   publish-image:
     needs: verify
     # Only main may publish: a manual run can start from any branch or tag
@@ -149,64 +150,3 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
-
-  # Deployment to the VPS. It is off unless the repository variable HEXCOMPASS_DEPLOY
-  # is `true`; otherwise the job is skipped and the workflow stays green. Once turned on,
-  # it can be started by hand from the Actions tab without touching the code
-  deploy:
-    needs: verify
-    # Only main may be published: a manual run can start from any branch or tag, and the
-    # rsync below (with deletion) would put that unreviewed build on the live site
-    if: vars.HEXCOMPASS_DEPLOY == 'true' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment: production
-    permissions:
-      contents: read
-    # Only one deployment at a time, and one is never cut off halfway
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: site/
-
-      - name: Set up SSH
-        env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        # `tr` strips any CR that a secret pasted from Windows may carry
-        run: |
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/deploy_key
-
-      # On the server the key is restricted to its folder: the empty path after `:` is that root.
-      # No -p/-o/-g, so that files get the server's default permissions
-      - name: Upload the site
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-        run: |
-          rsync -rlz --delete-delay --delay-updates \
-            -e "ssh -p $DEPLOY_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
-            site/ "hexcompass-deploy@$DEPLOY_HOST:"
-
-      # Only a 200 will do: `-f` lets redirects through, so the status code is checked.
-      # The inner page deliberately has no trailing slash, which is the canonical form
-      - name: Smoke test
-        run: |
-          check() {
-            echo "GET $1"
-            code=$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o "${2:-/dev/null}" -w '%{http_code}' "$1")
-            echo "HTTP $code"
-            [ "$code" = 200 ]
-          }
-          check https://vpelaez.com/hexcompass/ home.html
-          check https://vpelaez.com/hexcompass/es/5e-2024/dificultad-de-encuentro
-          asset=$(grep -oE '/hexcompass/_nuxt/[A-Za-z0-9._-]+\.js' home.html | head -n 1)
-          [ -n "$asset" ] || { echo "No _nuxt JS found on the home page"; exit 1; }
-          check "https://vpelaez.com$asset"
