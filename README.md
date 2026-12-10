@@ -48,6 +48,10 @@ gh attestation verify oci://ghcr.io/v-pelaez/hexcompass-site@<digest> --repo v-p
 
 A package published for the first time is private; the repository owner makes it public in the package settings on GitHub.
 
+## Deployment
+
+CI publishes the image and nothing else: no workflow connects to the server or holds credentials for it. To deploy a commit, the owner creates a signed deploy tag (`deploy-hexcompass-*`) on a commit of `main`. The server fetches the tag, checks its signature, verifies the attestation of the image built from that commit and copies the site from it. The procedure is in the app deploy runbook of `v-pelaez/vps-infra` (`docs/runbooks/app-deploy.md`, section 9).
+
 ## Contributing
 
 Most contributions are JSON files in `data/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
