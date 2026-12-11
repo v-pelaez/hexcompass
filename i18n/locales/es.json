@@ -377,10 +377,17 @@
     "more": "Más {name}",
     "removeNamed": "Quitar {name}"
   },
+  "scaleConverter": {
+    "how": "El conversor de unidades muestra una distancia en las demás unidades mientras escribes. El conversor de cuadrícula calcula cuánto abarca un número de casillas del mapa (cuadradas o hexagonales), y cuántas casillas cubre una distancia, a partir del tamaño de una casilla.",
+    "unitTitle": "Conversor de unidades",
+    "unitSubtitle": "Una distancia en pies, metros, kilómetros o millas, mostrada en las otras tres.",
+    "gridTitle": "Conversor de cuadrícula del mapa",
+    "gridSubtitle": "Convierte casillas del mapa en distancia real, y distancia en casillas.",
+    "presetTip": "Una cuadrícula predefinida rellena el tamaño de una casilla. Las cuadradas de 5 pies y 1,5 m sirven para mapas de combate táctico; las hexagonales de 1 mi y 6 mi, para viajes por el territorio. Si cambias el tamaño o su unidad, pasa a Personalizada.",
+    "cellsTip": "Funciona en los dos sentidos, y cada campo tiene su propio resultado. Las casillas se multiplican por el tamaño de la cuadrícula y dan una distancia en la unidad de la cuadrícula. La distancia, en cualquier unidad, se convierte a la unidad de la cuadrícula y se divide por su tamaño. El resultado puede incluir fracciones de casilla."
+  },
   "converter": {
     "stateLabel": "conversor de escala",
-    "distance": "Distancia",
-    "mapScale": "Escala del mapa",
     "value": "Valor",
     "unit": "Unidad",
     "preset": "Cuadrícula predefinida",

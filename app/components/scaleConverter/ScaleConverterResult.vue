@@ -13,7 +13,7 @@ const fmt = (value: number) => new Intl.NumberFormat(locale.value, { maximumFrac
 
 <template>
   <div aria-live="polite" data-testid="result-card">
-    <h2 class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="scale" :size="18" class="shrink-0 text-accent-ink" />{{ t('converter.distance') }}</h2>
+    <h2 class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="scale" :size="18" class="shrink-0 text-accent-ink" />{{ t('scaleConverter.unitTitle') }}</h2>
     <p v-if="!conversions" class="text-muted" data-testid="result-empty">{{ t('converter.invalid') }}</p>
     <dl v-else class="grid grid-cols-2 gap-2">
       <div v-for="item in conversions" :key="item.unit">
@@ -21,7 +21,7 @@ const fmt = (value: number) => new Intl.NumberFormat(locale.value, { maximumFrac
         <dd class="text-xl font-semibold" :data-testid="`out-${item.unit}`">{{ fmt(item.value) }}</dd>
       </div>
     </dl>
-    <h2 class="mb-1 mt-4 font-semibold flex items-center gap-2"><AppIcon name="map" :size="18" class="shrink-0 text-accent-ink" />{{ t('converter.mapScale') }}</h2>
+    <h2 class="mb-1 mt-4 font-semibold flex items-center gap-2"><AppIcon name="map" :size="18" class="shrink-0 text-accent-ink" />{{ t('scaleConverter.gridTitle') }}</h2>
     <dl class="grid grid-cols-2 gap-2">
       <div>
         <dt class="text-sm text-muted">{{ t('converter.cellsToDistance', { unit: t(`converter.units.${gridUnit}`) }) }}</dt>

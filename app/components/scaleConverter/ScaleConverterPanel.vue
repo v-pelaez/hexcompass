@@ -48,6 +48,9 @@ function setGrid(key: 'gridSize' | 'gridUnit', input: string) {
 }
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3'
+// Tall enough for a help button, so inputs stay aligned across columns with and without one
+const labelRowClass = 'mb-1 flex min-h-7 items-center gap-1'
+const labelClass = 'text-sm text-muted'
 </script>
 
 <template>
@@ -67,12 +70,15 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
       <ScaleConverterResult :conversions="conversions" :distance="distance" :cells="cells" :grid-unit="data.gridUnit" />
     </template>
 
-    <form class="space-y-6" novalidate @submit.prevent>
-      <fieldset class="space-y-2">
-        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="scale" :size="18" class="shrink-0 text-accent-ink" />{{ t('converter.distance') }}</legend>
+    <HowItWorks tool-id="scaleConverter">
+      <p>{{ t('scaleConverter.how') }}</p>
+    </HowItWorks>
+
+    <form novalidate @submit.prevent>
+      <ToolSection :title="t('scaleConverter.unitTitle')" :subtitle="t('scaleConverter.unitSubtitle')" icon="scale" data-testid="unit-section">
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label for="conv-value" class="block text-sm text-muted">{{ t('converter.value') }}</label>
+            <label for="conv-value" :class="[labelRowClass, labelClass]">{{ t('converter.value') }}</label>
             <input
               id="conv-value"
               v-model="data.value"
@@ -87,86 +93,93 @@ const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3
             <p v-if="valueError" id="conv-value-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="value-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ valueError }}</p>
           </div>
           <div>
-            <label for="conv-unit" class="block text-sm text-muted">{{ t('converter.unit') }}</label>
+            <label for="conv-unit" :class="[labelRowClass, labelClass]">{{ t('converter.unit') }}</label>
             <select id="conv-unit" v-model="data.unit" :class="inputClass" data-testid="unit">
               <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
             </select>
           </div>
         </div>
-      </fieldset>
+      </ToolSection>
 
-      <fieldset class="space-y-2">
-        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="map" :size="18" class="shrink-0 text-accent-ink" />{{ t('converter.mapScale') }}</legend>
-        <div class="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label for="conv-preset" class="block text-sm text-muted">{{ t('converter.preset') }}</label>
-            <select id="conv-preset" :value="data.preset" :class="inputClass" data-testid="preset" @change="setPreset(($event.target as HTMLSelectElement).value)">
-              <option v-for="preset in GRID_PRESETS" :key="preset.id" :value="preset.id">{{ t(`converter.presets.${preset.id}`) }}</option>
-              <option value="custom">{{ t('converter.presets.custom') }}</option>
-            </select>
+      <ToolSection :title="t('scaleConverter.gridTitle')" :subtitle="t('scaleConverter.gridSubtitle')" icon="map" data-testid="grid-section">
+        <div class="space-y-3">
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <div :class="labelRowClass">
+                <label for="conv-preset" :class="labelClass">{{ t('converter.preset') }}</label>
+                <HelpTip :label="t('converter.preset')" :text="t('scaleConverter.presetTip')" align="start" data-testid="preset-help" />
+              </div>
+              <select id="conv-preset" :value="data.preset" :class="inputClass" data-testid="preset" @change="setPreset(($event.target as HTMLSelectElement).value)">
+                <option v-for="preset in GRID_PRESETS" :key="preset.id" :value="preset.id">{{ t(`converter.presets.${preset.id}`) }}</option>
+                <option value="custom">{{ t('converter.presets.custom') }}</option>
+              </select>
+            </div>
+            <div>
+              <label for="conv-grid-size" :class="[labelRowClass, labelClass]">{{ t('converter.gridSize') }}</label>
+              <input
+                id="conv-grid-size"
+                :value="data.gridSize"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                :aria-invalid="gridError ? 'true' : undefined"
+                :aria-describedby="gridError ? 'conv-grid-error' : undefined"
+                :class="inputClass"
+                data-testid="grid-size"
+                @input="setGrid('gridSize', ($event.target as HTMLInputElement).value)"
+              >
+              <p v-if="gridError" id="conv-grid-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="grid-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ gridError }}</p>
+            </div>
+            <div>
+              <label for="conv-grid-unit" :class="[labelRowClass, labelClass]">{{ t('converter.gridUnit') }}</label>
+              <select id="conv-grid-unit" :value="data.gridUnit" :class="inputClass" data-testid="grid-unit" @change="setGrid('gridUnit', ($event.target as HTMLSelectElement).value)">
+                <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label for="conv-grid-size" class="block text-sm text-muted">{{ t('converter.gridSize') }}</label>
-            <input
-              id="conv-grid-size"
-              :value="data.gridSize"
-              type="text"
-              inputmode="decimal"
-              autocomplete="off"
-              :aria-invalid="gridError ? 'true' : undefined"
-              :aria-describedby="gridError ? 'conv-grid-error' : undefined"
-              :class="inputClass"
-              data-testid="grid-size"
-              @input="setGrid('gridSize', ($event.target as HTMLInputElement).value)"
-            >
-            <p v-if="gridError" id="conv-grid-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="grid-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ gridError }}</p>
-          </div>
-          <div>
-            <label for="conv-grid-unit" class="block text-sm text-muted">{{ t('converter.gridUnit') }}</label>
-            <select id="conv-grid-unit" :value="data.gridUnit" :class="inputClass" data-testid="grid-unit" @change="setGrid('gridUnit', ($event.target as HTMLSelectElement).value)">
-              <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
-            </select>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div>
+              <div :class="labelRowClass">
+                <label for="conv-cells" :class="labelClass">{{ t('converter.cells') }}</label>
+                <HelpTip :label="t('converter.cells')" :text="t('scaleConverter.cellsTip')" align="start" data-testid="cells-help" />
+              </div>
+              <input
+                id="conv-cells"
+                v-model="data.cells"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                :aria-invalid="cellsError ? 'true' : undefined"
+                :aria-describedby="cellsError ? 'conv-cells-error' : undefined"
+                :class="inputClass"
+                data-testid="cells"
+              >
+              <p v-if="cellsError" id="conv-cells-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="cells-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ cellsError }}</p>
+            </div>
+            <div>
+              <label for="conv-distance" :class="[labelRowClass, labelClass]">{{ t('converter.distanceInput') }}</label>
+              <input
+                id="conv-distance"
+                v-model="data.distance"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                :aria-invalid="distanceError ? 'true' : undefined"
+                :aria-describedby="distanceError ? 'conv-distance-error' : undefined"
+                :class="inputClass"
+                data-testid="distance"
+              >
+              <p v-if="distanceError" id="conv-distance-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="distance-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ distanceError }}</p>
+            </div>
+            <div>
+              <label for="conv-distance-unit" :class="[labelRowClass, labelClass]">{{ t('converter.unit') }}</label>
+              <select id="conv-distance-unit" v-model="data.distanceUnit" :class="inputClass" data-testid="distance-unit">
+                <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label for="conv-cells" class="block text-sm text-muted">{{ t('converter.cells') }}</label>
-            <input
-              id="conv-cells"
-              v-model="data.cells"
-              type="text"
-              inputmode="decimal"
-              autocomplete="off"
-              :aria-invalid="cellsError ? 'true' : undefined"
-              :aria-describedby="cellsError ? 'conv-cells-error' : undefined"
-              :class="inputClass"
-              data-testid="cells"
-            >
-            <p v-if="cellsError" id="conv-cells-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="cells-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ cellsError }}</p>
-          </div>
-          <div>
-            <label for="conv-distance" class="block text-sm text-muted">{{ t('converter.distanceInput') }}</label>
-            <input
-              id="conv-distance"
-              v-model="data.distance"
-              type="text"
-              inputmode="decimal"
-              autocomplete="off"
-              :aria-invalid="distanceError ? 'true' : undefined"
-              :aria-describedby="distanceError ? 'conv-distance-error' : undefined"
-              :class="inputClass"
-              data-testid="distance"
-            >
-            <p v-if="distanceError" id="conv-distance-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="distance-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ distanceError }}</p>
-          </div>
-          <div>
-            <label for="conv-distance-unit" class="block text-sm text-muted">{{ t('converter.unit') }}</label>
-            <select id="conv-distance-unit" v-model="data.distanceUnit" :class="inputClass" data-testid="distance-unit">
-              <option v-for="unit in UNITS" :key="unit" :value="unit">{{ t(`converter.units.${unit}`) }}</option>
-            </select>
-          </div>
-        </div>
-      </fieldset>
+      </ToolSection>
     </form>
   </ToolPage>
 </template>
