@@ -86,6 +86,11 @@
   },
   "pointBuy": {
     "stateLabel": "puntuaciones de point buy",
+    "how": "Cada característica empieza en el valor mínimo. Súbela o bájala con + y −: solo puedes subir mientras los puntos que te quedan cubran el coste extra. El modificador y los puntos se actualizan al momento.",
+    "scoresHelp": "El valor de cada característica, con su modificador y lo que cuesta.",
+    "rulesHelp": "El presupuesto, los límites de valor, las características y los costes que usa la calculadora.",
+    "costTip": "Total de puntos del presupuesto que usa este valor, no solo el precio de la última subida. Gastados suma esta columna, así que subir un valor consume solo la diferencia entre los dos totales.",
+    "modifierModelTip": "Cómo un valor se convierte en el número de la columna Modificador. El estándar d20 resta 10, divide entre 2 y redondea hacia abajo (15 da +2 y 8 da -1). La tabla propia usa el número que escribas para cada valor. Nunca cambia los costes en puntos.",
     "scoresTitle": "Puntuaciones de característica",
     "attribute": "Característica",
     "score": "Valor",
