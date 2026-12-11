@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { clickSegment, isComplete, resizeClock, setNote, setTone, stepClock, renameClock, CLOCK_TONES, MAX_NOTE_LENGTH, MAX_SEGMENTS, MIN_SEGMENTS, type Clock, type ClockTone } from '~~/core/clocks'
 import { segmentPath } from './clocksState'
+import ClocksSegmentPicker from './ClocksSegmentPicker.vue'
 
 const props = defineProps<{ clock: Clock, dragging?: boolean }>()
 const emit = defineEmits<{
@@ -15,14 +16,13 @@ const plus = '+'
 const minus = '-'
 
 const label = computed(() => t('clocks.progress', { filled: props.clock.filled, segments: props.clock.segments }))
-const sizes = Array.from({ length: MAX_SEGMENTS - MIN_SEGMENTS + 1 }, (_, i) => MIN_SEGMENTS + i)
 const buttonClass = 'flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-panel px-3 font-bold hover:bg-bg disabled:opacity-50'
 
 // Full class names so Tailwind can find them. The band tokens are never used as a background under text
-const TONES: Record<ClockTone, { fill: string, text: string, border: string }> = {
-  neutral: { fill: 'fill-accent', text: 'text-accent-ink', border: 'border-accent' },
-  threat: { fill: 'fill-band-4', text: 'text-band-4', border: 'border-band-4' },
-  project: { fill: 'fill-band-1', text: 'text-band-1', border: 'border-band-1' },
+const TONES: Record<ClockTone, { fill: string, text: string, border: string, ring: string }> = {
+  neutral: { fill: 'fill-accent', text: 'text-accent-ink', border: 'border-accent', ring: 'ring-accent' },
+  threat: { fill: 'fill-band-4', text: 'text-band-4', border: 'border-band-4', ring: 'ring-band-4' },
+  project: { fill: 'fill-band-1', text: 'text-band-1', border: 'border-band-1', ring: 'ring-band-1' },
 }
 const tone = computed(() => TONES[props.clock.tone])
 const complete = computed(() => isComplete(props.clock))
@@ -90,9 +90,10 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-bg px-3'
 </script>
 
 <template>
+  <!-- Completing only recolours: the extra weight of the accent is a ring (a shadow), which takes no space -->
   <li
-    class="flex flex-col gap-3 rounded-xl bg-raised p-3.5 motion-safe:transition-colors"
-    :class="[complete ? `border-2 ${tone.border}` : 'border border-line', dragging ? 'opacity-80 shadow-lg' : '']"
+    class="flex flex-col gap-3 rounded-xl border bg-raised p-3.5 motion-safe:transition-colors"
+    :class="[complete ? `ring-1 ${tone.border} ${tone.ring}` : 'border-line', dragging ? 'opacity-80 shadow-lg' : '']"
     :data-clock-id="clock.id"
     :data-tone="clock.tone"
     data-testid="clock"
@@ -146,7 +147,8 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-bg px-3'
             @blur="preview = null"
           />
         </svg>
-        <span v-if="complete" class="flex items-center gap-1 rounded-full border bg-panel px-2.5 py-0.5 text-xs font-bold" :class="[tone.border, tone.text]" data-testid="completed">
+        <!-- Always rendered so its room is reserved; hidden (also from screen readers) until the clock is full -->
+        <span class="flex items-center gap-1 rounded-full border bg-panel px-2.5 py-0.5 text-xs font-bold" :class="[tone.border, tone.text, complete ? '' : 'invisible']" :data-testid="complete ? 'completed' : undefined">
           <AppIcon name="circle-check" :size="14" class="shrink-0" />{{ t('clocks.completed') }}
         </span>
       </div>
@@ -179,19 +181,16 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-bg px-3'
             @input="emit('update', setNote(clock, ($event.target as HTMLInputElement).value))"
           >
         </div>
+        <ClocksSegmentPicker :input-id="`clock-size-${clock.id}`" :label="t('clocks.segments', { min: MIN_SEGMENTS, max: MAX_SEGMENTS })" :value="clock.segments" testid="clock-size" @change="emit('update', resizeClock(clock, $event))" />
       </div>
     </div>
 
     <div class="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-2">
       <div class="flex items-center gap-1.5">
         <button type="button" :class="buttonClass" :aria-label="t('clocks.remove')" :disabled="clock.filled <= 0" data-testid="minus" @click="emit('update', stepClock(clock, -1))">{{ minus }}</button>
-        <span class="min-w-16 text-center text-sm font-bold" :class="tone.text" aria-live="polite" data-testid="clock-label">{{ label }}</span>
+        <span class="min-w-[4.5rem] whitespace-nowrap text-center text-sm font-bold tabular-nums" :class="tone.text" aria-live="polite" data-testid="clock-label">{{ label }}</span>
         <button type="button" :class="buttonClass" :aria-label="t('clocks.add')" :disabled="clock.filled >= clock.segments" data-testid="plus" @click="emit('update', stepClock(clock, 1))">{{ plus }}</button>
       </div>
-      <label :for="`clock-size-${clock.id}`" class="text-sm text-muted">{{ t('clocks.segments') }}</label>
-      <select :id="`clock-size-${clock.id}`" :value="clock.segments" :class="inputClass" class="text-sm" data-testid="clock-size" @change="emit('update', resizeClock(clock, Number(($event.target as HTMLSelectElement).value)))">
-        <option v-for="size in sizes" :key="size" :value="size">{{ size }}</option>
-      </select>
       <button type="button" :class="buttonClass" class="ml-auto text-muted" :aria-label="t('clocks.delete')" data-testid="delete" @click="emit('delete')"><AppIcon name="trash-2" :size="16" class="shrink-0" /></button>
     </div>
   </li>

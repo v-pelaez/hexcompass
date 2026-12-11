@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 // Icons: always through <AppIcon>. Only these files may have their own <svg>:
 // AppIcon (the GitHub mark), BrandMark (the logo), and the clock and die
 // drawings (data visualization, not icons).
-const ALLOWED = new Set(['components/AppIcon.vue', 'components/BrandMark.vue', 'components/clocks/ClocksClock.vue', 'components/dice/DieFace.vue'])
+const ALLOWED = new Set(['components/AppIcon.vue', 'components/BrandMark.vue', 'components/clocks/ClocksClock.vue', 'components/dice/DieSilhouette.vue'])
 
 const appDir = new URL('../app', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 

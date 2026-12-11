@@ -22,15 +22,72 @@ describe('DiceRoller', () => {
     await wrapper.get('[data-testid="notation"]').setValue('2d6+1')
     await wrapper.get('form').trigger('submit')
     expect(wrapper.get('[data-testid="total"]').text()).toMatch(/^\d+$/)
-    for (let i = 0; i < 25; i++) await wrapper.get('[data-testid="quick-d20"]').trigger('click')
+    for (let i = 0; i < 25; i++) await wrapper.get('form').trigger('submit')
     expect(wrapper.findAll('[data-testid="history"] li')).toHaveLength(20)
     const stored = JSON.parse(window.localStorage.getItem('tool-state:diceRoller')!)
     expect(stored.data.history).toHaveLength(20)
   })
 
+  const formula = (wrapper: Awaited<ReturnType<typeof mountSuspended>>) => (wrapper.get('[data-testid="notation"]').element as HTMLInputElement).value
+
+  it('quick dice add to the formula without rolling', async () => {
+    const wrapper = await mountSuspended(DiceRoller)
+    const press = (testid: string) => wrapper.get(`[data-testid="${testid}"]`).trigger('click')
+    await press('quick-d6')
+    await press('quick-d6')
+    expect(formula(wrapper)).toBe('2d6')
+    await press('quick-d8')
+    expect(formula(wrapper)).toBe('2d6+1d8')
+    expect(wrapper.get('[data-testid="formula-status"]').text()).toBe('Formula: 2d6+1d8')
+    expect(wrapper.find('[data-testid="history"]').exists()).toBe(false)
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.findAll('[data-testid="die"]')).toHaveLength(3)
+  })
+
+  it('advantage and disadvantage fill the formula, and clear empties it', async () => {
+    const wrapper = await mountSuspended(DiceRoller)
+    await wrapper.get('[data-testid="disadvantage"]').trigger('click')
+    expect(formula(wrapper)).toBe('2d20kl1')
+    await wrapper.get('[data-testid="advantage"]').trigger('click')
+    expect(formula(wrapper)).toBe('2d20kh1')
+    expect(wrapper.find('[data-testid="history"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="clear"]').trigger('click')
+    expect(formula(wrapper)).toBe('')
+  })
+
+  it('keeps an invalid formula and says what is wrong with it', async () => {
+    const wrapper = await mountSuspended(DiceRoller)
+    await wrapper.get('[data-testid="notation"]').setValue('2x')
+    await wrapper.get('[data-testid="quick-d6"]').trigger('click')
+    expect(formula(wrapper)).toBe('2x')
+    expect(wrapper.find('[data-testid="error"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="clear"]').trigger('click')
+    expect(wrapper.find('[data-testid="error"]').exists()).toBe(false)
+  })
+
+  it('stops at the most dice one roll can take', async () => {
+    const wrapper = await mountSuspended(DiceRoller)
+    await wrapper.get('[data-testid="notation"]').setValue('100d6')
+    await wrapper.get('[data-testid="quick-d6"]').trigger('click')
+    expect(formula(wrapper)).toBe('100d6')
+    expect(wrapper.get('[data-testid="error"]').text()).toContain('already has 100 dice')
+  })
+
+  it('draws each quick die with a decorative icon of its shape', async () => {
+    const wrapper = await mountSuspended(DiceRoller)
+    const shapes = { 4: 'polygon', 6: 'rect', 8: 'polygon', 10: 'polygon', 12: 'polygon', 20: 'polygon', 100: 'circle' }
+    for (const [sides, shape] of Object.entries(shapes)) {
+      const button = wrapper.get(`[data-testid="quick-d${sides}"]`)
+      expect(button.text()).toBe(`d${sides}`)
+      expect(button.get('svg').attributes('aria-hidden')).toBe('true')
+      expect(button.find(shape).exists()).toBe(true)
+    }
+  })
+
   it('advantage rolls 2d20 and marks one dropped die', async () => {
     const wrapper = await mountSuspended(DiceRoller)
     await wrapper.get('[data-testid="advantage"]').trigger('click')
+    await wrapper.get('form').trigger('submit')
     expect(wrapper.findAll('[data-testid="die"]')).toHaveLength(2)
     expect(wrapper.findAll('[data-testid="die"][data-state="dropped"]')).toHaveLength(1)
     expect(wrapper.get('[data-testid="die"] .sr-only').text()).toMatch(/^d20: \d+/)
@@ -69,12 +126,13 @@ describe('DiceRoller', () => {
   it('re-creates the result on an identical roll, inside the same live region', async () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
     const wrapper = await mountSuspended(DiceRoller)
-    const quick = wrapper.get('[data-testid="quick-d20"]')
-    await quick.trigger('click')
+    await wrapper.get('[data-testid="quick-d20"]').trigger('click')
+    const form = wrapper.get('form')
+    await form.trigger('submit')
     const region = wrapper.get('[data-testid="result-card"]').element
     const first = wrapper.get('[data-testid="die"]').element
     const total = wrapper.get('[data-testid="total"]').text()
-    await quick.trigger('click')
+    await form.trigger('submit')
     expect(wrapper.get('[data-testid="total"]').text()).toBe(total)
     expect(wrapper.get('[data-testid="die"]').element).not.toBe(first)
     expect(wrapper.get('[data-testid="result-card"]').element).toBe(region)

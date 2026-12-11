@@ -229,6 +229,9 @@
     "placeholder": "2d6+3",
     "help": "Ejemplos: 2d6+1d4+3, 4d6kh3, 2d20kl1, d%. Hasta {maxDice} dados y {maxSides} caras.",
     "roll": "Tirar",
+    "clear": "Borrar fórmula",
+    "quickHint": "Cada dado se suma a la fórmula; después pulsa Tirar. Ventaja y desventaja la sustituyen.",
+    "formulaNow": "Fórmula: {formula}",
     "quick": "Dados rápidos",
     "advantage": "Ventaja",
     "disadvantage": "Desventaja",
@@ -265,6 +268,7 @@
       }
     },
     "errors": {
+      "formulaFull": "La fórmula ya tiene {max} dados, el máximo de una tirada.",
       "empty": "Escribe una notación de dados, por ejemplo 2d6+3.",
       "unexpectedChar": "Carácter inesperado \"{char}\" en la posición {position}.",
       "expectedTerm": "Se esperaba un número de dados o un modificador en la posición {position}.",
@@ -403,7 +407,9 @@
     "addCustom": "Añadir",
     "name": "Nombre del reloj",
     "defaultName": "Reloj {number}",
-    "segments": "Segmentos",
+    "segments": "Segmentos ({min}-{max})",
+    "fewerSegments": "Quitar un segmento al reloj",
+    "moreSegments": "Añadir un segmento al reloj",
     "progress": "{filled} de {segments}",
     "add": "Rellenar un segmento",
     "remove": "Vaciar un segmento",

@@ -28,13 +28,57 @@ describe('ClocksBoard', () => {
     expect(wrapper.get('[data-testid="clock-label"]').text()).toBe('2 of 4')
   })
 
-  it('rejects custom segment counts outside 2-12', async () => {
+  const field = (wrapper: Awaited<ReturnType<typeof mountSuspended>>, testid: string) => wrapper.get(`[data-testid="${testid}"]`).element as HTMLInputElement
+
+  it('picks any segment count for a new clock, kept within 2-12', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
-    await wrapper.get('[data-testid="custom"]').setValue('13')
-    expect(wrapper.get('[data-testid="add-custom"]').attributes('disabled')).toBeDefined()
-    await wrapper.get('[data-testid="custom"]').setValue('12')
+    const custom = wrapper.get('[data-testid="custom"]')
+    expect([custom.attributes('min'), custom.attributes('max')]).toEqual(['2', '12'])
+    expect(wrapper.get('label[for="clock-custom"]').text()).toBe('Custom segments (2-12)')
+    for (const [typed, kept] of [['13', '12'], ['1', '2'], ['', '2'], ['7.9', '7']] as const) {
+      await custom.setValue(typed)
+      expect(field(wrapper, 'custom').value).toBe(kept)
+    }
+    await wrapper.get('[data-testid="custom-more"]').trigger('click')
+    await wrapper.get('[data-testid="custom-more"]').trigger('click')
+    await wrapper.get('[data-testid="custom-less"]').trigger('click')
     await wrapper.get('form').trigger('submit')
-    expect(wrapper.findAll('[data-testid="segment"]')).toHaveLength(12)
+    expect(wrapper.findAll('[data-testid="segment"]')).toHaveLength(8)
+  })
+
+  it('changes the segments of a clock with the stepper or by typing, keeping filled within them', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    await wrapper.findAll('[data-testid="segment"]')[3]!.trigger('click')
+    await wrapper.get('[data-testid="clock-size-less"]').trigger('click')
+    expect(stored()).toMatchObject({ segments: 3, filled: 3 })
+    await wrapper.get('[data-testid="clock-size-more"]').trigger('click')
+    expect(stored()).toMatchObject({ segments: 4, filled: 3 })
+    await wrapper.get('[data-testid="clock-size"]').setValue('99')
+    expect(stored()).toMatchObject({ segments: 12, filled: 3 })
+    expect(field(wrapper, 'clock-size').value).toBe('12')
+    expect(wrapper.get('[data-testid="clock-size-more"]').attributes('disabled')).toBeDefined()
+    // Out of range again: the number does not change, but the typed text must not stay
+    await wrapper.get('[data-testid="clock-size"]').setValue('50')
+    expect(field(wrapper, 'clock-size').value).toBe('12')
+    await wrapper.get('[data-testid="clock-size"]').setValue('2')
+    expect(stored()).toMatchObject({ segments: 2, filled: 2 })
+    expect(wrapper.get('[data-testid="clock-size-less"]').attributes('disabled')).toBeDefined()
+  })
+
+  // The real size is measured in a browser; here, that completing adds no element and no border width
+  it('completing a clock only recolours it: the badge space is reserved from the start', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    const card = () => wrapper.get('[data-testid="clock"]')
+    const elements = () => card().element.querySelectorAll(':not(svg *)').length
+    const borders = () => card().classes().filter(name => /^border(-\d+)?$/.test(name))
+    const before = { elements: elements(), borders: borders() }
+    const badge = () => card().findAll('span').find(span => span.text() === 'Completed')!
+    expect(badge().classes()).toContain('invisible')
+    await wrapper.findAll('[data-testid="segment"]')[3]!.trigger('click')
+    expect(badge().classes()).not.toContain('invisible')
+    expect({ elements: elements(), borders: borders() }).toEqual(before)
   })
 
   it('advances and rewinds all, disabling buttons that would have no effect', async () => {

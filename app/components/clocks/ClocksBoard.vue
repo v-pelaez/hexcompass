@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { clampSegments, createClock, deleteClock, moveClock, stepAll, MAX_SEGMENTS, MIN_SEGMENTS, type Clock, type ClockTone } from '~~/core/clocks'
 import { clocksStateSchema, defaultClocksState, newClockId, PRESETS } from './clocksState'
+import ClocksSegmentPicker from './ClocksSegmentPicker.vue'
 
 const { t } = useI18n()
 const state = useToolState('progressClocks', undefined, {
@@ -10,14 +11,10 @@ const state = useToolState('progressClocks', undefined, {
 })
 const data = state.data
 
-const custom = ref('6')
-const customValid = computed(() => /^\d+$/.test(custom.value.trim()) && Number(custom.value) >= MIN_SEGMENTS && Number(custom.value) <= MAX_SEGMENTS)
+const custom = ref(6)
 
 function add(segments: number, name = t('clocks.defaultName', { number: data.value.clocks.length + 1 }), tone?: ClockTone) {
   data.value.clocks = [...data.value.clocks, createClock(newClockId(), name, clampSegments(segments), { tone })]
-}
-function addCustom() {
-  if (customValid.value) add(Number(custom.value))
 }
 function update(next: Clock) {
   data.value.clocks = data.value.clocks.map(clock => (clock.id === next.id ? next : clock))
@@ -151,21 +148,9 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
           <button v-for="size in PRESETS" :key="size" type="button" :class="buttonClass" :data-testid="`add-${size}`" @click="add(size)"><AppIcon name="plus" :size="16" class="shrink-0" />
             {{ t('clocks.preset', { segments: size }) }}
           </button>
-          <form class="flex items-end gap-2" novalidate @submit.prevent="addCustom">
-            <div>
-              <label for="clock-custom" class="block text-sm text-muted">{{ t('clocks.custom', { min: MIN_SEGMENTS, max: MAX_SEGMENTS }) }}</label>
-              <input
-                id="clock-custom"
-                v-model="custom"
-                type="text"
-                inputmode="numeric"
-                autocomplete="off"
-                :aria-invalid="customValid ? undefined : 'true'"
-                class="min-h-11 w-24 rounded-lg border border-line bg-raised px-3"
-                data-testid="custom"
-              >
-            </div>
-            <button type="submit" :class="buttonClass" :disabled="!customValid" data-testid="add-custom"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('clocks.addCustom') }}</button>
+          <form class="flex flex-wrap items-end gap-2" novalidate @submit.prevent="add(custom)">
+            <ClocksSegmentPicker input-id="clock-custom" :label="t('clocks.custom', { min: MIN_SEGMENTS, max: MAX_SEGMENTS })" :value="custom" testid="custom" @change="custom = $event" />
+            <button type="submit" :class="buttonClass" data-testid="add-custom"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('clocks.addCustom') }}</button>
           </form>
         </fieldset>
         <div role="group" aria-labelledby="clock-templates" class="flex flex-wrap items-center gap-2">

@@ -43,6 +43,7 @@ export type DiceErrorCode =
   | 'zeroSides'
   | 'invalidKeep'
   | 'modifierTooBig'
+  | 'formulaFull'
 
 export interface DiceError {
   code: DiceErrorCode
@@ -151,6 +152,38 @@ function parse(text: string): DiceNotation {
     if (pos >= src.length) break
   }
   return { terms }
+}
+
+export type AddDieResult = { ok: true, text: string } | { ok: false, error: DiceError }
+
+// Adds one die to a notation being built: `2d6+3` plus a d6 is `3d6+3`, plus a d8 is `2d6+1d8+3`.
+// Subtracted terms and terms with a keep rule are left as they are. A blank text starts a new notation
+// and a trailing + or - is completed; any other invalid text is reported, never overwritten
+export function addDie(text: string, sides: number): AddDieResult {
+  const die: DiceTerm = { kind: 'dice', sign: 1, count: 1, sides }
+  const trimmed = text.trim()
+  if (!trimmed) return { ok: true, text: formatNotation({ terms: [die] }) }
+
+  const parsed = parseNotation(text)
+  if (!parsed.ok) {
+    const completed = /[+-]$/.test(trimmed) ? parseNotation(`${trimmed}1d${sides}`) : undefined
+    return completed?.ok ? { ok: true, text: formatNotation(completed.notation) } : parsed
+  }
+
+  const terms = [...parsed.notation.terms]
+  const total = terms.reduce((sum, term) => sum + (term.kind === 'dice' ? term.count : 0), 0)
+  if (total >= MAX_DICE) return { ok: false, error: { code: 'formulaFull', position: 0, params: { max: MAX_DICE } } }
+
+  const same = terms.findIndex(term => term.kind === 'dice' && term.sides === sides && term.sign === 1 && !term.keep)
+  if (same >= 0) {
+    const term = terms[same] as DiceTerm
+    terms[same] = { ...term, count: term.count + 1 }
+  }
+  else {
+    // After the last dice term, so the modifiers stay at the end
+    terms.splice(terms.findLastIndex(term => term.kind === 'dice') + 1, 0, die)
+  }
+  return { ok: true, text: formatNotation({ terms }) }
 }
 
 // Injectable random generator: returns a number in [0, 1)

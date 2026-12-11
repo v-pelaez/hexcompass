@@ -229,6 +229,9 @@
     "placeholder": "2d6+3",
     "help": "Examples: 2d6+1d4+3, 4d6kh3, 2d20kl1, d%. Up to {maxDice} dice and {maxSides} sides.",
     "roll": "Roll",
+    "clear": "Clear formula",
+    "quickHint": "Each die is added to the formula; then press Roll. Advantage and disadvantage replace it.",
+    "formulaNow": "Formula: {formula}",
     "quick": "Quick dice",
     "advantage": "Advantage",
     "disadvantage": "Disadvantage",
@@ -265,6 +268,7 @@
       }
     },
     "errors": {
+      "formulaFull": "The formula already has {max} dice, the most one roll can take.",
       "empty": "Type a dice notation, for example 2d6+3.",
       "unexpectedChar": "Unexpected \"{char}\" at position {position}.",
       "expectedTerm": "Expected a number of dice or a modifier at position {position}.",
@@ -403,7 +407,9 @@
     "addCustom": "Add",
     "name": "Clock name",
     "defaultName": "Clock {number}",
-    "segments": "Segments",
+    "segments": "Segments ({min}-{max})",
+    "fewerSegments": "Remove a segment from the clock",
+    "moreSegments": "Add a segment to the clock",
     "progress": "{filled} of {segments}",
     "add": "Fill one segment",
     "remove": "Empty one segment",

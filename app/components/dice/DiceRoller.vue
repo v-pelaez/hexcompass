@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { formatNotation, parseNotation, roll, rollWithValues, supports3d, MAX_DICE_3D, type DiceError, type DiceNotation, type Fallback3dReason, type RollResult } from '~~/core/dice'
+import { addDie, formatNotation, parseNotation, roll, rollWithValues, supports3d, MAX_DICE_3D, type DiceError, type DiceNotation, type Fallback3dReason, type RollResult } from '~~/core/dice'
 import { TrayError, type TrayFailure } from './diceBoxEngine'
 import { defaultDiceState, diceStateSchema, HISTORY_LIMIT, type HistoryEntry } from './diceState'
 import DiceTray3d from './DiceTray3d.vue'
+import DieSilhouette from './DieSilhouette.vue'
 
 const { t } = useI18n()
 const state = useToolState('diceRoller', undefined, {
@@ -43,7 +44,7 @@ function saveHowOpen(event: Event) {
 
 const input = ref('')
 const error = ref<DiceError | null>(null)
-const quickDice = [4, 6, 8, 10, 12, 20] as const
+const quickDice = [4, 6, 8, 10, 12, 20, 100] as const
 // Not persisted: re-keys the result so every roll animates, even when it repeats the previous one
 const rollId = ref(0)
 
@@ -164,9 +165,27 @@ function rollText(text: string, fromInput: boolean): boolean {
 }
 
 const submit = () => { rollText(input.value, true) }
-const quick = (text: string) => {
+// Guide examples show what a notation does, so they roll it straight away
+const rollExample = (text: string) => {
   input.value = text
   rollText(text, true)
+}
+
+// Quick buttons only write the formula; the Roll button rolls it
+function fill(text: string) {
+  input.value = text
+  error.value = null
+}
+function addQuick(sides: number) {
+  const result = addDie(input.value, sides)
+  if (result.ok) fill(result.text)
+  else error.value = result.error
+}
+const formulaStatus = computed(() => (input.value ? t('dice.formulaNow', { formula: input.value }) : ''))
+const notationEl = useTemplateRef('notationEl')
+function clearInput() {
+  fill('')
+  notationEl.value?.focus()
 }
 
 const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel disabled:opacity-50'
@@ -199,7 +218,7 @@ defineExpose({ input, rollText })
       <p class="mt-2 text-sm">{{ t('dice.howIntro') }}</p>
       <ul class="mt-2 space-y-2 text-sm">
         <li v-for="example in examples" :key="example.notation" class="flex items-center gap-3">
-          <button type="button" class="min-h-11 min-w-24 shrink-0 rounded-full border border-line bg-raised px-3 font-mono hover:bg-panel disabled:opacity-50" :disabled="rolling" data-testid="example" @click="quick(example.notation)">{{ example.notation }}</button>
+          <button type="button" class="min-h-11 min-w-24 shrink-0 rounded-full border border-line bg-raised px-3 font-mono hover:bg-panel disabled:opacity-50" :disabled="rolling" data-testid="example" @click="rollExample(example.notation)">{{ example.notation }}</button>
           <span>{{ t(`dice.${example.key}`) }}</span>
         </li>
       </ul>
@@ -228,6 +247,7 @@ defineExpose({ input, rollText })
       <div class="flex flex-wrap gap-2">
         <input
           id="dice-notation"
+          ref="notationEl"
           v-model="input"
           type="text"
           autocomplete="off"
@@ -239,11 +259,26 @@ defineExpose({ input, rollText })
           class="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-raised px-3"
           data-testid="notation"
         >
+        <button type="button" :class="buttonClass" class="min-w-11 !px-0" :aria-label="t('dice.clear')" :title="t('dice.clear')" data-testid="clear" @click="clearInput"><AppIcon name="x" :size="18" class="shrink-0" /></button>
         <button type="submit" class="flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent disabled:opacity-50" :disabled="rolling" data-testid="roll"><AppIcon name="dice" :size="18" class="shrink-0" />{{ t('dice.roll') }}</button>
       </div>
       <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ errorMessage }}</p>
       <p v-else id="dice-help" class="text-sm text-muted">{{ t('dice.help', { maxDice: 100, maxSides: 1000 }) }}</p>
     </form>
+
+    <div class="mt-4">
+      <h2 class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="zap" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.quick') }}</h2>
+      <p id="dice-quick-hint" class="mb-2 text-sm text-muted">{{ t('dice.quickHint') }}</p>
+      <div class="flex flex-wrap gap-2" role="group" :aria-label="t('dice.quick')" aria-describedby="dice-quick-hint">
+        <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :data-testid="`quick-d${sides}`" @click="addQuick(sides)">
+          <DieSilhouette :sides="sides" class="size-5 shrink-0" shape-class="fill-none stroke-current stroke-[4]" detail-class="stroke-current stroke-2" />{{ `d${sides}` }}
+        </button>
+        <button type="button" :class="buttonClass" data-testid="advantage" @click="fill('2d20kh1')">{{ t('dice.advantage') }}</button>
+        <button type="button" :class="buttonClass" data-testid="disadvantage" @click="fill('2d20kl1')">{{ t('dice.disadvantage') }}</button>
+      </div>
+      <!-- Pressing a quick button moves no focus, so the new formula is announced -->
+      <p class="sr-only" role="status" data-testid="formula-status">{{ formulaStatus }}</p>
+    </div>
 
     <DiceTray3d v-if="showTray" ref="tray" />
     <div role="status">
@@ -251,16 +286,6 @@ defineExpose({ input, rollText })
         <AppIcon name="info" :size="16" class="mt-0.5 shrink-0" />
         <span><b>{{ t('dice.threeD.fallbackTitle') }}</b> {{ t(`dice.threeD.reasons.${fallback}`, { max: MAX_DICE_3D }) }}</span>
       </p>
-    </div>
-
-    <div class="mt-6">
-      <h2 class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="zap" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.quick') }}</h2>
-      <div class="flex flex-wrap gap-2" role="group" :aria-label="t('dice.quick')">
-        <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :disabled="rolling" :data-testid="`quick-d${sides}`" @click="quick(`1d${sides}`)">{{ `d${sides}` }}</button>
-        <button type="button" :class="buttonClass" :disabled="rolling" data-testid="quick-d100" @click="quick('1d100')">{{ `d${100}` }}</button>
-        <button type="button" :class="buttonClass" :disabled="rolling" data-testid="advantage" @click="quick('2d20kh1')">{{ t('dice.advantage') }}</button>
-        <button type="button" :class="buttonClass" :disabled="rolling" data-testid="disadvantage" @click="quick('2d20kl1')">{{ t('dice.disadvantage') }}</button>
-      </div>
     </div>
 
     <section class="mt-6" aria-labelledby="dice-history-title">
