@@ -89,6 +89,13 @@ export default defineNuxtConfig({
   // still emits the per-page robots meta according to `site.indexable`.
   robots: { robotsTxt: false },
   hooks: {
+    // Dynamic imports get a prefetch hint by default, which would download the 3D dice engine for
+    // everyone. It is only for players who switch 3D dice on
+    'build:manifest': (manifest) => {
+      for (const chunk of Object.values(manifest)) {
+        chunk.dynamicImports = chunk.dynamicImports?.filter(key => !key.includes('@3d-dice/dice-box'))
+      }
+    },
     'nitro:build:public-assets': (nitro) => {
       const lines = siteConfig.indexable
         ? ['User-agent: *', 'Allow: /', `Sitemap: ${siteConfig.siteUrl}${siteConfig.basePath}sitemap.xml`]

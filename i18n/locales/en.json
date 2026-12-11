@@ -247,6 +247,23 @@
     "howAdvantage": "Advantage: roll two twenty-sided dice and keep the higher one.",
     "howDisadvantage": "Disadvantage: roll two twenty-sided dice and keep the lower one.",
     "howPercentile": "Percentile: one hundred-sided die, from 1 to 100.",
+    "threeD": {
+      "toggle": "3D dice",
+      "offHint": "Off by default: the 3D files are only downloaded if you switch it on.",
+      "onHint": "On: standard dice roll in a 3D tray, up to 20 at a time.",
+      "tray": "3D dice tray",
+      "clear": "Clear tray",
+      "loading": "Loading the 3D dice…",
+      "rolling": "Rolling…",
+      "fallbackTitle": "Rolled in 2D:",
+      "reasons": {
+        "sides": "3D dice only come with 4, 6, 8, 10, 12, 20 or 100 sides.",
+        "tooManyDice": "the 3D tray holds up to {max} dice.",
+        "reducedMotion": "your device asks for reduced motion.",
+        "webglUnavailable": "the 3D dice could not be started on this device.",
+        "rollFailed": "the 3D dice did not settle."
+      }
+    },
     "errors": {
       "empty": "Type a dice notation, for example 2d6+3.",
       "unexpectedChar": "Unexpected \"{char}\" at position {position}.",
@@ -441,6 +458,7 @@
     "licenseIcons": "Icons: Lucide (ISC License) and the GitHub mark from Simple Icons (CC0).",
     "licenseDice": "3D dice: {'@'}3d-dice/dice-box and its default theme (MIT License).",
     "licensePhysics": "Dice physics: ammo.js, a port of Bullet Physics (zlib License).",
+    "licenseRenderer": "3D rendering: Babylon.js (Apache-2.0 License).",
     "notAffiliated": "This project is not affiliated with, endorsed by or sponsored by Wizards of the Coast."
   },
   "initiative": {

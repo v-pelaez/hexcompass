@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNotation, parseNotation, roll, rollWithValues, seededRng, type DiceNotation } from './index.ts'
+import { formatNotation, parseNotation, roll, rollWithValues, seededRng, supports3d, type DiceNotation } from './index.ts'
 
 function ok(text: string): DiceNotation {
   const result = parseNotation(text)
@@ -141,5 +141,21 @@ describe('rollWithValues', () => {
 
   it('throws when values run out and there is no fallback', () => {
     expect(() => rollWithValues(ok('2d6'), [3])).toThrow('only 1 values given')
+  })
+})
+
+describe('supports3d', () => {
+  it('accepts every standard die, up to 20 dice', () => {
+    expect(supports3d(ok('1d4+1d6+1d8+1d10+1d12+1d20+d%+3'))).toEqual({ supported: true })
+    expect(supports3d(ok('10d6+10d20'), { reducedMotion: false, webgl: true })).toEqual({ supported: true })
+  })
+
+  it.each([
+    ['sides', '1d20+1d7', {}],
+    ['tooManyDice', '11d6+10d4', {}],
+    ['reducedMotion', '1d20', { reducedMotion: true }],
+    ['webglUnavailable', '1d20', { webgl: false }],
+  ] as const)('reports %s', (reason, text, environment) => {
+    expect(supports3d(ok(text), environment)).toEqual({ supported: false, reason })
   })
 })
