@@ -353,6 +353,45 @@ describe('EncounterCalculator saved parties', () => {
   })
 })
 
+describe('EncounterCalculator layout and help', () => {
+  beforeEach(async () => {
+    window.localStorage.clear()
+    await useNuxtApp().$i18n.setLocale('en')
+  })
+
+  it('splits party and enemies into numbered steps, after the guide', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(wrapper.get('[data-testid="inputs"] details summary').text()).toContain('How it works')
+    const party = wrapper.get('[data-testid="party-section"]')
+    expect(party.get('[data-testid="step"]').text()).toBe('1')
+    expect(party.find('[data-testid="party"]').exists()).toBe(true)
+    const enemies = wrapper.get('[data-testid="enemies-section"]')
+    expect(enemies.get('[data-testid="step"]').text()).toBe('2')
+    expect(enemies.find('[data-testid="enemies"]').exists()).toBe(true)
+    expect(enemies.find('[data-testid="xp-source-help"]').exists()).toBe(true)
+  })
+
+  it('keeps the library in its own block, outside the calculator', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(wrapper.find('[data-testid="inputs"] [data-testid="library-panel"]').exists()).toBe(false)
+    const block = wrapper.get('[data-testid="library-block"]')
+    expect(block.find('[data-testid="library-panel"]').exists()).toBe(true)
+    expect(block.get('[data-testid="library-tag"]').text()).toBe('Does not change the result')
+  })
+
+  it('explains the multiplier and adjusted XP only when the system uses them', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    for (const id of ['multiplier-help', 'adjusted-xp-help', 'thresholds-help']) expect(wrapper.find(`[data-testid="${id}"]`).exists()).toBe(true)
+    expect(text(wrapper, 'thresholds-help')).toContain('adjusted XP')
+    wrapper.unmount()
+
+    const other = await mountSuspended(EncounterCalculator, { props: { ...props, systemId: '5e-2024', rules: profile2024.encounter as EncounterRules } })
+    expect(other.find('[data-testid="multiplier-help"]').exists()).toBe(false)
+    expect(other.find('[data-testid="adjusted-xp-help"]').exists()).toBe(false)
+    expect(text(other, 'thresholds-help')).toContain('XP budgets')
+  })
+})
+
 describe('EncounterResult in 2024', () => {
   // The Spanish route of the previous test leaves the language changed: switch back to English
   beforeEach(async () => {

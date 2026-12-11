@@ -395,7 +395,18 @@
     "numberOf": "Cantidad de {name}",
     "fewer": "Menos {name}",
     "more": "Más {name}",
-    "removeNamed": "Quitar {name}"
+    "removeNamed": "Quitar {name}",
+    "howParty": "Introduce tu grupo en bloques de personajes del mismo nivel, o usa un grupo guardado.",
+    "howEnemies": "Añade enemigos de tu biblioteca, por valor de desafío o con XP propia.",
+    "howResult": "Lee el resultado: la XP de los enemigos se compara con el límite de tu grupo para cada dificultad. Algunos sistemas la ajustan antes según el número de enemigos.",
+    "enemiesHint": "VD o XP propia",
+    "xpSourceTipLabel": "VD o XP propia",
+    "xpSourceTip": "Con el valor de desafío (VD), la XP sale de la tabla de este sistema. La XP propia es para criaturas inventadas: escribes la XP que vale cada una.",
+    "multiplierTip": "Varios enemigos actúan más veces que uno solo, así que este sistema multiplica su XP total según cuántos sean. Un grupo muy pequeño sube el multiplicador un paso y uno muy grande lo baja.",
+    "adjustedXpTip": "La XP total por el multiplicador de grupo. Solo mide la dificultad: no es la XP que ganan los personajes.",
+    "thresholdsTip": "Los límites de cada personaje del grupo, según su nivel, sumados. La dificultad es la más alta que alcanza la XP ajustada.",
+    "budgetsTip": "Los presupuestos de XP de cada personaje del grupo, según su nivel, sumados. La dificultad es la más alta que alcanza la XP total.",
+    "libraryTag": "No cambia el resultado"
   },
   "scaleConverter": {
     "how": "El conversor de unidades muestra una distancia en las demás unidades mientras escribes. El conversor de cuadrícula calcula cuánto abarca un número de casillas del mapa (cuadradas o hexagonales), y cuántas casillas cubre una distancia, a partir del tamaño de una casilla.",

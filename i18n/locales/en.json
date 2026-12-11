@@ -395,7 +395,18 @@
     "numberOf": "Number of {name}",
     "fewer": "Fewer {name}",
     "more": "More {name}",
-    "removeNamed": "Remove {name}"
+    "removeNamed": "Remove {name}",
+    "howParty": "Enter your party as groups of characters of the same level, or use a saved party.",
+    "howEnemies": "Add enemies from your library, by challenge rating or with custom XP.",
+    "howResult": "Read the result: the enemies' XP is compared with your party's limit for each difficulty. Some systems first adjust it by the number of enemies.",
+    "enemiesHint": "CR or Custom XP",
+    "xpSourceTipLabel": "CR vs. Custom XP",
+    "xpSourceTip": "With a challenge rating (CR), the XP comes from this system's table. Custom XP is for creatures you invent: you type the XP each one is worth.",
+    "multiplierTip": "Several enemies act more often than one, so this system multiplies their total XP according to how many there are. A very small party raises the multiplier one step and a very large one lowers it.",
+    "adjustedXpTip": "Total XP times the group multiplier. It only measures difficulty: it is not the XP the characters earn.",
+    "thresholdsTip": "The limits of every character in the party, by level, added together. The difficulty is the highest one the adjusted XP reaches.",
+    "budgetsTip": "The XP budgets of every character in the party, by level, added together. The difficulty is the highest one the total XP reaches.",
+    "libraryTag": "Does not change the result"
   },
   "scaleConverter": {
     "how": "The unit converter shows one distance in the other units as you type. The map grid converter works out how far a number of map cells (squares or hexes) reaches, and how many cells a distance covers, from the size of one cell.",
