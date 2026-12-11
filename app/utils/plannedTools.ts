@@ -1,4 +1,4 @@
-// The single list of tools: used by the home page, the dropdowns and the menu sheet
+// The single list of tools: used by the home page and the tools menu
 import { STANDALONE_TOOLS, TOOLS } from '~~/core/routes/tools'
 
 import type { IconName } from '~/utils/icons'

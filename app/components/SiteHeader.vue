@@ -4,6 +4,14 @@ import { siteConfig } from '~~/site.config'
 const { t } = useI18n()
 const localePath = useLocalePath()
 const menuOpen = ref(false)
+// The button that opened the menu, to give it back the focus on close
+const opener = ref<HTMLElement | null>(null)
+
+// Taken from the event: Safari does not focus a button when it is clicked
+function openMenu(event: Event) {
+  opener.value = event.currentTarget as HTMLElement
+  menuOpen.value = true
+}
 </script>
 
 <template>
@@ -15,7 +23,17 @@ const menuOpen = ref(false)
       </NuxtLink>
 
       <nav :aria-label="t('nav.mainLabel')" class="ml-6 hidden items-center gap-1 lg:flex">
-        <NavDropdown />
+        <button
+          type="button"
+          class="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-panel lg:min-h-9"
+          aria-haspopup="dialog"
+          :aria-expanded="menuOpen"
+          data-testid="tools-trigger"
+          @click="openMenu"
+        >
+          <AppIcon name="tools" :size="18" />
+          {{ t('nav.tools') }}
+        </button>
         <NuxtLink :to="localePath('about')" class="rounded-lg px-3 py-2 hover:bg-panel">{{ t('nav.about') }}</NuxtLink>
       </nav>
 
@@ -34,11 +52,11 @@ const menuOpen = ref(false)
           <span class="hidden lg:inline">{{ t('nav.starOnGithub') }}</span>
         </a>
         <ThemeToggle />
-        <button type="button" class="flex size-11 items-center justify-center rounded-lg hover:bg-panel lg:hidden" :aria-label="t('nav.menu')" aria-haspopup="dialog" :aria-expanded="menuOpen" @click="menuOpen = true">
+        <button type="button" class="flex size-11 items-center justify-center rounded-lg hover:bg-panel lg:hidden" :aria-label="t('nav.menu')" aria-haspopup="dialog" :aria-expanded="menuOpen" data-testid="menu-trigger" @click="openMenu">
           <AppIcon name="menu" />
         </button>
       </div>
     </div>
-    <MenuSheet :open="menuOpen" @close="menuOpen = false" />
+    <ToolsDrawer v-if="menuOpen" :return-focus="opener" @close="menuOpen = false" />
   </header>
 </template>
