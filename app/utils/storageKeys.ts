@@ -10,3 +10,6 @@ export function toolStateKey(toolId: string, systemId?: string): string {
 export function encounterLibraryKey(systemId: string): string {
   return `library:encounter:${systemId}`
 }
+
+// localStorage key of the pinned tools
+export const PINNED_TOOLS_KEY = 'pinned-tools'

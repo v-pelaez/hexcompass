@@ -56,6 +56,20 @@
     "prep": { "name": "Prep & worldbuilding", "description": "Plan encounters, journeys, shops and improvisation tables." },
     "character": { "name": "Characters", "description": "Creation and progression calculators for players." }
   },
+  "pins": {
+    "sectionTitle": "Pinned tools",
+    "sectionHint": "Saved in this browser. Drag or use the arrow keys to reorder.",
+    "menuGroup": "Pinned",
+    "pin": "Pin {name}",
+    "unpin": "Unpin {name}",
+    "pinThis": "Pin this tool",
+    "pinned": "Pinned",
+    "reorder": "Reorder {name}",
+    "moved": "{name} moved to position {position} of {total}",
+    "hotbarLabel": "Pinned tools",
+    "empty": "No pinned tools yet.",
+    "limit": "You can pin up to {max} tools. Unpin one to add another."
+  },
   "toolPage": {
     "home": "Home",
     "breadcrumb": "Breadcrumb",
