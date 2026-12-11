@@ -24,7 +24,7 @@ const notices = computed(() =>
 <template>
   <main class="mx-auto grid max-w-6xl gap-12 px-4 py-12 lg:grid-cols-[14rem_1fr]">
     <!-- Sticky table of contents on desktop only -->
-    <nav :aria-label="t('about.toc')" class="sticky top-24 hidden self-start lg:block">
+    <nav :aria-label="t('about.toc')" class="sticky top-[calc(var(--header-height)+2rem)] hidden self-start lg:block">
       <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{{ t('about.toc') }}</p>
       <ul class="space-y-2 text-sm">
         <li v-for="section in sections" :key="section"><a :href="`#${section}`" class="hover:text-accent-ink">{{ t(`about.${section}Title`) }}</a></li>
