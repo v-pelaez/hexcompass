@@ -233,6 +233,31 @@ export function rollWithValues(notation: DiceNotation, values: readonly number[]
   })
 }
 
+// Limits of the 3D tray: the dice the models exist for, and how many fit on the table
+export const SIDES_3D: readonly number[] = [4, 6, 8, 10, 12, 20, 100]
+export const MAX_DICE_3D = 20
+
+export type Fallback3dReason = 'sides' | 'tooManyDice' | 'reducedMotion' | 'webglUnavailable'
+
+export type Support3d = { supported: true } | { supported: false, reason: Fallback3dReason }
+
+// What the device offers; the caller finds it out, so this module stays free of browser APIs
+export interface Environment3d {
+  reducedMotion?: boolean
+  webgl?: boolean
+}
+
+// Whether a notation can be rolled with 3D dice, and if not, the first reason why
+export function supports3d(notation: DiceNotation, { reducedMotion = false, webgl = true }: Environment3d = {}): Support3d {
+  const dice = notation.terms.filter(term => term.kind === 'dice')
+  const no = (reason: Fallback3dReason): Support3d => ({ supported: false, reason })
+  if (dice.some(term => !SIDES_3D.includes(term.sides))) return no('sides')
+  if (dice.reduce((total, term) => total + term.count, 0) > MAX_DICE_3D) return no('tooManyDice')
+  if (reducedMotion) return no('reducedMotion')
+  if (!webgl) return no('webglUnavailable')
+  return { supported: true }
+}
+
 // Canonical text of the notation (`2d6+1d4-3`, `d%` is written `1d100`)
 export function formatNotation(notation: DiceNotation): string {
   return notation.terms.map((term, index) => {

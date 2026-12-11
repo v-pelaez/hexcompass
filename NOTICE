@@ -45,6 +45,10 @@ The full text is published next to those files (dice-box/LICENSE).
 Its physics binary is built from ammo.js (https://github.com/kripken/ammo.js), a
 port of Bullet Physics, under the zlib License.
 
+The 3D tray's scripts include Babylon.js (https://www.babylonjs.com), under the
+Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), Copyright
+Babylon.js contributors.
+
 Not affiliated
 --------------
 This project is not affiliated with, endorsed by or sponsored by Wizards of

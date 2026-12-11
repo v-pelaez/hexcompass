@@ -1,5 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
+import { parseNotation, rollWithValues } from '~~/core/dice'
+import { discardDiceBox, ROLL_TIMEOUT_MS } from './diceBoxEngine'
 import DiceRoller from './DiceRoller.vue'
 
 describe('DiceRoller', () => {
@@ -76,5 +79,236 @@ describe('DiceRoller', () => {
     expect(wrapper.get('[data-testid="die"]').element).not.toBe(first)
     expect(wrapper.get('[data-testid="result-card"]').element).toBe(region)
     random.mockRestore()
+  })
+})
+
+// Faces the mocked dice show, in notation order
+const box = vi.hoisted(() => ({
+  imported: false,
+  faces: [] as number[],
+  assetPath: '',
+  settle: undefined as (() => void) | undefined,
+  hold: false,
+}))
+
+vi.mock('@3d-dice/dice-box', () => {
+  box.imported = true
+  return {
+    default: class {
+      themesLoadedData = { default: {} }
+      constructor(options: { assetPath: string }) {
+        box.assetPath = options.assetPath
+      }
+
+      init = async () => this
+      clear = () => this
+      roll(groups: { qty: number, sides: number }[]) {
+        let next = 0
+        const results = groups.flatMap((group, groupId) => Array.from({ length: group.qty }, () => ({
+          groupId, rollId: next, sides: group.sides, value: box.faces[next++]!,
+        })))
+        // Out of order on purpose: the tray has to sort them back
+        results.reverse()
+        return new Promise((resolve) => {
+          box.settle = () => resolve(results)
+          if (!box.hold) box.settle()
+        })
+      }
+    },
+  }
+})
+
+describe('DiceRoller 3D dice', () => {
+  let reducedMotion = false
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    discardDiceBox()
+    Object.assign(box, { faces: [], settle: undefined, hold: false })
+    reducedMotion = false
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => null } as never)
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
+      matches: reducedMotion && query.includes('reduce'),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  async function mount() {
+    const wrapper = await mountSuspended(DiceRoller, { attachTo: document.body })
+    await flushPromises()
+    return wrapper
+  }
+  type Wrapper = Awaited<ReturnType<typeof mount>>
+
+  async function rollNotation(wrapper: Wrapper, notation: string) {
+    await wrapper.get('[data-testid="notation"]').setValue(notation)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+  }
+
+  const toggle = async (wrapper: Wrapper) => {
+    await wrapper.get('[data-testid="switch-3d"]').trigger('click')
+    await flushPromises()
+  }
+  const history = (): { total: number }[] => JSON.parse(window.localStorage.getItem('tool-state:diceRoller') ?? '{"data":{"history":[]}}').data.history
+
+  // First on purpose: afterwards the mocked module has been imported
+  it('never imports dice-box while the switch is off', async () => {
+    const wrapper = await mount()
+    expect(wrapper.get('[data-testid="switch-3d"]').attributes('aria-checked')).toBe('false')
+    await rollNotation(wrapper, '2d20kh1+1d8')
+    expect(wrapper.find('[data-testid="tray-3d"]').exists()).toBe(false)
+    expect(history()).toHaveLength(1)
+    expect(box.imported).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('persists the switch and loads dice-box from the site itself', async () => {
+    const first = await mount()
+    await toggle(first)
+    expect(window.localStorage.getItem('dice-3d-enabled')).toBe('true')
+    await vi.waitFor(() => expect(box.assetPath).toBe(`${useRuntimeConfig().app.baseURL}dice-box/`))
+    expect(box.imported).toBe(true)
+    first.unmount()
+    const second = await mount()
+    expect(second.get('[data-testid="switch-3d"]').attributes('aria-checked')).toBe('true')
+    expect(second.find('[data-testid="tray-3d"]').exists()).toBe(true)
+    second.unmount()
+  })
+
+  it('uses the faces of the 3D dice for the result and the history', async () => {
+    box.faces = [4, 17, 6]
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await rollNotation(wrapper, '2d20kh1+1d8+2')
+    const parsed = parseNotation('2d20kh1+1d8+2')
+    if (!parsed.ok) throw new Error('invalid notation')
+    await vi.waitFor(() => expect(history()).toHaveLength(1))
+    expect(history()[0]).toEqual({ notation: '2d20kh1+1d8+2', ...rollWithValues(parsed.notation, box.faces) })
+    expect(wrapper.get('[data-testid="total"]').text()).toBe('25')
+    expect(wrapper.findAll('[data-testid="die"] .sr-only').map(die => die.text().match(/: (\d+)/)![1])).toEqual(['4', '17', '6'])
+    expect(wrapper.find('[data-testid="fallback-note"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  // dice-box gives tens + units with the "0" face worth 10
+  it.each([[10, 100], [40, 30], [100, 90], [57, 57]])('reads a percentile %i as %i', async (reported, shown) => {
+    box.faces = [reported]
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await rollNotation(wrapper, 'd%')
+    await vi.waitFor(() => expect(history()).toHaveLength(1))
+    expect(history()[0]!.total).toBe(shown)
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['1d7', false, 'only come with'],
+    ['21d6', false, 'up to 20 dice'],
+    ['1d20', true, 'reduced motion'],
+  ] as const)('rolls %s in 2D with a note (reduced motion: %s)', async (notation, reduced, text) => {
+    reducedMotion = reduced
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await rollNotation(wrapper, notation)
+    expect(wrapper.get('[data-testid="fallback-note"]').text()).toContain(text)
+    expect(history()).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('rolls in 2D with a note without WebGL', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await rollNotation(wrapper, '1d20')
+    expect(wrapper.get('[data-testid="fallback-note"]').text()).toContain('could not be started')
+    expect(wrapper.find('[data-testid="tray-3d"]').exists()).toBe(false)
+    expect(history()).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  // Waits until the mocked dice are in the air
+  async function rollHeld(wrapper: Wrapper) {
+    box.hold = true
+    box.faces = [3]
+    await toggle(wrapper)
+    await rollNotation(wrapper, '1d6')
+    await vi.waitFor(() => expect(box.settle).toBeDefined())
+  }
+
+  it('takes one roll at a time and rolls in 2D if the dice never settle', async () => {
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await vi.waitFor(() => expect(box.assetPath).not.toBe(''))
+    await toggle(wrapper)
+    vi.useFakeTimers()
+    box.hold = true
+    box.faces = [3]
+    await toggle(wrapper)
+    await rollNotation(wrapper, '1d6')
+    expect(wrapper.get('[data-testid="roll"]').attributes('disabled')).toBeDefined()
+    await wrapper.get('form').trigger('submit')
+    expect(history()).toHaveLength(0)
+    await vi.advanceTimersByTimeAsync(ROLL_TIMEOUT_MS)
+    await flushPromises()
+    expect(wrapper.get('[data-testid="fallback-note"]').text()).toContain('did not settle')
+    expect(history()).toHaveLength(1)
+    // The late result of the abandoned roll changes nothing
+    box.settle!()
+    await flushPromises()
+    expect(history()).toHaveLength(1)
+    // The next roll starts a new engine and is back in 3D
+    box.hold = false
+    box.faces = [5]
+    await rollNotation(wrapper, '1d6')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(history().map(entry => entry.total)[0]).toBe(5)
+    expect(wrapper.find('[data-testid="fallback-note"]').exists()).toBe(false)
+    expect(document.querySelectorAll('#dice-box-host')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('keeps the engine after a roll is abandoned, past its timeout', async () => {
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await vi.waitFor(() => expect(box.assetPath).not.toBe(''))
+    await toggle(wrapper)
+    vi.useFakeTimers()
+    box.hold = true
+    box.faces = [3]
+    await toggle(wrapper)
+    await rollNotation(wrapper, '1d6')
+    await toggle(wrapper)
+    await toggle(wrapper)
+    await vi.advanceTimersByTimeAsync(ROLL_TIMEOUT_MS)
+    expect(document.querySelectorAll('#dice-box-host')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('ignores 3D faces that arrive after the switch is turned off', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99)
+    const wrapper = await mount()
+    await rollHeld(wrapper)
+    await toggle(wrapper)
+    box.settle!()
+    await flushPromises()
+    expect(history().map(entry => entry.total)).toEqual([6])
+    expect(wrapper.find('[data-testid="fallback-note"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('drops the roll if the roller leaves the page while the dice are rolling', async () => {
+    const wrapper = await mount()
+    await rollHeld(wrapper)
+    wrapper.unmount()
+    box.settle!()
+    await flushPromises()
+    expect(history()).toHaveLength(0)
   })
 })

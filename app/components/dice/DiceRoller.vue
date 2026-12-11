@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { formatNotation, parseNotation, roll, type DiceError } from '~~/core/dice'
+import { formatNotation, parseNotation, roll, rollWithValues, supports3d, MAX_DICE_3D, type DiceError, type DiceNotation, type Fallback3dReason, type RollResult } from '~~/core/dice'
+import { TrayError, type TrayFailure } from './diceBoxEngine'
 import { defaultDiceState, diceStateSchema, HISTORY_LIMIT, type HistoryEntry } from './diceState'
+import DiceTray3d from './DiceTray3d.vue'
 
 const { t } = useI18n()
 const state = useToolState('diceRoller', undefined, {
@@ -45,23 +47,119 @@ const quickDice = [4, 6, 8, 10, 12, 20] as const
 // Not persisted: re-keys the result so every roll animates, even when it repeats the previous one
 const rollId = ref(0)
 
+// 3D dice are opt-in: nothing of them is loaded while the switch is off
+const THREE_D_KEY = 'dice-3d-enabled'
+const threeD = ref(false)
+// The tray is only mounted (and so only downloaded) when this device can actually use it
+const showTray = ref(false)
+const tray = useTemplateRef('tray')
+const rolling = ref(false)
+// Why the last roll was made in 2D although 3D dice are on
+const fallback = ref<Fallback3dReason | Exclude<TrayFailure, 'cancelled'> | null>(null)
+let webgl: boolean | undefined
+let unmounted = false
+
+function hasWebgl(): boolean {
+  const canvas = document.createElement('canvas')
+  const context = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null
+  // Browsers allow only a few live contexts, so the probe gives its own back
+  context?.getExtension('WEBGL_lose_context')?.loseContext()
+  return Boolean(context)
+}
+
+function refreshEnvironment() {
+  webgl ??= hasWebgl()
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  showTray.value = threeD.value && webgl && !reducedMotion
+  return { reducedMotion, webgl }
+}
+
+onMounted(() => {
+  try {
+    threeD.value = window.localStorage.getItem(THREE_D_KEY) === 'true'
+  }
+  catch {
+    // Storage can be blocked: 3D dice just stay off
+  }
+  if (threeD.value) refreshEnvironment()
+})
+onBeforeUnmount(() => {
+  unmounted = true
+})
+
+function toggle3d() {
+  threeD.value = !threeD.value
+  fallback.value = null
+  if (threeD.value) refreshEnvironment()
+  else showTray.value = false
+  try {
+    window.localStorage.setItem(THREE_D_KEY, String(threeD.value))
+  }
+  catch {
+    // Storage can be blocked: the choice lasts only for this visit
+  }
+}
+
 const latest = computed<HistoryEntry | undefined>(() => state.data.value.history[0] as HistoryEntry | undefined)
 const errorMessage = computed(() => error.value
   ? t(`dice.errors.${error.value.code}`, { ...error.value.params, position: error.value.position + 1 })
   : '')
 
+function save(notation: DiceNotation, result: RollResult) {
+  const entry = { notation: formatNotation(notation), ...result }
+  state.data.value.history = [entry, ...state.data.value.history].slice(0, HISTORY_LIMIT)
+  rollId.value++
+}
+const roll2d = (notation: DiceNotation) => save(notation, roll(notation, Math.random))
+
+// Rolls with the dice in the tray; whatever goes wrong, the roll still happens in 2D
+async function roll3d(notation: DiceNotation) {
+  rolling.value = true
+  try {
+    // The tray may have just been mounted
+    await nextTick()
+    const faces = await tray.value!.roll(notation)
+    if (unmounted) return
+    // Faces that arrive after the switch was turned off are ignored
+    if (threeD.value) save(notation, rollWithValues(notation, faces))
+    else roll2d(notation)
+  }
+  catch (failure) {
+    if (unmounted) return
+    const reason = failure instanceof TrayError ? failure.reason : 'rollFailed'
+    // Cancelled means the player switched 3D off: there is nothing to explain
+    if (reason !== 'cancelled' && threeD.value) fallback.value = reason
+    roll2d(notation)
+  }
+  finally {
+    rolling.value = false
+  }
+}
+
 // Rolls a notation and saves it at the top of the history; returns false if it is not valid
+// or if the previous 3D dice are still rolling
 function rollText(text: string, fromInput: boolean): boolean {
+  if (rolling.value) return false
   const parsed = parseNotation(text)
   if (!parsed.ok) {
     if (fromInput) error.value = parsed.error
     return false
   }
   error.value = null
-  const result = roll(parsed.notation, Math.random)
-  const entry = { notation: formatNotation(parsed.notation), ...result }
-  state.data.value.history = [entry, ...state.data.value.history].slice(0, HISTORY_LIMIT)
-  rollId.value++
+  fallback.value = null
+  const { notation } = parsed
+  if (!threeD.value || !notation.terms.some(term => term.kind === 'dice')) {
+    roll2d(notation)
+    return true
+  }
+  const support = supports3d(notation, refreshEnvironment())
+  if (support.supported) {
+    void roll3d(notation)
+  }
+  else {
+    fallback.value = support.reason
+    roll2d(notation)
+  }
   return true
 }
 
@@ -71,7 +169,7 @@ const quick = (text: string) => {
   rollText(text, true)
 }
 
-const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
+const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel disabled:opacity-50'
 
 defineExpose({ input, rollText })
 </script>
@@ -101,11 +199,29 @@ defineExpose({ input, rollText })
       <p class="mt-2 text-sm">{{ t('dice.howIntro') }}</p>
       <ul class="mt-2 space-y-2 text-sm">
         <li v-for="example in examples" :key="example.notation" class="flex items-center gap-3">
-          <button type="button" class="min-h-11 min-w-24 shrink-0 rounded-full border border-line bg-raised px-3 font-mono hover:bg-panel" data-testid="example" @click="quick(example.notation)">{{ example.notation }}</button>
+          <button type="button" class="min-h-11 min-w-24 shrink-0 rounded-full border border-line bg-raised px-3 font-mono hover:bg-panel disabled:opacity-50" :disabled="rolling" data-testid="example" @click="quick(example.notation)">{{ example.notation }}</button>
           <span>{{ t(`dice.${example.key}`) }}</span>
         </li>
       </ul>
     </details>
+
+    <div class="mb-4 flex flex-wrap items-center gap-x-3 rounded-xl border border-line bg-raised p-3">
+      <button
+        type="button"
+        role="switch"
+        :aria-checked="threeD"
+        aria-describedby="dice-3d-hint"
+        class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm font-semibold"
+        data-testid="switch-3d"
+        @click="toggle3d"
+      >
+        <AppIcon name="box" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.threeD.toggle') }}
+        <span class="relative h-[26px] w-[46px] rounded-full border" :class="threeD ? 'border-accent bg-accent' : 'border-line bg-panel'" aria-hidden="true">
+          <span class="absolute left-0.5 top-0.5 size-5 rounded-full transition-transform motion-reduce:transition-none" :class="threeD ? 'translate-x-5 bg-on-accent' : 'bg-muted'" />
+        </span>
+      </button>
+      <p id="dice-3d-hint" class="min-w-48 flex-1 text-xs text-muted">{{ t(threeD ? 'dice.threeD.onHint' : 'dice.threeD.offHint') }}</p>
+    </div>
 
     <form class="space-y-2" novalidate @submit.prevent="submit">
       <label for="dice-notation" class="block text-sm text-muted">{{ t('dice.notation') }}</label>
@@ -123,19 +239,27 @@ defineExpose({ input, rollText })
           class="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-raised px-3"
           data-testid="notation"
         >
-        <button type="submit" class="flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent" data-testid="roll"><AppIcon name="dice" :size="18" class="shrink-0" />{{ t('dice.roll') }}</button>
+        <button type="submit" class="flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent disabled:opacity-50" :disabled="rolling" data-testid="roll"><AppIcon name="dice" :size="18" class="shrink-0" />{{ t('dice.roll') }}</button>
       </div>
       <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ errorMessage }}</p>
       <p v-else id="dice-help" class="text-sm text-muted">{{ t('dice.help', { maxDice: 100, maxSides: 1000 }) }}</p>
     </form>
 
+    <DiceTray3d v-if="showTray" ref="tray" />
+    <div role="status">
+      <p v-if="fallback" class="mt-3 flex items-start gap-2 rounded-lg border border-line bg-soft p-3 text-sm" data-testid="fallback-note">
+        <AppIcon name="info" :size="16" class="mt-0.5 shrink-0" />
+        <span><b>{{ t('dice.threeD.fallbackTitle') }}</b> {{ t(`dice.threeD.reasons.${fallback}`, { max: MAX_DICE_3D }) }}</span>
+      </p>
+    </div>
+
     <div class="mt-6">
       <h2 class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="zap" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.quick') }}</h2>
       <div class="flex flex-wrap gap-2" role="group" :aria-label="t('dice.quick')">
-        <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :data-testid="`quick-d${sides}`" @click="quick(`1d${sides}`)">{{ `d${sides}` }}</button>
-        <button type="button" :class="buttonClass" data-testid="quick-d100" @click="quick('1d100')">{{ `d${100}` }}</button>
-        <button type="button" :class="buttonClass" data-testid="advantage" @click="quick('2d20kh1')">{{ t('dice.advantage') }}</button>
-        <button type="button" :class="buttonClass" data-testid="disadvantage" @click="quick('2d20kl1')">{{ t('dice.disadvantage') }}</button>
+        <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :disabled="rolling" :data-testid="`quick-d${sides}`" @click="quick(`1d${sides}`)">{{ `d${sides}` }}</button>
+        <button type="button" :class="buttonClass" :disabled="rolling" data-testid="quick-d100" @click="quick('1d100')">{{ `d${100}` }}</button>
+        <button type="button" :class="buttonClass" :disabled="rolling" data-testid="advantage" @click="quick('2d20kh1')">{{ t('dice.advantage') }}</button>
+        <button type="button" :class="buttonClass" :disabled="rolling" data-testid="disadvantage" @click="quick('2d20kl1')">{{ t('dice.disadvantage') }}</button>
       </div>
     </div>
 

@@ -247,6 +247,23 @@
     "howAdvantage": "Ventaja: tira dos dados de veinte caras y quédate con el mayor.",
     "howDisadvantage": "Desventaja: tira dos dados de veinte caras y quédate con el menor.",
     "howPercentile": "Percentil: un dado de cien caras, de 1 a 100.",
+    "threeD": {
+      "toggle": "Dados 3D",
+      "offHint": "Desactivados por defecto: los archivos 3D solo se descargan si los activas.",
+      "onHint": "Activados: los dados estándar ruedan en una bandeja 3D, hasta 20 a la vez.",
+      "tray": "Bandeja de dados 3D",
+      "clear": "Vaciar bandeja",
+      "loading": "Cargando los dados 3D…",
+      "rolling": "Rodando…",
+      "fallbackTitle": "Tirada en 2D:",
+      "reasons": {
+        "sides": "los dados 3D solo tienen 4, 6, 8, 10, 12, 20 o 100 caras.",
+        "tooManyDice": "la bandeja 3D admite hasta {max} dados.",
+        "reducedMotion": "tu dispositivo pide reducir el movimiento.",
+        "webglUnavailable": "no se han podido iniciar los dados 3D en este dispositivo.",
+        "rollFailed": "los dados 3D no han llegado a pararse."
+      }
+    },
     "errors": {
       "empty": "Escribe una notación de dados, por ejemplo 2d6+3.",
       "unexpectedChar": "Carácter inesperado \"{char}\" en la posición {position}.",
@@ -441,6 +458,7 @@
     "licenseIcons": "Iconos: Lucide (licencia ISC) y la marca de GitHub de Simple Icons (CC0).",
     "licenseDice": "Dados 3D: {'@'}3d-dice/dice-box y su tema por defecto (licencia MIT).",
     "licensePhysics": "Física de los dados: ammo.js, una adaptación de Bullet Physics (licencia zlib).",
+    "licenseRenderer": "Renderizado 3D: Babylon.js (licencia Apache-2.0).",
     "notAffiliated": "Este proyecto no está afiliado, respaldado ni patrocinado por Wizards of the Coast."
   },
   "initiative": {
