@@ -3,8 +3,8 @@ import { evaluateEncounter, type EncounterRules } from '~~/core/encounter'
 import { partyToRows, type LibraryCreature } from '~~/core/library'
 import profile2014 from '~~/data/systems/5e-2014.json'
 import {
-  addCustom, addFromLibrary, applyParty, decrement, defaultEncounterState, encounterStateSchema,
-  increment, linkRow, refreshSnapshots, resolveRows,
+  addCustom, addFromLibrary, applyParty, applySavedParty, charactersFor, decrement, defaultEncounterState,
+  encounterStateSchema, increment, linkRow, partyGroups, refreshSnapshots, resolveRows, setPartyMode,
   type EncounterState, type EnemyRow,
 } from './encounterState'
 
@@ -17,7 +17,7 @@ describe('encounterState', () => {
   it('parses a legacy state and evaluates the same difficulty', () => {
     const legacy = { party: [{ level: 3, count: 4 }], enemies: [{ mode: 'cr', cr: '2', xp: 100, count: 3 }, { mode: 'xp', cr: '1', xp: 250, count: 2 }] }
     const parsed = encounterStateSchema.parse(legacy)
-    expect(parsed).toEqual(legacy)
+    expect(parsed).toEqual({ ...legacy, partyMode: 'groups', characters: [] })
     const groups = (s: EncounterState) => s.enemies.map(r => r.mode === 'xp' ? { xp: r.xp, count: r.count } : { cr: r.cr, count: r.count })
     expect(evaluateEncounter(rules, parsed.party, groups(parsed)))
       .toEqual(evaluateEncounter(rules, legacy.party, groups(legacy as EncounterState)))
@@ -177,5 +177,63 @@ describe('encounterState with the user library', () => {
     expect(state.enemies).toBe(base.enemies)
     expect(base.party).toEqual([{ level: 1, count: 4 }])
     expect(encounterStateSchema.safeParse(state).success).toBe(true)
+  })
+})
+
+describe('encounterState party by character', () => {
+  const characters = [{ name: 'Mira', className: 'Rogue', level: 4 }, { level: 5 }, { level: 4 }]
+  const individuals: EncounterState = { ...defaultEncounterState(), partyMode: 'individuals', characters }
+  const foes = [{ cr: '2', count: 3 }]
+
+  it('loads an old save unchanged in groups mode', () => {
+    const parsed = encounterStateSchema.parse({ party: [{ level: 3, count: 4 }, { level: 3, count: 0 }], enemies: [] })
+    expect(parsed).toStrictEqual({ partyMode: 'groups', party: [{ level: 3, count: 4 }, { level: 3, count: 0 }], characters: [], enemies: [] })
+  })
+
+  it('keeps names and classes through export and import, up to the party limit', () => {
+    expect(encounterStateSchema.parse(JSON.parse(JSON.stringify(individuals)))).toStrictEqual(individuals)
+    const crowd = Array.from({ length: 13 }, () => ({ level: 1 }))
+    expect(encounterStateSchema.safeParse({ ...individuals, characters: crowd }).success).toBe(false)
+  })
+
+  it('calculates the same difficulty as the equivalent groups', () => {
+    const groups = [{ level: 4, count: 2 }, { level: 5, count: 1 }]
+    expect(partyGroups(individuals)).toEqual(groups)
+    expect(evaluateEncounter(rules, partyGroups(individuals), foes)).toEqual(evaluateEncounter(rules, groups, foes))
+  })
+
+  it('switches to groups and back without losing names', () => {
+    const groups = setPartyMode(individuals, 'groups')
+    expect(groups.party).toEqual([{ level: 4, count: 2 }, { level: 5, count: 1 }])
+    expect(setPartyMode(groups, 'individuals').characters).toStrictEqual(characters)
+  })
+
+  it('turns groups into unnamed characters, and refuses when they do not fit', () => {
+    expect(setPartyMode(defaultEncounterState(), 'individuals').characters).toStrictEqual(Array.from({ length: 4 }, () => ({ level: 1 })))
+    const big: EncounterState = { ...defaultEncounterState(), party: [{ level: 1, count: 13 }] }
+    expect(setPartyMode(big, 'individuals')).toBe(big)
+  })
+
+  it('removes unnamed characters first when a count is lowered', () => {
+    const remembered = [{ level: 4 }, { name: 'Mira', level: 4 }, { className: 'Bard', level: 4 }]
+    expect(charactersFor([{ level: 4, count: 2 }], remembered)).toStrictEqual(remembered.slice(1))
+  })
+
+  it('moves characters with their group when the whole party levels up', () => {
+    const remembered = [{ name: 'Ilse', level: 5 }, { name: 'Mira', level: 4 }]
+    expect(charactersFor([{ level: 5, count: 1 }, { level: 6, count: 1 }], remembered))
+      .toStrictEqual([{ name: 'Ilse', level: 6 }, { name: 'Mira', level: 5 }])
+  })
+
+  it('keeps a name whose level is gone at the nearest one', () => {
+    expect(charactersFor([{ level: 2, count: 1 }, { level: 7, count: 2 }], [{ name: 'Mira', level: 6 }]))
+      .toStrictEqual([{ name: 'Mira', level: 7 }, { level: 2 }, { level: 7 }])
+  })
+
+  it('applies a saved party with names, lowering levels the system does not reach', () => {
+    const state = applySavedParty(individuals, [{ id: 'a', name: 'Brannoc', className: 'Fighter', level: 25 }, { id: 'b', level: 3 }], 20)
+    expect(state.characters).toStrictEqual([{ name: 'Brannoc', className: 'Fighter', level: 20 }, { level: 3 }])
+    expect(state.party).toStrictEqual([{ level: 3, count: 1 }, { level: 20, count: 1 }])
+    expect(state.partyMode).toBe('individuals')
   })
 })

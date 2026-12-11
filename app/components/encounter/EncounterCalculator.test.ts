@@ -314,7 +314,7 @@ describe('EncounterCalculator saved parties', () => {
     await click(wrapper, 'use-party')
     expect(partyValues(wrapper)).toEqual([['3', '1'], ['5', '2']])
     expect(stored().party).toEqual([{ level: 3, count: 1 }, { level: 5, count: 2 }])
-    expect(wrapper.find('[data-testid="party-notice"]').exists()).toBe(false)
+    expect(text(wrapper, 'party-notice')).toBe('Loaded "Heroes".')
 
     await wrapper.get('#enc-saved-party').setValue('b')
     await click(wrapper, 'use-party')
@@ -350,6 +350,51 @@ describe('EncounterCalculator saved parties', () => {
     const full = await mountSuspended(EncounterCalculator, { props })
     expect(full.get('[data-testid="save-party"]').attributes('disabled')).toBeDefined()
     expect(full.find('[data-testid="save-party-full"]').exists()).toBe(true)
+  })
+})
+
+describe('EncounterCalculator party by character', () => {
+  const named = { id: 'a', name: 'Thursday', characters: [{ id: 'a-0', name: 'Mira', className: 'Rogue', level: 4 }, { id: 'a-1', level: 5 }] }
+  const value = (wrapper: Wrapper, id: string) => (wrapper.get(id).element as HTMLInputElement).value
+
+  beforeEach(() => window.localStorage.clear())
+
+  it('keeps the difficulty when switching, and adds and removes characters', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await click(wrapper, 'add-enemy')
+    const before = text(wrapper, 'result-card')
+    await click(wrapper, 'party-mode-individuals')
+    expect(wrapper.findAll('[data-testid="characters"] li')).toHaveLength(4)
+    expect(text(wrapper, 'result-card')).toBe(before)
+    await click(wrapper, 'add-character')
+    expect(text(wrapper, 'character-count')).toBe('5 of 12')
+    await click(wrapper, 'remove-character')
+    await wrapper.get('#enc-char-name-0').setValue('Mira')
+    await wrapper.get('#enc-char-class-0').setValue('Rogue')
+    expect(stored().characters[0]).toEqual({ name: 'Mira', className: 'Rogue', level: 1 })
+  })
+
+  it('loads a saved party with names, hides them in groups and saves them', async () => {
+    seedLibrary({ parties: [named] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await wrapper.get('#enc-saved-party').setValue('a')
+    await click(wrapper, 'use-party')
+    expect(text(wrapper, 'party-notice')).toContain('Switch to Characters')
+    await click(wrapper, 'party-mode-individuals')
+    expect(value(wrapper, '#enc-char-name-0')).toBe('Mira')
+    expect(value(wrapper, '#enc-char-class-0')).toBe('Rogue')
+    await click(wrapper, 'save-party')
+    expect(storedLibrary().parties[1]!.characters).toMatchObject([{ name: 'Mira', className: 'Rogue', level: 4 }, { level: 5 }])
+    await click(wrapper, 'party-mode-groups')
+    expect(partyValues(wrapper)).toEqual([['4', '1'], ['5', '1']])
+  })
+
+  it('stays in groups when the party does not fit one by one', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await wrapper.get('#enc-pcount-0').setValue(15)
+    await click(wrapper, 'party-mode-individuals')
+    expect(text(wrapper, 'party-notice')).toContain('add up to 15')
+    expect(partyValues(wrapper)).toEqual([['1', '15']])
   })
 })
 

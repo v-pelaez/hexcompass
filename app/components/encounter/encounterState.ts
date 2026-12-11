@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import type { PartyGroup } from '~~/core/encounter'
-import { LIBRARY_LIMITS, type LibraryCreature } from '~~/core/library'
+import {
+  LIBRARY_LIMITS, libraryCharacterSchema, partyToRows, rowsToCharacters, type LibraryCharacter, type LibraryCreature,
+} from '~~/core/library'
 
 const count = z.number().int().min(0).max(99)
 const MAX_PARTY_ROWS = 20
@@ -13,8 +15,16 @@ function dropUnnamedCreature<T extends { creatureId?: string, name?: string }>(r
   return plain
 }
 
+// A character of the party as typed in the calculator: as a library one, but it needs no id
+const characterSchema = libraryCharacterSchema.omit({ id: true })
+
 export const encounterStateSchema = z.object({
+  // Saves from before individual characters have no mode nor list: they load as groups
+  partyMode: z.enum(['groups', 'individuals']).default('groups'),
+  // The party in groups mode
   party: z.array(z.object({ level: z.number().int().min(1).max(30), count })).max(MAX_PARTY_ROWS),
+  // The party in individuals mode. Kept in groups mode too, so that names and classes come back
+  characters: z.array(characterSchema).max(LIBRARY_LIMITS.partyCharacters).default(() => []),
   enemies: z.array(z.object({
     creatureId: z.string().max(100).optional(),
     // Link to a creature of the user library; name, mode, cr and xp are then its snapshot.
@@ -30,9 +40,11 @@ export const encounterStateSchema = z.object({
 
 export type EncounterState = z.infer<typeof encounterStateSchema>
 export type EnemyRow = EncounterState['enemies'][number]
+export type PartyMode = EncounterState['partyMode']
+export type PartyCharacter = EncounterState['characters'][number]
 
 export function defaultEncounterState(): EncounterState {
-  return { party: [{ level: 1, count: 4 }], enemies: [] }
+  return { partyMode: 'groups', party: [{ level: 1, count: 4 }], characters: [], enemies: [] }
 }
 
 export function newEnemy(): EnemyRow {
@@ -121,6 +133,70 @@ export function applyParty(state: EncounterState, rows: readonly PartyGroup[], m
     counts.set(level, Math.min(MAX_COUNT, (counts.get(level) ?? 0) + row.count))
   }
   return { ...state, party: [...counts].slice(0, MAX_PARTY_ROWS).map(([level, count]) => ({ level, count })) }
+}
+
+/** Replaces the party with the characters of a saved one, with their names and classes. */
+export function applySavedParty(state: EncounterState, saved: readonly LibraryCharacter[], maxLevel: number = LIBRARY_LIMITS.maxLevel): EncounterState {
+  const characters = saved.map(({ name, className, level }) => ({
+    ...(name === undefined ? {} : { name }),
+    ...(className === undefined ? {} : { className }),
+    level: Math.min(level, maxLevel),
+  }))
+  return { ...applyParty(state, partyToRows({ characters }), maxLevel), characters }
+}
+
+/** The party as level and count groups, which is what the difficulty is calculated with. */
+export function partyGroups(state: EncounterState): PartyGroup[] {
+  return state.partyMode === 'individuals' ? partyToRows(state) : state.party
+}
+
+export function partySize(state: EncounterState): number {
+  return partyGroups(state).reduce((sum, group) => sum + group.count, 0)
+}
+
+const isNamed = ({ name, className }: PartyCharacter) => Boolean(name?.trim() || className?.trim())
+
+/**
+ * The characters that make up the groups, up to the party limit, giving them the remembered names and classes.
+ * A named character takes a place of its level or else the nearest one, so unnamed ones are the first to go.
+ */
+export function charactersFor(rows: readonly PartyGroup[], remembered: readonly PartyCharacter[]): PartyCharacter[] {
+  // The same groups with other levels mean the party levelled up: characters move with their group
+  const before = partyToRows({ characters: remembered })
+  const levelledUp = before.length === rows.length
+    && rows.every((row, i) => row.count === before[i]!.count && (i === 0 || row.level > rows[i - 1]!.level))
+  const candidates = levelledUp
+    ? remembered.map(item => ({ ...item, level: rows[before.findIndex(row => row.level === item.level)]!.level }))
+    : remembered
+
+  const free = rowsToCharacters([...rows], () => '').map(item => item.level)
+  const placed = new Map<number, number>()
+  function place(index: number, level: number) {
+    const at = free.indexOf(level)
+    if (at < 0) return
+    free.splice(at, 1)
+    placed.set(index, level)
+  }
+  candidates.forEach((item, i) => { if (isNamed(item)) place(i, item.level) })
+  candidates.forEach((item, i) => {
+    if (!isNamed(item) || placed.has(i) || !free.length) return
+    place(i, free.reduce((best, level) => Math.abs(level - item.level) < Math.abs(best - item.level) ? level : best))
+  })
+  candidates.forEach((item, i) => { if (!isNamed(item)) place(i, item.level) })
+
+  const kept = candidates.flatMap((item, i) => placed.has(i) ? [{ ...item, level: placed.get(i)! }] : [])
+  return [...kept, ...free.map(level => ({ level }))]
+}
+
+/**
+ * Changes how the party is entered, converting it. Groups too big to list one by one stay as they are
+ * (the same state is returned), so that nobody is lost.
+ */
+export function setPartyMode(state: EncounterState, partyMode: PartyMode): EncounterState {
+  if (partyMode === state.partyMode) return state
+  if (partyMode === 'groups') return { ...state, partyMode, party: partyToRows(state) }
+  if (partySize(state) > LIBRARY_LIMITS.partyCharacters) return state
+  return { ...state, partyMode, characters: charactersFor(state.party, state.characters) }
 }
 
 /** +1 on a row, capped at the schema max. Out-of-range index is a no-op. */
