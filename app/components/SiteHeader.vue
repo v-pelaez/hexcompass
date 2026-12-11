@@ -57,6 +57,7 @@ function openMenu(event: Event) {
         </button>
       </div>
     </div>
+    <PinnedHotbar />
     <ToolsDrawer v-if="menuOpen" :return-focus="opener" @close="menuOpen = false" />
   </header>
 </template>

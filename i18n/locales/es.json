@@ -63,6 +63,7 @@
     "pin": "Fijar {name}",
     "unpin": "Desfijar {name}",
     "pinThis": "Fijar esta herramienta",
+    "pinShort": "Fijar",
     "pinned": "Fijada",
     "reorder": "Reordenar {name}",
     "moved": "{name} movida a la posición {position} de {total}",

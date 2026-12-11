@@ -63,6 +63,7 @@
     "pin": "Pin {name}",
     "unpin": "Unpin {name}",
     "pinThis": "Pin this tool",
+    "pinShort": "Pin",
     "pinned": "Pinned",
     "reorder": "Reorder {name}",
     "moved": "{name} moved to position {position} of {total}",
