@@ -13,7 +13,7 @@ describe('ToolPage', () => {
   it('shows header and toolbar, and places the result before the inputs', async () => {
     const wrapper = await mountSuspended(ToolPage, { props, slots: { default: 'INPUTS', result: 'RESULT' } })
     expect(wrapper.get('h1').text()).toBe('Dice')
-    expect(wrapper.get('[data-testid="toolbar"]').findAll('button')).toHaveLength(3)
+    expect(wrapper.get('[data-testid="toolbar"]').findAll('button:not([aria-expanded])')).toHaveLength(3)
     expect(wrapper.find('[data-testid="system-picker"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="attribution"]').exists()).toBe(false)
     const html = wrapper.html()
@@ -26,6 +26,14 @@ describe('ToolPage', () => {
     expect(wrapper.find('[data-testid="home-link"] svg').exists()).toBe(true)
     expect(wrapper.get('[data-audience]').attributes('data-audience')).toBe('both')
     for (const id of ['export', 'import', 'reset']) expect(wrapper.get(`[data-testid="${id}"] svg`).attributes('aria-hidden')).toBe('true')
+  })
+
+  it('explains saving and backups in the toolbar', async () => {
+    const wrapper = await mountSuspended(ToolPage, { props })
+    const toolbar = wrapper.get('[data-testid="toolbar"]')
+    expect(toolbar.get('button[aria-expanded]').attributes('aria-label')).toBe('Help: Saving and backups')
+    expect(toolbar.get('[role="tooltip"]').text()).toContain('saved automatically in this browser')
+    expect(toolbar.get('[role="tooltip"]').text()).toContain('.json')
   })
 
   it('asks for inline confirmation before resetting', async () => {

@@ -42,6 +42,21 @@ describe('PointBuyCalculator', () => {
     expect(window.localStorage.getItem('tool-state:pointBuy:5e-2024')).toBeNull()
   })
 
+  it('explains the tool and shows the scores section only for a preset', async () => {
+    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: '5e-2024' } })
+    expect(wrapper.find('[data-testid="how-it-works"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="scores-section"] h2').text()).toBe('Ability scores')
+    expect(wrapper.find('[data-testid="rules-section"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="cost-help"] [role="tooltip"]').text()).toContain('Total points')
+  })
+
+  it('splits custom mode into rules and scores sections with help', async () => {
+    const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: 'agnostic' } })
+    expect(wrapper.get('[data-testid="rules-section"] h2').text()).toBe('Custom rules')
+    expect(wrapper.get('[data-testid="scores-section"] h2').text()).toBe('Ability scores')
+    expect(wrapper.get('[data-testid="modifier-help"] [role="tooltip"]').text()).toContain('rounds down')
+  })
+
   it('invalid custom rules show errors and disable the calculator', async () => {
     const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: 'agnostic' } })
     expect(wrapper.find('[data-testid="error-budget"]').exists()).toBe(false)

@@ -8,7 +8,7 @@ import { buttonClass } from './library/styles'
 import { numberInputClass, setNumber } from './numberInput'
 import {
   addCustom, addFromLibrary, decrement, defaultEncounterState, encounterStateSchema, increment, linkRow,
-  newEnemy, refreshSnapshots, resolveRows, type EnemyRow,
+  newEnemy, partyGroups, refreshSnapshots, resolveRows, type EnemyRow,
 } from './encounterState'
 
 const props = defineProps<{
@@ -40,7 +40,7 @@ watch([creaturesById, () => state.data.value], () => {
 
 const result = computed(() => evaluateEncounter(
   props.rules,
-  state.data.value.party,
+  partyGroups(state.data.value),
   rows.value.map(row => row.mode === 'xp' ? { xp: row.xp, count: row.count } : { cr: row.cr, count: row.count }),
 ))
 const labels = computed(() => Object.fromEntries(props.rules.difficulties.map(item => [item.id, (locale.value === 'es' ? item.label.es : undefined) ?? item.label.en])))
@@ -148,10 +148,21 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
       </div>
     </template>
 
+    <HowItWorks tool-id="encounterDifficulty">
+      <ol>
+        <li>{{ t('encounter.howParty') }}</li>
+        <li>{{ t('encounter.howEnemies') }}</li>
+        <li>{{ t('encounter.howResult') }}</li>
+      </ol>
+    </HowItWorks>
+
     <EncounterParty v-model="state.data.value" :store="library" :max-level="maxLevel" />
 
-    <section class="mt-6" aria-labelledby="enc-enemies-title">
-      <h2 id="enc-enemies-title" class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="encounter" :size="18" class="shrink-0 text-accent-ink" />{{ t('encounter.enemies') }}</h2>
+    <ToolSection :title="t('encounter.enemies')" :step="2" data-testid="enemies-section">
+      <template #help>
+        <span class="ml-auto text-right text-sm text-muted">{{ t('encounter.enemiesHint') }}</span>
+        <HelpTip :label="t('encounter.xpSourceTipLabel')" :text="t('encounter.xpSourceTip')" data-testid="xp-source-help" />
+      </template>
       <div class="mb-3 flex flex-wrap items-end gap-2">
         <SearchSelect
           v-if="creatures.length"
@@ -247,8 +258,12 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
         </p>
       </div>
       <button type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addEnemy') }}</button>
-    </section>
+    </ToolSection>
 
-    <LibraryPanel :key="systemId" class="mt-6 border-t border-line pt-4" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" />
+    <template #below>
+      <div class="mt-9 rounded-2xl border-2 border-dashed border-line p-3 sm:p-4" data-testid="library-block">
+        <LibraryPanel :key="systemId" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" />
+      </div>
+    </template>
   </ToolPage>
 </template>

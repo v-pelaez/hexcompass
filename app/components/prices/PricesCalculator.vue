@@ -74,87 +74,104 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
       <PricesResult :quote="quote" :groups="groups" :currency="data.currency" :name="data.name" />
     </template>
 
-    <form class="space-y-4" novalidate @submit.prevent>
-      <div>
-        <label for="price-name" class="block text-sm text-muted">{{ t('prices.itemName') }}</label>
-        <input id="price-name" v-model="data.name" type="text" autocomplete="off" :class="inputClass" data-testid="name">
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label for="price-base" class="block text-sm text-muted">{{ t('prices.base') }}</label>
-          <input
-            id="price-base"
-            v-model="data.base"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            :aria-invalid="baseError ? 'true' : undefined"
-            :aria-describedby="baseError ? 'price-base-error' : undefined"
-            :class="inputClass"
-            data-testid="base"
-          >
-          <p v-if="baseError" id="price-base-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="base-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ baseError }}</p>
-        </div>
-        <div>
-          <label for="price-currency" class="block text-sm text-muted">{{ t('prices.currency') }}</label>
-          <input id="price-currency" v-model="data.currency" type="text" autocomplete="off" :class="inputClass" data-testid="currency">
-        </div>
-        <div>
-          <label for="price-ratio" class="block text-sm text-muted">{{ t('prices.sellRatio') }}</label>
-          <input
-            id="price-ratio"
-            v-model="data.sellRatio"
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            :aria-invalid="ratioError ? 'true' : undefined"
-            :aria-describedby="ratioError ? 'price-ratio-error' : undefined"
-            :class="inputClass"
-            data-testid="sell-ratio"
-          >
-          <p v-if="ratioError" id="price-ratio-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="ratio-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ ratioError }}</p>
-        </div>
-        <div>
-          <label for="price-step" class="block text-sm text-muted">{{ t('prices.step') }}</label>
-          <select id="price-step" v-model="data.step" :class="inputClass" data-testid="step">
-            <option v-for="step in STEPS" :key="step" :value="step">{{ step }}</option>
-          </select>
-        </div>
-      </div>
+    <form novalidate @submit.prevent>
+      <HowItWorks tool-id="prices" data-testid="how-it-works">
+        <p>{{ t('prices.how') }}</p>
+      </HowItWorks>
 
-      <fieldset v-for="group in fileGroups" :key="group.id" class="space-y-2" :aria-describedby="group.description ? `price-help-${group.id}` : undefined">
-        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="prices" :size="18" class="shrink-0 text-accent-ink" />{{ name(group.names) }}</legend>
-        <p v-if="group.description" :id="`price-help-${group.id}`" class="text-sm text-muted" :data-testid="`help-${group.id}`">{{ name(group.description) }}</p>
-        <label v-if="group.kind === 'toggle'" :class="optionClass">
-          <input
-            type="checkbox"
-            role="switch"
-            :checked="selection[group.id] === true"
-            :data-testid="`toggle-${group.id}`"
-            @change="setOption(group.id, ($event.target as HTMLInputElement).checked)"
-          >
-          {{ name(group.options[0]!.names) }}
-          <span class="ml-auto text-sm text-muted">{{ multiplierLabel(group.options[0]!) }}</span>
-        </label>
-        <div v-else class="flex flex-wrap gap-2">
-          <label v-for="option in group.options" :key="option.id" :class="optionClass">
+      <ToolSection :title="t('prices.sections.base')" :step="1">
+        <div>
+          <label for="price-name" class="block text-sm text-muted">{{ t('prices.itemName') }}</label>
+          <input id="price-name" v-model="data.name" type="text" autocomplete="off" :class="inputClass" data-testid="name">
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="price-base" class="block text-sm text-muted">{{ t('prices.base') }}</label>
             <input
-              type="radio"
-              :name="`price-${group.id}`"
-              :value="option.id"
-              :checked="chosen(group.id, group.default) === option.id"
-              :data-testid="`option-${group.id}-${option.id}`"
-              @change="setOption(group.id, option.id)"
+              id="price-base"
+              v-model="data.base"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              :aria-invalid="baseError ? 'true' : undefined"
+              :aria-describedby="baseError ? 'price-base-error' : undefined"
+              :class="inputClass"
+              data-testid="base"
             >
-            {{ name(option.names) }}
-            <span class="text-sm text-muted">{{ multiplierLabel(option) }}</span>
-          </label>
+            <p v-if="baseError" id="price-base-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="base-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ baseError }}</p>
+          </div>
+          <div>
+            <label for="price-currency" class="block text-sm text-muted">{{ t('prices.currency') }}</label>
+            <input id="price-currency" v-model="data.currency" type="text" autocomplete="off" :class="inputClass" data-testid="currency">
+          </div>
+          <div>
+            <div class="flex items-center gap-1">
+              <label for="price-ratio" class="text-sm text-muted">{{ t('prices.sellRatio') }}</label>
+              <HelpTip :label="t('prices.sellRatio')" :text="t('prices.sellRatioTip')" align="start" data-testid="ratio-help" />
+            </div>
+            <input
+              id="price-ratio"
+              v-model="data.sellRatio"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              :aria-invalid="ratioError ? 'true' : undefined"
+              :aria-describedby="ratioError ? 'price-ratio-error' : undefined"
+              :class="inputClass"
+              data-testid="sell-ratio"
+            >
+            <p v-if="ratioError" id="price-ratio-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="ratio-error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ ratioError }}</p>
+          </div>
+          <div>
+            <div class="flex items-center gap-1">
+              <label for="price-step" class="text-sm text-muted">{{ t('prices.step') }}</label>
+              <HelpTip :label="t('prices.step')" :text="t('prices.stepTip')" data-testid="step-help" />
+            </div>
+            <select id="price-step" v-model="data.step" :class="inputClass" data-testid="rounding-step">
+              <option v-for="step in STEPS" :key="step" :value="step">{{ step }}</option>
+            </select>
+          </div>
         </div>
-      </fieldset>
+      </ToolSection>
 
-      <fieldset class="space-y-2" aria-describedby="price-custom-help">
-        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="plus" :size="18" class="shrink-0 text-accent-ink" />{{ t('prices.custom.title') }}</legend>
-        <p id="price-custom-help" class="text-sm text-muted">{{ t('prices.custom.help') }}</p>
+      <ToolSection :title="t('prices.sections.modifiers')" :step="2">
+        <template #help>
+          <HelpTip :label="t('prices.stackingTipLabel')" :text="t('prices.stackingTip')" data-testid="stacking-help" />
+        </template>
+        <div class="space-y-4">
+          <fieldset v-for="group in fileGroups" :key="group.id" class="space-y-2" :aria-describedby="group.description ? `price-help-${group.id}` : undefined">
+            <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="prices" :size="18" class="shrink-0 text-accent-ink" />{{ name(group.names) }}</legend>
+            <p v-if="group.description" :id="`price-help-${group.id}`" class="text-sm text-muted" :data-testid="`help-${group.id}`">{{ name(group.description) }}</p>
+            <label v-if="group.kind === 'toggle'" :class="optionClass">
+              <input
+                type="checkbox"
+                role="switch"
+                :checked="selection[group.id] === true"
+                :data-testid="`toggle-${group.id}`"
+                @change="setOption(group.id, ($event.target as HTMLInputElement).checked)"
+              >
+              {{ name(group.options[0]!.names) }}
+              <span class="ml-auto text-sm text-muted">{{ multiplierLabel(group.options[0]!) }}</span>
+            </label>
+            <div v-else class="flex flex-wrap gap-2">
+              <label v-for="option in group.options" :key="option.id" :class="optionClass">
+                <input
+                  type="radio"
+                  :name="`price-${group.id}`"
+                  :value="option.id"
+                  :checked="chosen(group.id, group.default) === option.id"
+                  :data-testid="`option-${group.id}-${option.id}`"
+                  @change="setOption(group.id, option.id)"
+                >
+                {{ name(option.names) }}
+                <span class="text-sm text-muted">{{ multiplierLabel(option) }}</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </ToolSection>
+
+      <ToolSection :title="t('prices.custom.title')" :subtitle="t('prices.custom.help')" :step="3">
         <ul class="space-y-2" data-testid="custom-list">
           <li v-for="(item, index) in data.custom" :key="item.id" class="grid gap-2 rounded-xl border border-line bg-raised p-3 sm:grid-cols-[1fr_7rem_7rem_auto]" data-testid="custom-item">
             <div>
@@ -191,8 +208,8 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             <p v-if="parseMultiplier(item.buy) === undefined || parseMultiplier(item.sell) === undefined" role="alert" class="text-sm text-danger sm:col-span-4" data-testid="custom-error">{{ t('prices.custom.error') }}</p>
           </li>
         </ul>
-        <button type="button" :class="[optionClass, 'text-sm font-medium hover:bg-panel']" data-testid="add-custom" :disabled="data.custom.length >= MAX_CUSTOM" @click="addCustom"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('prices.custom.add') }}</button>
-      </fieldset>
+        <button type="button" :class="[optionClass, 'mt-2 text-sm font-medium hover:bg-panel']" data-testid="add-custom" :disabled="data.custom.length >= MAX_CUSTOM" @click="addCustom"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('prices.custom.add') }}</button>
+      </ToolSection>
     </form>
   </ToolPage>
 </template>
