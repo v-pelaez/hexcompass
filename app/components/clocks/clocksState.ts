@@ -1,15 +1,18 @@
 import { z } from 'zod'
-import { MAX_SEGMENTS, MIN_SEGMENTS, type Clock } from '~~/core/clocks'
+import { CLOCK_TONES, MAX_SEGMENTS, MIN_SEGMENTS, truncateNote, type Clock } from '~~/core/clocks'
 
 export const PRESETS = [4, 6, 8] as const
 
-// Imported clocks are normalized: filled never exceeds segments
+// Imported clocks are normalized: filled never exceeds segments and long notes are cut.
+// tone and note have defaults so clocks saved before they existed still load.
 export const clockSchema = z.object({
   id: z.string().min(1),
   name: z.string(),
   segments: z.number().int().min(MIN_SEGMENTS).max(MAX_SEGMENTS),
   filled: z.number().int().min(0),
-}).transform((clock): Clock => ({ ...clock, filled: Math.min(clock.filled, clock.segments) }))
+  tone: z.enum(CLOCK_TONES).default('neutral'),
+  note: z.string().default(''),
+}).transform((clock): Clock => ({ ...clock, filled: Math.min(clock.filled, clock.segments), note: truncateNote(clock.note) }))
 
 export const clocksStateSchema = z.object({ clocks: z.array(clockSchema) })
 

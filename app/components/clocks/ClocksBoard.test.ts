@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import ClocksBoard from './ClocksBoard.vue'
+import { clocksStateSchema } from './clocksState.ts'
 
 describe('ClocksBoard', () => {
   beforeEach(() => window.localStorage.clear())
@@ -102,5 +103,28 @@ describe('ClocksBoard', () => {
     window.dispatchEvent(new Event('pointercancel'))
     await nextTick()
     expect(names()).toEqual(before)
+  })
+})
+
+describe('clocksStateSchema', () => {
+  const old = { id: 'a', name: 'X', segments: 6, filled: 2 }
+  const parse = (extra: object) => clocksStateSchema.safeParse({ clocks: [{ ...old, ...extra }] })
+
+  it('loads a clock saved without tone or note, keeping its data', () => {
+    expect(parse({}).data?.clocks).toEqual([{ ...old, tone: 'neutral', note: '' }])
+  })
+
+  it('keeps tone and note through an export and import round trip', () => {
+    const state = parse({ tone: 'threat', note: 'Raid' }).data!
+    expect(clocksStateSchema.parse(JSON.parse(JSON.stringify(state)))).toEqual(state)
+    expect(state.clocks[0]).toMatchObject({ tone: 'threat', note: 'Raid' })
+  })
+
+  it('rejects an unknown tone', () => {
+    expect(parse({ tone: 'doom' }).success).toBe(false)
+  })
+
+  it('truncates an over-long note instead of rejecting the state', () => {
+    expect(parse({ note: 'a'.repeat(200) }).data?.clocks[0]?.note).toBe('a'.repeat(120))
   })
 })
