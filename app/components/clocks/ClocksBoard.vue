@@ -67,9 +67,12 @@ function dragMove(event: PointerEvent) {
   if (!id || !list || !listEl.value) return
   const rects = [...listEl.value.querySelectorAll<HTMLElement>('[data-clock-id]')].map(el => el.getBoundingClientRect())
   if (rects.length !== list.length) return
-  // The target clock is the one whose vertical band contains the pointer (or the nearest end)
-  let to = rects.findIndex(rect => event.clientY < rect.bottom)
-  if (to < 0) to = rects.length - 1
+  // Cards are laid out in rows: take the first row whose bottom is below the pointer (or the last one),
+  // then the first card in it whose right edge is past the pointer (or the last one in that row)
+  const row = rects.find(rect => event.clientY < rect.bottom) ?? rects[rects.length - 1]!
+  const inRow = (rect: DOMRect) => Math.abs(rect.top - row.top) < 1
+  let to = rects.findIndex(rect => inRow(rect) && event.clientX < rect.right)
+  if (to < 0) to = rects.findLastIndex(inRow)
   const from = list.findIndex(clock => clock.id === id)
   if (to !== from) draft.value = moveClock(list, from, to)
 }
@@ -137,7 +140,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-l
       </div>
 
       <p v-if="data.clocks.length === 0" class="text-muted" data-testid="empty">{{ t('clocks.empty') }}</p>
-      <ul v-else ref="listEl" class="space-y-3">
+      <ul v-else ref="listEl" class="grid gap-4 md:grid-cols-2">
         <ClocksClock
           v-for="clock in shown"
           :key="clock.id"
