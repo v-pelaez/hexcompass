@@ -385,7 +385,17 @@
     "reorder": "Reordenar {name}",
     "moved": "{name} movido a la posición {position} de {total}",
     "delete": "Eliminar reloj",
-    "empty": "Aún no hay relojes. Añade uno arriba."
+    "empty": "Aún no hay relojes. Añade uno arriba.",
+    "tone": "Tono del reloj",
+    "tones": {
+      "neutral": "Neutral",
+      "threat": "Amenaza",
+      "project": "Proyecto"
+    },
+    "note": "Al completarse / nota (opcional)",
+    "notePlaceholder": "p. ej. La patrulla da la alarma",
+    "segment": "Segmento {number} de {segments}",
+    "completed": "Completado"
   },
   "about": {
     "title": "Acerca de",

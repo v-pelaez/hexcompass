@@ -92,6 +92,55 @@ describe('ClocksBoard', () => {
     expect(stored.data.clocks.map((clock: { name: string }) => clock.name)).toEqual([before[1], before[0]])
   })
 
+  const stored = () => JSON.parse(window.localStorage.getItem('tool-state:progressClocks')!).data.clocks[0]
+
+  it('changing tone and note updates and persists the clock', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    expect(wrapper.get('[data-testid="tone-neutral"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-testid="tone-threat"]').trigger('click')
+    await wrapper.get('[data-testid="clock-note"]').setValue('Raid')
+    expect(wrapper.get('[data-testid="tone-threat"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="tone-neutral"]').attributes('aria-pressed')).toBe('false')
+    expect(stored()).toMatchObject({ tone: 'threat', note: 'Raid' })
+  })
+
+  it('hovering or focusing a segment marks the slices a click would change', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    await wrapper.get('[data-testid="plus"]').trigger('click')
+    await wrapper.get('[data-testid="plus"]').trigger('click')
+    const segments = () => wrapper.findAll('[data-testid="segment"]')
+    const marks = () => segments().map(segment => segment.attributes('data-preview') ?? '')
+
+    await segments()[2]!.trigger('pointerenter')
+    expect(marks()).toEqual(['', '', 'fill', ''])
+    await wrapper.get('[data-testid="clock-svg"]').trigger('pointerleave')
+    expect(marks()).toEqual(['', '', '', ''])
+    await segments()[0]!.trigger('focus')
+    expect(marks()).toEqual(['', 'clear', '', ''])
+    // Segment 2 is the last filled one: clicking it empties it
+    await segments()[1]!.trigger('focus')
+    expect(marks()).toEqual(['', 'clear', '', ''])
+    await segments()[1]!.trigger('blur')
+    expect(marks()).toEqual(['', '', '', ''])
+  })
+
+  it('fills a segment from the keyboard', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    await wrapper.findAll('[data-testid="segment"]')[2]!.trigger('keydown', { key: 'Enter' })
+    expect(stored().filled).toBe(3)
+  })
+
+  it('shows the Completed badge only when the clock is full', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    expect(wrapper.find('[data-testid="completed"]').exists()).toBe(false)
+    await wrapper.findAll('[data-testid="segment"]')[3]!.trigger('click')
+    expect(wrapper.get('[data-testid="completed"]').text()).toBe('Completed')
+  })
+
   it('cancelling the drag does not change the order', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')

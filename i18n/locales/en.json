@@ -385,7 +385,17 @@
     "reorder": "Reorder {name}",
     "moved": "{name} moved to position {position} of {total}",
     "delete": "Delete clock",
-    "empty": "No clocks yet. Add one above."
+    "empty": "No clocks yet. Add one above.",
+    "tone": "Clock tone",
+    "tones": {
+      "neutral": "Neutral",
+      "threat": "Threat",
+      "project": "Project"
+    },
+    "note": "When full / note (optional)",
+    "notePlaceholder": "e.g. Patrol raises the alarm",
+    "segment": "Segment {number} of {segments}",
+    "completed": "Completed"
   },
   "about": {
     "title": "About",
