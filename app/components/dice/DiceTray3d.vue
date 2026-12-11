@@ -19,18 +19,24 @@ let cancel: (() => void) | undefined
 function load(): Promise<DiceBox> {
   if (!ready) {
     status.value = 'loading'
-    ready = attachDiceBox(container.value!, assetPath)
-    ready.then((loaded) => {
+    const loading = attachDiceBox(container.value!, assetPath)
+    ready = loading
+    loading.then((loaded) => {
       box = loaded
       if (status.value === 'loading') status.value = 'ready'
     }).catch(() => {
+      // The next roll tries again
+      ready = undefined
       status.value = 'failed'
     })
   }
   return ready
 }
 
-onMounted(load)
+// A failure is dealt with in load(), so the hook does not hand the promise to Vue
+onMounted(() => {
+  void load()
+})
 
 onBeforeUnmount(() => {
   cancel?.()

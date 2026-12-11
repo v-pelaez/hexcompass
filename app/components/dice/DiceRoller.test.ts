@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { parseNotation, rollWithValues } from '~~/core/dice'
-import { discardDiceBox, ROLL_TIMEOUT_MS } from './diceBoxEngine'
+import { LOAD_TIMEOUT_MS, MAX_ENGINES, resetDiceBox, ROLL_TIMEOUT_MS } from './diceBoxEngine'
 import DiceRoller from './DiceRoller.vue'
 
 describe('DiceRoller', () => {
@@ -89,6 +89,11 @@ const box = vi.hoisted(() => ({
   assetPath: '',
   settle: undefined as (() => void) | undefined,
   hold: false,
+  // How many engines were created, and how their start goes
+  created: 0,
+  failInit: false,
+  holdInit: false,
+  finishInit: undefined as (() => void) | undefined,
 }))
 
 vi.mock('@3d-dice/dice-box', () => {
@@ -98,9 +103,15 @@ vi.mock('@3d-dice/dice-box', () => {
       themesLoadedData = { default: {} }
       constructor(options: { assetPath: string }) {
         box.assetPath = options.assetPath
+        box.created++
       }
 
-      init = async () => this
+      init = async () => {
+        if (box.failInit) throw new Error('init failed')
+        if (box.holdInit) await new Promise<void>(resolve => box.finishInit = resolve)
+        return this
+      }
+
       clear = () => this
       roll(groups: { qty: number, sides: number }[]) {
         let next = 0
@@ -123,8 +134,8 @@ describe('DiceRoller 3D dice', () => {
 
   beforeEach(() => {
     window.localStorage.clear()
-    discardDiceBox()
-    Object.assign(box, { faces: [], settle: undefined, hold: false })
+    resetDiceBox()
+    Object.assign(box, { faces: [], settle: undefined, hold: false, created: 0, failInit: false, holdInit: false, finishInit: undefined })
     reducedMotion = false
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ getExtension: () => null } as never)
     vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
@@ -271,6 +282,55 @@ describe('DiceRoller 3D dice', () => {
     expect(history().map(entry => entry.total)[0]).toBe(5)
     expect(wrapper.find('[data-testid="fallback-note"]').exists()).toBe(false)
     expect(document.querySelectorAll('#dice-box-host')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('retries on the next roll after the engine fails to start', async () => {
+    box.failInit = true
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await rollNotation(wrapper, '1d6')
+    await vi.waitFor(() => expect(history()).toHaveLength(1))
+    expect(wrapper.get('[data-testid="fallback-note"]').text()).toContain('could not be started')
+    box.failInit = false
+    box.faces = [5]
+    await rollNotation(wrapper, '1d6')
+    await vi.waitFor(() => expect(history()).toHaveLength(2))
+    expect(history()[0]!.total).toBe(5)
+    expect(wrapper.find('[data-testid="fallback-note"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('stops creating engines after a few failed starts', async () => {
+    box.failInit = true
+    const wrapper = await mount()
+    await toggle(wrapper)
+    for (let i = 1; i <= MAX_ENGINES + 2; i++) {
+      await rollNotation(wrapper, '1d6')
+      await vi.waitFor(() => expect(history()).toHaveLength(i))
+    }
+    expect(box.created).toBe(MAX_ENGINES)
+    expect(wrapper.get('[data-testid="fallback-note"]').text()).toContain('could not be started')
+    wrapper.unmount()
+  })
+
+  it('waits again for a slow start instead of creating a second engine', async () => {
+    vi.useFakeTimers()
+    box.holdInit = true
+    const wrapper = await mount()
+    await toggle(wrapper)
+    await vi.waitFor(() => expect(box.finishInit).toBeDefined())
+    await vi.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS)
+    box.faces = [5]
+    await rollNotation(wrapper, '1d6')
+    // Still waiting, not given up at once
+    expect(history()).toHaveLength(0)
+    box.finishInit!()
+    await vi.waitFor(() => expect(history()).toHaveLength(1))
+    expect(history()[0]!.total).toBe(5)
+    expect(box.created).toBe(1)
+    expect(document.querySelectorAll('#dice-box-host')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="fallback-note"]').exists()).toBe(false)
     wrapper.unmount()
   })
 
