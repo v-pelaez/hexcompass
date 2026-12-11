@@ -53,5 +53,8 @@ __screenshots__/
 # Local link to the planning app; never committed
 agora.json
 
+# Copied from node_modules by scripts/copy-dice-box-assets.mjs
+/public/dice-box/
+
 # Staging directory of the site image build
 /image-context

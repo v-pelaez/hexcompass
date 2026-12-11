@@ -439,6 +439,8 @@
     "licenseCode": "Code: MIT License.",
     "licenseData": "Project data: CC-BY-4.0.",
     "licenseIcons": "Icons: Lucide (ISC License) and the GitHub mark from Simple Icons (CC0).",
+    "licenseDice": "3D dice: {'@'}3d-dice/dice-box and its default theme (MIT License).",
+    "licensePhysics": "Dice physics: ammo.js, a port of Bullet Physics (zlib License).",
     "notAffiliated": "This project is not affiliated with, endorsed by or sponsored by Wizards of the Coast."
   },
   "initiative": {

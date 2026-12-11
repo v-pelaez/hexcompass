@@ -10,7 +10,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
+    "postinstall": "node scripts/copy-dice-box-assets.mjs && nuxt prepare",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
@@ -21,6 +21,7 @@
     "pregenerate": "npm run validate"
   },
   "dependencies": {
+    "@3d-dice/dice-box": "1.1.4",
     "@lucide/vue": "^1.76.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxtjs/color-mode": "^4.1.0",
@@ -43,5 +44,8 @@
     "happy-dom": "^21.0.4",
     "vitest": "^5.1.1",
     "vue-tsc": "^3.3.14"
+  },
+  "allowScripts": {
+    "@3d-dice/dice-box": false
   }
 }
