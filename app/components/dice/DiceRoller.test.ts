@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import DiceRoller from './DiceRoller.vue'
 
@@ -29,6 +29,22 @@ describe('DiceRoller', () => {
     const wrapper = await mountSuspended(DiceRoller)
     await wrapper.get('[data-testid="advantage"]').trigger('click')
     expect(wrapper.findAll('[data-testid="die"]')).toHaveLength(2)
-    expect(wrapper.findAll('[data-testid="die"].line-through')).toHaveLength(1)
+    expect(wrapper.findAll('[data-testid="die"][data-state="dropped"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="die"] .sr-only').text()).toMatch(/^d20: \d+/)
+  })
+
+  it('re-creates the result on an identical roll, inside the same live region', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const wrapper = await mountSuspended(DiceRoller)
+    const quick = wrapper.get('[data-testid="quick-d20"]')
+    await quick.trigger('click')
+    const region = wrapper.get('[data-testid="result-card"]').element
+    const first = wrapper.get('[data-testid="die"]').element
+    const total = wrapper.get('[data-testid="total"]').text()
+    await quick.trigger('click')
+    expect(wrapper.get('[data-testid="total"]').text()).toBe(total)
+    expect(wrapper.get('[data-testid="die"]').element).not.toBe(first)
+    expect(wrapper.get('[data-testid="result-card"]').element).toBe(region)
+    random.mockRestore()
   })
 })

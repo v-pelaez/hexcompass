@@ -12,6 +12,8 @@ const state = useToolState('diceRoller', undefined, {
 const input = ref('')
 const error = ref<DiceError | null>(null)
 const quickDice = [4, 6, 8, 10, 12, 20] as const
+// Not persisted: re-keys the result so every roll animates, even when it repeats the previous one
+const rollId = ref(0)
 
 const latest = computed<HistoryEntry | undefined>(() => state.data.value.history[0] as HistoryEntry | undefined)
 const errorMessage = computed(() => error.value
@@ -29,6 +31,7 @@ function rollText(text: string, fromInput: boolean): boolean {
   const result = roll(parsed.notation, Math.random)
   const entry = { notation: formatNotation(parsed.notation), ...result }
   state.data.value.history = [entry, ...state.data.value.history].slice(0, HISTORY_LIMIT)
+  rollId.value++
   return true
 }
 
@@ -58,7 +61,7 @@ defineExpose({ input, rollText })
   >
     <template #result>
       <div aria-live="polite" data-testid="result-card">
-        <DiceResult v-if="latest" :entry="latest" />
+        <DiceResult v-if="latest" :key="rollId" :entry="latest" />
         <p v-else class="text-muted">{{ t('dice.empty') }}</p>
       </div>
     </template>
