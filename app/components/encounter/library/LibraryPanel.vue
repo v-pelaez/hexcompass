@@ -175,7 +175,11 @@ const radioClass = 'size-4 shrink-0 accent-accent'
 
 <template>
   <section aria-labelledby="lib-title" class="min-w-0" data-testid="library-panel">
-    <h2 id="lib-title" class="flex items-center gap-2 font-semibold"><AppIcon name="book-open" :size="18" class="shrink-0 text-accent-ink" />{{ t('encounterLibrary.panel.title') }}</h2>
+    <div class="flex flex-wrap items-center gap-2">
+      <AppIcon name="book-open" :size="22" class="shrink-0 text-accent-ink" />
+      <h2 id="lib-title" class="text-xl font-semibold">{{ t('encounterLibrary.panel.title') }}</h2>
+      <span class="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted" data-testid="library-tag">{{ t('encounter.libraryTag') }}</span>
+    </div>
     <p class="mt-1 text-sm text-muted">{{ t('encounterLibrary.panel.hint') }}</p>
 
     <div class="mt-3 flex flex-wrap gap-2" role="group" :aria-label="t('encounterLibrary.panel.sections')">
@@ -206,7 +210,7 @@ const radioClass = 'size-4 shrink-0 accent-accent'
       </div>
       <p v-if="!creatures.length" class="text-sm text-muted" data-testid="no-creatures">{{ t('encounterLibrary.panel.noCreatures') }}</p>
       <p v-else-if="!visibleCreatures.length" role="status" class="text-sm text-muted" data-testid="no-matches">{{ t('encounterLibrary.panel.noMatches') }}</p>
-      <ul class="space-y-2">
+      <ul class="grid items-start gap-2 md:grid-cols-2">
         <li v-for="creature in visibleCreatures" :key="creature.id" :class="entryClass" data-testid="creature-entry">
           <div class="flex items-start gap-1">
             <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
@@ -233,7 +237,7 @@ const radioClass = 'size-4 shrink-0 accent-accent'
       <PartyForm v-if="partyEditing && partyEditing.id === undefined" key="new" :error="partyError" @save="saveParty" @cancel="closePartyForm" />
 
       <p v-if="!parties.length" class="text-sm text-muted" data-testid="no-parties">{{ t('encounterLibrary.panel.noParties') }}</p>
-      <ul class="space-y-2">
+      <ul class="grid items-start gap-2 md:grid-cols-2">
         <li v-for="party in parties" :key="party.id" :class="entryClass" data-testid="party-entry">
           <div class="flex items-start gap-1">
             <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">

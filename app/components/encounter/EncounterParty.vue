@@ -62,8 +62,7 @@ function saveCurrent() {
 </script>
 
 <template>
-  <section aria-labelledby="enc-party-title">
-    <h2 id="enc-party-title" class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="both" :size="18" class="shrink-0 text-accent-ink" />{{ t('encounter.party') }}</h2>
+  <div>
     <ul class="space-y-2" data-testid="party">
       <li v-for="(group, index) in state.party" :key="index" class="flex flex-wrap items-end gap-2">
         <div>
@@ -100,5 +99,5 @@ function saveCurrent() {
         <AppIcon :name="notice.ok ? 'circle-check' : 'circle-alert'" :size="16" class="mt-0.5 shrink-0" />{{ notice.text }}
       </p>
     </div>
-  </section>
+  </div>
 </template>

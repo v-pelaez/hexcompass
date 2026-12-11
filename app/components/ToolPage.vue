@@ -157,6 +157,9 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
       </section>
     </div>
 
+    <!-- Full width, apart from the calculator: for content that does not feed the result -->
+    <slot name="below" />
+
     <p v-if="attribution" class="mt-6 text-sm text-muted" data-testid="attribution">
       <a v-if="attribution.url" :href="attribution.url" rel="noopener" class="underline">{{ attribution.source }}</a><span v-else>{{ attribution.source }}</span>{{ attributionLine }}
     </p>
