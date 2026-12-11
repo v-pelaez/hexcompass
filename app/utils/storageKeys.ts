@@ -15,3 +15,6 @@ export function encounterLibraryKey(systemId: string): string {
 export function howItWorksKey(toolId: string): string {
   return `how-it-works:${toolId}`
 }
+
+// localStorage key of the pinned tools
+export const PINNED_TOOLS_KEY = 'pinned-tools'

@@ -1,0 +1,101 @@
+<script setup lang="ts">
+// Modal side panel with the tools menu. The parent renders it only while it is
+// open, so mounting means opening and unmounting means closing
+const props = defineProps<{ returnFocus?: HTMLElement | null }>()
+const emit = defineEmits<{ close: [] }>()
+
+const { t } = useI18n()
+const localePath = useLocalePath()
+const route = useRoute()
+
+const panel = ref<HTMLElement | null>(null)
+const closeButton = ref<HTMLButtonElement | null>(null)
+let previousOverflow = ''
+
+watch(() => route.fullPath, () => emit('close'))
+
+// A link to the current page does not change the route, so a followed link closes too.
+// The router prevents the default only when it handles the click (not for "open in new tab")
+function onClick(event: MouseEvent) {
+  if (event.defaultPrevented && (event.target as Element).closest('a')) emit('close')
+}
+
+// Escape closes; Tab wraps around so that focus never leaves the panel
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    emit('close')
+    return
+  }
+  if (event.key !== 'Tab' || !panel.value) return
+  const focusable = [...panel.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
+  const first = focusable[0]
+  const last = focusable.at(-1)
+  const active = document.activeElement
+  const inside = panel.value.contains(active)
+  if (event.shiftKey && (!inside || active === first)) {
+    event.preventDefault()
+    last?.focus()
+  }
+  else if (!event.shiftKey && (!inside || active === last)) {
+    event.preventDefault()
+    first?.focus()
+  }
+}
+
+onMounted(() => {
+  previousOverflow = document.documentElement.style.overflow
+  document.documentElement.style.overflow = 'hidden'
+  document.addEventListener('keydown', onKeydown)
+  closeButton.value?.focus()
+})
+onBeforeUnmount(() => {
+  document.documentElement.style.overflow = previousOverflow
+  document.removeEventListener('keydown', onKeydown)
+  props.returnFocus?.focus()
+})
+</script>
+
+<template>
+  <!-- In the body: the header's backdrop filter would otherwise confine a fixed element -->
+  <Teleport to="body">
+    <div class="fixed inset-0 z-50">
+      <div class="absolute inset-0 bg-black/50" data-testid="drawer-backdrop" @click="emit('close')" />
+      <div
+        ref="panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tools-drawer-title"
+        class="drawer absolute inset-y-0 left-0 flex w-[min(22rem,calc(100vw-3rem))] flex-col border-r border-line bg-raised shadow-lg"
+        data-testid="tools-drawer"
+        @click="onClick"
+      >
+        <div class="flex items-center justify-between border-b border-line py-2 pl-4 pr-2">
+          <h2 id="tools-drawer-title" class="text-lg font-semibold">{{ t('nav.tools') }}</h2>
+          <button ref="closeButton" type="button" class="flex size-11 items-center justify-center rounded-lg hover:bg-panel" :aria-label="t('nav.closeMenu')" data-testid="drawer-close" @click="emit('close')">
+            <AppIcon name="x" />
+          </button>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-8">
+          <ToolMenuList />
+          <nav :aria-label="t('nav.mainLabel')" class="mt-3 flex flex-col border-t border-line pt-2">
+            <NuxtLink :to="localePath('about')" class="flex min-h-11 items-center rounded-lg px-2 hover:bg-panel">{{ t('nav.about') }}</NuxtLink>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .drawer {
+    animation: drawer-in 0.2s ease-out;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+</style>

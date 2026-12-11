@@ -149,7 +149,7 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
     </header>
 
     <div class="mt-6 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-      <aside v-if="slots.result" :aria-label="t('toolPage.result')" class="rounded-2xl border border-line bg-panel p-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1" data-testid="result">
+      <aside v-if="slots.result" :aria-label="t('toolPage.result')" class="rounded-2xl border border-line bg-panel p-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:col-start-2 lg:row-start-1" data-testid="result">
         <slot name="result" />
       </aside>
       <section class="rounded-2xl border border-line bg-panel p-4 lg:col-start-1 lg:row-start-1" :class="{ 'lg:col-span-2': !slots.result }" data-testid="inputs">
