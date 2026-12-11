@@ -10,3 +10,8 @@ export function toolStateKey(toolId: string, systemId?: string): string {
 export function encounterLibraryKey(systemId: string): string {
   return `library:encounter:${systemId}`
 }
+
+// Key of the open or closed state of a tool's "How it works" card
+export function howItWorksKey(toolId: string): string {
+  return `how-it-works:${toolId}`
+}

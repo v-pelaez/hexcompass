@@ -94,7 +94,7 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             <AudienceBadge v-if="planned" :audience="planned.audience" class="mt-3" />
           </div>
         </div>
-        <div class="flex flex-wrap gap-2" data-testid="toolbar">
+        <div class="flex flex-wrap items-center gap-2" data-testid="toolbar">
           <button type="button" :class="buttonClass" data-testid="export" @click="emit('export')">
             <AppIcon name="download" :size="16" />
             {{ t('toolPage.export') }}
@@ -108,6 +108,7 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             <AppIcon name="rotate-ccw" :size="16" />
             {{ t('toolPage.reset') }}
           </button>
+          <HelpTip :label="t('help.toolbarLabel')" :text="t('help.toolbarTip')" />
         </div>
       </div>
 

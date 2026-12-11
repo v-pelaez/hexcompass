@@ -66,6 +66,14 @@
     "result": "Resultado",
     "attribution": "Atribución"
   },
+  "help": {
+    "buttonLabel": "Ayuda: {label}",
+    "howItWorks": "Cómo funciona",
+    "howItWorksOpenHint": "Se recuerda si lo cierras",
+    "howItWorksClosedHint": "Toca para desplegar",
+    "toolbarLabel": "Guardado y copias de seguridad",
+    "toolbarTip": "Lo que introduces se guarda automáticamente en este navegador. Exportar descarga una copia de seguridad .json que puedes volver a importar o compartir."
+  },
   "audience": { "players": "Jugadores", "gms": "DJ", "both": "Jugadores y DJ" },
   "home": {
     "kicker": { "free": "Gratis", "open": "Código abierto", "any": "Cualquier sistema" },
