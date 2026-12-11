@@ -11,6 +11,8 @@ const announcement = ref('')
 // While dragging, the new order lives here and is saved only on release
 const dragId = ref<string | null>(null)
 const draft = ref<string[] | null>(null)
+// Last pointer position, to know the direction of travel
+let last = { x: 0, y: 0 }
 
 const items = computed(() => (draft.value ?? pins.pinned.value).flatMap((id) => {
   const tool = plannedTools.find(item => item.id === id)
@@ -47,6 +49,7 @@ async function onKeydown(event: KeyboardEvent, tool: PlannedTool) {
 function dragStart(event: PointerEvent, id: string) {
   if (event.button !== 0 || dragId.value) return
   dragId.value = id
+  last = { x: event.clientX, y: event.clientY }
   draft.value = [...pins.pinned.value]
   // Listens on window to keep following the drag even if the pointer leaves the handle or the <li> moves
   window.addEventListener('pointermove', dragMove)
@@ -57,14 +60,27 @@ function dragStart(event: PointerEvent, id: string) {
 function dragMove(event: PointerEvent) {
   const id = dragId.value
   const list = draft.value
+  const dx = event.clientX - last.x
+  const dy = event.clientY - last.y
+  last = { x: event.clientX, y: event.clientY }
   if (!id || !list || !listEl.value) return
   // The target is the item under the pointer; the grid can have several columns
-  const to = [...listEl.value.querySelectorAll('[data-pinned-id]')].findIndex((el) => {
-    const rect = el.getBoundingClientRect()
-    return event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom
-  })
+  const rects = [...listEl.value.querySelectorAll('[data-pinned-id]')].map(el => el.getBoundingClientRect())
+  const to = rects.findIndex(rect => event.clientX >= rect.left && event.clientX < rect.right && event.clientY >= rect.top && event.clientY < rect.bottom)
   const from = list.indexOf(id)
-  if (to >= 0 && to !== from) draft.value = movePin(list, from, to)
+  const own = rects[from]
+  const target = rects[to]
+  if (!own || !target || to === from) return
+  // Swaps only once the pointer passes the middle of the target while moving towards it. Cards
+  // differ in height, so after a swap the target can still be under the pointer: without this
+  // the two would swap back on every move
+  const sameRow = Math.abs(target.top - own.top) < 1
+  const travel = sameRow ? dx : dy
+  const pastMiddle = sameRow
+    ? event.clientX - (target.left + target.right) / 2
+    : event.clientY - (target.top + target.bottom) / 2
+  const direction = Math.sign(to - from)
+  if (travel * direction > 0 && pastMiddle * direction >= 0) draft.value = movePin(list, from, to)
 }
 
 function stopListening() {
