@@ -43,6 +43,7 @@ export type DiceErrorCode =
   | 'zeroSides'
   | 'invalidKeep'
   | 'modifierTooBig'
+  | 'formulaFull'
 
 export interface DiceError {
   code: DiceErrorCode
@@ -153,6 +154,38 @@ function parse(text: string): DiceNotation {
   return { terms }
 }
 
+export type AddDieResult = { ok: true, text: string } | { ok: false, error: DiceError }
+
+// Adds one die to a notation being built: `2d6+3` plus a d6 is `3d6+3`, plus a d8 is `2d6+1d8+3`.
+// Subtracted terms and terms with a keep rule are left as they are. A blank text starts a new notation
+// and a trailing + or - is completed; any other invalid text is reported, never overwritten
+export function addDie(text: string, sides: number): AddDieResult {
+  const die: DiceTerm = { kind: 'dice', sign: 1, count: 1, sides }
+  const trimmed = text.trim()
+  if (!trimmed) return { ok: true, text: formatNotation({ terms: [die] }) }
+
+  const parsed = parseNotation(text)
+  if (!parsed.ok) {
+    const completed = /[+-]$/.test(trimmed) ? parseNotation(`${trimmed}1d${sides}`) : undefined
+    return completed?.ok ? { ok: true, text: formatNotation(completed.notation) } : parsed
+  }
+
+  const terms = [...parsed.notation.terms]
+  const total = terms.reduce((sum, term) => sum + (term.kind === 'dice' ? term.count : 0), 0)
+  if (total >= MAX_DICE) return { ok: false, error: { code: 'formulaFull', position: 0, params: { max: MAX_DICE } } }
+
+  const same = terms.findIndex(term => term.kind === 'dice' && term.sides === sides && term.sign === 1 && !term.keep)
+  if (same >= 0) {
+    const term = terms[same] as DiceTerm
+    terms[same] = { ...term, count: term.count + 1 }
+  }
+  else {
+    // After the last dice term, so the modifiers stay at the end
+    terms.splice(terms.findLastIndex(term => term.kind === 'dice') + 1, 0, die)
+  }
+  return { ok: true, text: formatNotation({ terms }) }
+}
+
 // Injectable random generator: returns a number in [0, 1)
 export type Rng = () => number
 
@@ -186,12 +219,18 @@ export interface RollResult {
   terms: DiceTermResult[]
 }
 
-// Rolls every term; on a tie when keeping, the last dice rolled are dropped
-export function roll(notation: DiceNotation, rng: Rng): RollResult {
+// Turns one `rng` draw into a face between 1 and `sides`
+function rollDie(sides: number, rng: Rng): number {
+  return Math.min(sides, Math.floor(rng() * sides) + 1)
+}
+
+// Shared by `roll` and `rollWithValues`: asks `nextFace` for one face per die, in notation order,
+// then applies keep rules, signs and subtotals. On a tie when keeping, the last dice rolled are dropped
+function evaluate(notation: DiceNotation, nextFace: (sides: number) => number): RollResult {
   const terms = notation.terms.map((term): DiceTermResult => {
     if (term.kind === 'constant') return { term, dice: [], subtotal: term.sign * term.value }
     const dice: DieResult[] = Array.from({ length: term.count }, () => ({
-      value: Math.min(term.sides, Math.floor(rng() * term.sides) + 1),
+      value: nextFace(term.sides),
       kept: true,
     }))
     if (term.keep) {
@@ -205,6 +244,51 @@ export function roll(notation: DiceNotation, rng: Rng): RollResult {
     return { term, dice, subtotal: term.sign * sum }
   })
   return { total: terms.reduce((acc, item) => acc + item.subtotal, 0), terms }
+}
+
+// Rolls every term with random faces
+export function roll(notation: DiceNotation, rng: Rng): RollResult {
+  return evaluate(notation, sides => rollDie(sides, rng))
+}
+
+// Builds the result from predetermined faces (e.g. read from 3D dice), one per die in notation order.
+// Faces are truncated and clamped to [1, sides] (NaN counts as 1); surplus values are ignored.
+// Dice left without a value are rolled with `fallbackRng`; without it, this throws
+export function rollWithValues(notation: DiceNotation, values: readonly number[], fallbackRng?: Rng): RollResult {
+  let used = 0
+  return evaluate(notation, (sides) => {
+    if (used < values.length) {
+      const face = Math.trunc(values[used++]!)
+      return Number.isNaN(face) ? 1 : Math.min(sides, Math.max(1, face))
+    }
+    if (!fallbackRng) throw new Error(`rollWithValues: only ${values.length} values given, the notation needs more dice`)
+    return rollDie(sides, fallbackRng)
+  })
+}
+
+// Limits of the 3D tray: the dice the models exist for, and how many fit on the table
+export const SIDES_3D: readonly number[] = [4, 6, 8, 10, 12, 20, 100]
+export const MAX_DICE_3D = 20
+
+export type Fallback3dReason = 'sides' | 'tooManyDice' | 'reducedMotion' | 'webglUnavailable'
+
+export type Support3d = { supported: true } | { supported: false, reason: Fallback3dReason }
+
+// What the device offers; the caller finds it out, so this module stays free of browser APIs
+export interface Environment3d {
+  reducedMotion?: boolean
+  webgl?: boolean
+}
+
+// Whether a notation can be rolled with 3D dice, and if not, the first reason why
+export function supports3d(notation: DiceNotation, { reducedMotion = false, webgl = true }: Environment3d = {}): Support3d {
+  const dice = notation.terms.filter(term => term.kind === 'dice')
+  const no = (reason: Fallback3dReason): Support3d => ({ supported: false, reason })
+  if (dice.some(term => !SIDES_3D.includes(term.sides))) return no('sides')
+  if (dice.reduce((total, term) => total + term.count, 0) > MAX_DICE_3D) return no('tooManyDice')
+  if (reducedMotion) return no('reducedMotion')
+  if (!webgl) return no('webglUnavailable')
+  return { supported: true }
 }
 
 // Canonical text of the notation (`2d6+1d4-3`, `d%` is written `1d100`)

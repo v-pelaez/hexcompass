@@ -56,6 +56,8 @@ import {
   TriangleAlert,
   Flame,
   Skull,
+  Box,
+  Info,
   Pin,
   PinOff,
   Compass,
@@ -69,6 +71,8 @@ import {
 export const lucideIcons = {
   pointBuy: ChartColumn,
   dice: Dices,
+  box: Box,
+  info: Info,
   scale: Ruler,
   prices: Coins,
   encounter: Swords,

@@ -36,6 +36,19 @@ License.
 The GitHub mark comes from Simple Icons (https://simpleicons.org), released
 under CC0 1.0 Universal (public domain dedication).
 
+3D dice
+-------
+The site serves files from @3d-dice/dice-box (https://github.com/3d-dice/dice-box),
+including its default theme, under the MIT License, Copyright (c) 2021 3Ddice.
+The full text is published next to those files (dice-box/LICENSE).
+
+Its physics binary is built from ammo.js (https://github.com/kripken/ammo.js), a
+port of Bullet Physics, under the zlib License.
+
+The 3D tray's scripts include Babylon.js (https://www.babylonjs.com), under the
+Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), Copyright
+Babylon.js contributors.
+
 Not affiliated
 --------------
 This project is not affiliated with, endorsed by or sponsored by Wizards of
