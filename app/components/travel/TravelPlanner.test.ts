@@ -7,6 +7,24 @@ const mountFor = (systemId: string) => mountSuspended(TravelPlanner, { props: { 
 describe('TravelPlanner', () => {
   beforeEach(() => window.localStorage.clear())
 
+  it('explains the tool and each section', async () => {
+    const wrapper = await mountFor('5e-2014')
+    expect(wrapper.get('details').text()).toContain('How it works')
+    const sections = wrapper.findAll('.tool-section')
+    expect(sections.map(section => section.get('h2').text())).toEqual(['Journey legs', 'Party and pace', 'Day by day'])
+    for (const section of sections) expect(section.get('h2 + p, div > p').text()).not.toBe('')
+    expect(wrapper.find('[data-testid="leg-pace-help"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="hours-help"] [role="tooltip"]').text()).toContain('8 hours')
+    expect(wrapper.find('[data-testid="terrain-help"]').exists()).toBe(false)
+  })
+
+  it('the editable profile adds a rules section that explains the terrain multiplier', async () => {
+    const wrapper = await mountFor('agnostic')
+    expect(wrapper.findAll('.tool-section')).toHaveLength(4)
+    expect(wrapper.get('[data-testid="rules"] h2').text()).toBe('Rules')
+    expect(wrapper.findAll('[data-testid="terrain-help"]')).toHaveLength(1)
+  })
+
   it('calculates days, rations and water in an SRD profile', async () => {
     const wrapper = await mountFor('5e-2014')
     await wrapper.get('[data-testid="leg-distance"]').setValue('60')
