@@ -27,8 +27,26 @@ describe('PricesCalculator', () => {
     expect(wrapper.get('[data-testid="breakdown"]').text()).toContain('1.2')
     await wrapper.get('[data-testid="sell-ratio"]').setValue('0.25')
     expect(wrapper.get('[data-testid="sell"]').text()).toContain('40')
-    await wrapper.get('[data-testid="step"]').setValue('10')
+    await wrapper.get('[data-testid="rounding-step"]').setValue('10')
     expect(wrapper.get('[data-testid="buy"]').text()).toContain('240')
+  })
+
+  it('guides the inputs in three numbered sections after a How it works card', async () => {
+    const wrapper = await mountSuspended(PricesCalculator)
+    expect(wrapper.get('[data-testid="how-it-works"]').text()).toContain('How it works')
+    const sections = wrapper.findAll('.tool-section')
+    expect(sections.map(section => section.get('[data-testid="step"]').text())).toEqual(['1', '2', '3'])
+    expect(sections.map(section => section.get('h2').text())).toEqual(['Base item & currency', 'Regional & condition modifiers', 'Custom modifiers'])
+    expect(sections[0]!.find('[data-testid="base"]').exists()).toBe(true)
+    expect(sections[1]!.find('[data-testid="option-settlement-size-hamlet"]').exists()).toBe(true)
+    expect(sections[2]!.find('[data-testid="add-custom"]').exists()).toBe(true)
+  })
+
+  it('has help tips on sell ratio, rounding step and how multipliers stack', async () => {
+    const wrapper = await mountSuspended(PricesCalculator)
+    expect(wrapper.get('[data-testid="ratio-help"]').text()).toContain('0.5 = 50%')
+    expect(wrapper.get('[data-testid="step-help"]').text()).toContain('nearest multiple')
+    expect(wrapper.get('[data-testid="stacking-help"]').text()).toContain('×1.8')
   })
 
   it('shows an inline error for an invalid base price', async () => {
