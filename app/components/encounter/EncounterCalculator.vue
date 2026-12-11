@@ -8,7 +8,7 @@ import { buttonClass } from './library/styles'
 import { numberInputClass, setNumber } from './numberInput'
 import {
   addCustom, addFromLibrary, decrement, defaultEncounterState, encounterStateSchema, increment, linkRow,
-  newEnemy, refreshSnapshots, resolveRows, type EnemyRow,
+  newEnemy, partyGroups, refreshSnapshots, resolveRows, type EnemyRow,
 } from './encounterState'
 
 const props = defineProps<{
@@ -40,7 +40,7 @@ watch([creaturesById, () => state.data.value], () => {
 
 const result = computed(() => evaluateEncounter(
   props.rules,
-  state.data.value.party,
+  partyGroups(state.data.value),
   rows.value.map(row => row.mode === 'xp' ? { xp: row.xp, count: row.count } : { cr: row.cr, count: row.count }),
 ))
 const labels = computed(() => Object.fromEntries(props.rules.difficulties.map(item => [item.id, (locale.value === 'es' ? item.label.es : undefined) ?? item.label.en])))
@@ -156,9 +156,7 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
       </ol>
     </HowItWorks>
 
-    <ToolSection :title="t('encounter.party')" :step="1" data-testid="party-section">
-      <EncounterParty v-model="state.data.value" :store="library" :max-level="maxLevel" />
-    </ToolSection>
+    <EncounterParty v-model="state.data.value" :store="library" :max-level="maxLevel" />
 
     <ToolSection :title="t('encounter.enemies')" :step="2" data-testid="enemies-section">
       <template #help>

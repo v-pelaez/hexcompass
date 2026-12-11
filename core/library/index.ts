@@ -44,7 +44,7 @@ export function mergeLibrary(current: Library, incoming: Library): MergeResult {
 }
 
 // Characters grouped by level, lowest level first
-export function partyToRows(party: LibraryParty): PartyGroup[] {
+export function partyToRows(party: LibraryParty | { characters: readonly { level: number }[] }): PartyGroup[] {
   const counts = new Map<number, number>()
   for (const { level } of party.characters) counts.set(level, (counts.get(level) ?? 0) + 1)
   return [...counts].sort(([a], [b]) => a - b).map(([level, count]) => ({ level, count }))
