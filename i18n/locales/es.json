@@ -51,6 +51,11 @@
     "initiativeConditions": { "name": "Iniciativa y condiciones", "description": "Controla el orden de turnos y los estados." },
     "progressClocks": { "name": "Relojes de progreso", "description": "Relojes visuales para amenazas y proyectos." }
   },
+  "categories": {
+    "live": { "name": "En partida", "description": "Utilidades rápidas para tener abiertas durante la sesión y el combate." },
+    "prep": { "name": "Preparación y mundo", "description": "Prepara encuentros, viajes, tiendas y tablas de improvisación." },
+    "character": { "name": "Personajes", "description": "Calculadoras de creación y progresión para jugadores." }
+  },
   "toolPage": {
     "home": "Inicio",
     "breadcrumb": "Ruta de navegación",

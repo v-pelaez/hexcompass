@@ -51,6 +51,11 @@
     "initiativeConditions": { "name": "Initiative and conditions", "description": "Track turn order and status effects." },
     "progressClocks": { "name": "Progress clocks", "description": "Visual clocks for threats and projects." }
   },
+  "categories": {
+    "live": { "name": "At the table", "description": "Fast utilities kept open during live sessions and combat." },
+    "prep": { "name": "Prep & worldbuilding", "description": "Plan encounters, journeys, shops and improvisation tables." },
+    "character": { "name": "Characters", "description": "Creation and progression calculators for players." }
+  },
   "toolPage": {
     "home": "Home",
     "breadcrumb": "Breadcrumb",
