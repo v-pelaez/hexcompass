@@ -47,6 +47,23 @@ describe('ScaleConverterPanel', () => {
     expect(wrapper.get('[data-testid="grid-error"]').text()).not.toBe('')
   })
 
+  it('separates the two converters into sections with a how-it-works card', async () => {
+    const wrapper = await mountSuspended(ScaleConverterPanel)
+    expect(wrapper.get('details').text()).toContain('How it works')
+    const unit = wrapper.get('[data-testid="unit-section"]')
+    expect(unit.get('h2').text()).toBe('Unit converter')
+    expect(unit.find('[data-testid="value"]').exists()).toBe(true)
+    const grid = wrapper.get('[data-testid="grid-section"]')
+    expect(grid.get('h2').text()).toBe('Map grid converter')
+    expect(grid.find('[data-testid="cells"]').exists()).toBe(true)
+  })
+
+  it('explains the grid presets and the two-way cell conversion', async () => {
+    const wrapper = await mountSuspended(ScaleConverterPanel)
+    expect(wrapper.get('[data-testid="preset-help"]').text()).toContain('overland travel')
+    expect(wrapper.get('[data-testid="cells-help"]').text()).toContain('both ways')
+  })
+
   it('persists the state', async () => {
     const wrapper = await mountSuspended(ScaleConverterPanel)
     await wrapper.get('[data-testid="value"]').setValue('42')

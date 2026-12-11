@@ -377,10 +377,17 @@
     "more": "More {name}",
     "removeNamed": "Remove {name}"
   },
+  "scaleConverter": {
+    "how": "The unit converter shows one distance in the other units as you type. The map grid converter works out how far a number of map cells (squares or hexes) reaches, and how many cells a distance covers, from the size of one cell.",
+    "unitTitle": "Unit converter",
+    "unitSubtitle": "One distance in feet, meters, kilometers or miles, shown in the other three.",
+    "gridTitle": "Map grid converter",
+    "gridSubtitle": "Turns map cells into real distance, and distance into cells.",
+    "presetTip": "A preset fills in the size of one cell. The 5 ft and 1.5 m squares suit tactical battle maps; the 1 mi and 6 mi hexes suit overland travel. Changing the size or its unit switches to Custom.",
+    "cellsTip": "This works both ways, and each box has its own result. Cells are multiplied by the grid size, giving a distance in the grid unit. Distance, in any unit, is converted to the grid unit and divided by the grid size. Results can be fractions of a cell."
+  },
   "converter": {
     "stateLabel": "scale converter",
-    "distance": "Distance",
-    "mapScale": "Map scale",
     "value": "Value",
     "unit": "Unit",
     "preset": "Grid preset",
