@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { usePinnedTools } from '~/composables/usePinnedTools'
+import { groupToolsByCategory } from '~/utils/plannedTools'
+
 const { t, locale } = useI18n()
 
 usePageSeo({ titleKey: 'home.title', descriptionKey: 'home.lead' })
@@ -12,7 +15,9 @@ const kicker = [
 
 // Grid filter: not saved, always starts on "All"
 const filter = ref<ToolFilterValue>('all')
-const visibleTools = computed(() => toolsFor(filter.value))
+const groups = computed(() => groupToolsByCategory(toolsFor(filter.value)))
+const categoryIcons = { live: 'zap', prep: 'compass', character: 'players' } as const
+const { pinned } = usePinnedTools()
 const counts = { all: toolsFor('all').length, players: toolsFor('players').length, gms: toolsFor('gms').length }
 
 const systemName = (names: { en: string, es?: string }) => (locale.value === 'es' ? names.es : undefined) ?? names.en
@@ -31,6 +36,8 @@ const systemName = (names: { en: string, es?: string }) => (locale.value === 'es
       <p class="mt-3 max-w-2xl text-base text-muted lg:text-lg">{{ t('home.lead') }}</p>
     </section>
 
+    <PinnedTools v-if="pinned.length > 0" class="mt-8" />
+
     <section id="tools" class="mt-8">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="flex items-center gap-2 text-2xl font-semibold">
@@ -39,11 +46,22 @@ const systemName = (names: { en: string, es?: string }) => (locale.value === 'es
         </h2>
         <ToolFilter v-model="filter" :counts="counts" />
       </div>
-      <ul class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-        <li v-for="item in visibleTools" :key="item.id" class="flex">
-          <ToolCard :tool="item" class="w-full" />
-        </li>
-      </ul>
+      <div aria-live="polite">
+        <section v-for="group in groups" :key="group.category" :aria-labelledby="`category-${group.category}`" class="mt-6">
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-2">
+            <h3 :id="`category-${group.category}`" class="flex items-center gap-2 text-lg font-semibold">
+              <AppIcon :name="categoryIcons[group.category]" :size="18" class="text-accent-ink" />
+              {{ t(`categories.${group.category}.name`) }}
+            </h3>
+            <p class="text-sm text-muted">{{ t(`categories.${group.category}.description`) }}</p>
+          </div>
+          <ul class="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <li v-for="item in group.tools" :key="item.id" class="flex">
+              <ToolCard :tool="item" class="w-full" />
+            </li>
+          </ul>
+        </section>
+      </div>
     </section>
 
     <section class="mt-12">

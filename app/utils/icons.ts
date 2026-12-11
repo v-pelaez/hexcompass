@@ -58,6 +58,7 @@ import {
   Skull,
   Pin,
   PinOff,
+  Compass,
 } from '@lucide/vue'
 
 /**
@@ -126,6 +127,7 @@ export const lucideIcons = {
   skull: Skull,
   pin: Pin,
   'pin-off': PinOff,
+  compass: Compass,
 } as const satisfies Record<string, Component>
 
 export type IconName = keyof typeof lucideIcons | 'github'
