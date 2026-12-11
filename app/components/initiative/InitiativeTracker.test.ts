@@ -23,6 +23,28 @@ describe('InitiativeTracker', () => {
     await wrapper.get('form').trigger('submit')
   }
 
+  it('explains the tool and splits the form from the turn order', async () => {
+    const wrapper = await mountSuspended(InitiativeTracker)
+    expect(wrapper.find('[data-testid="how-it-works"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="add-section"] h2').text()).toBe('Add combatant')
+    expect(wrapper.find('[data-testid="add-section"] form').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="order-section"] h2').text()).toBe('Turn order & conditions')
+    expect(wrapper.find('[data-testid="order-section"] [data-testid="empty"]').exists()).toBe(true)
+  })
+
+  it('shows one help tip per list for hit points and condition rounds', async () => {
+    const wrapper = await mountSuspended(InitiativeTracker)
+    await addOne(wrapper, 'Elf', '18')
+    await addOne(wrapper, 'Goblin', '8', '10')
+    await addOne(wrapper, 'Orc', '5', '15')
+
+    expect(wrapper.findAll('[data-testid="hp-help"]')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="combatant-c2"] [data-testid="hp-help"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="hp-help"] [role="tooltip"]').text()).toContain('below 0')
+    expect(wrapper.findAll('[data-testid="rounds-help"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="rounds-help"] [role="tooltip"]').text()).toContain('clears at 0')
+  })
+
   it('sorts, advances turns, applies damage and conditions, and persists', async () => {
     const wrapper = await mountSuspended(InitiativeTracker)
     await addOne(wrapper, 'Goblin', '8', '10')

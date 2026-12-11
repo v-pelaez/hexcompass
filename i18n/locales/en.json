@@ -442,6 +442,15 @@
     "notAffiliated": "This project is not affiliated with, endorsed by or sponsored by Wizards of the Coast."
   },
   "initiative": {
+    "how": "Add each player character and NPC with the initiative they rolled; the list runs from highest to lowest, and ties keep the order you added them. Next turn moves to the following combatant, starts a new round after the last one and counts down their timed conditions.",
+    "addTitle": "Add combatant",
+    "addHelp": "Who joins the fight: name, initiative and, if you track them, hit points.",
+    "orderTitle": "Turn order & conditions",
+    "orderHelp": "Everyone in the fight, in the order they act, with their hit points and conditions.",
+    "hpTipLabel": "damage and healing",
+    "hpTip": "Type an amount, then press Damage or Heal. Hit points never drop below 0 or go above the maximum.",
+    "roundsTipLabel": "condition duration",
+    "roundsTip": "Optional duration. It counts down by 1 each time Next turn starts this combatant’s turn, and the condition clears at 0. Leave it empty to keep the condition until you remove it.",
     "stateLabel": "initiative tracker",
     "name": "Name",
     "initiative": "Initiative",
