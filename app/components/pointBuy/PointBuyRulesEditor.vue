@@ -13,8 +13,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg 
 </script>
 
 <template>
-  <section class="space-y-4" :aria-label="t('pointBuy.rulesTitle')" data-testid="rules-editor">
-    <h2 class="text-lg font-semibold flex items-center gap-2"><AppIcon name="sliders-horizontal" :size="18" class="shrink-0 text-accent-ink" />{{ t('pointBuy.rulesTitle') }}</h2>
+  <div class="space-y-4" data-testid="rules-editor">
     <div class="grid gap-4 sm:grid-cols-3">
       <div v-for="field in (['budget', 'minScore', 'maxScore'] as const)" :key="field">
         <label :for="`rules-${field}`" class="block text-sm text-muted">{{ t(`pointBuy.${field}`) }}</label>
@@ -73,7 +72,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg 
     </fieldset>
 
     <fieldset class="space-y-2">
-      <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="sliders-horizontal" :size="18" class="shrink-0 text-accent-ink" />{{ t('pointBuy.modifierModel') }}</legend>
+      <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="sliders-horizontal" :size="18" class="shrink-0 text-accent-ink" />{{ t('pointBuy.modifierModel') }}<HelpTip :label="t('pointBuy.modifierModel')" :text="t('pointBuy.modifierModelTip')" data-testid="modifier-help" /></legend>
       <select v-model="draft.modifierModel" :aria-label="t('pointBuy.modifierModel')" :class="inputClass" data-testid="modifier-model">
         <option value="d20-standard">{{ t('pointBuy.modifierD20') }}</option>
         <option value="table">{{ t('pointBuy.modifierTable') }}</option>
@@ -95,5 +94,5 @@ const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg 
       </div>
       <p v-if="errors.modifier" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error-modifier"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ t('pointBuy.errors.modifier') }}</p>
     </fieldset>
-  </section>
+  </div>
 </template>

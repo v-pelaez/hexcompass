@@ -86,6 +86,11 @@
   },
   "pointBuy": {
     "stateLabel": "point buy scores",
+    "how": "Each ability starts at the minimum score. Raise or lower it with + and −: you can only go up while the points you have left cover the extra cost. The modifier and the points update as you go.",
+    "scoresHelp": "The score of each ability, with its modifier and what it costs.",
+    "rulesHelp": "The budget, score limits, abilities and costs used by the calculator.",
+    "costTip": "Total points of the budget this score uses, not just the price of the last step. Spent adds up this column, so raising a score takes only the difference between the two totals.",
+    "modifierModelTip": "How a score becomes the number in the Modifier column. d20 standard subtracts 10, halves and rounds down (15 gives +2, 8 gives -1). Custom table uses the value you enter for each score. It never changes point costs.",
     "scoresTitle": "Ability scores",
     "attribute": "Ability",
     "score": "Score",

@@ -113,20 +113,28 @@ const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-l
       <PointBuyResult :budget="budget" :spent="spent" :remaining="remaining" />
     </template>
 
-    <div class="space-y-6">
-      <PointBuyRulesEditor
-        v-if="custom"
-        v-model="data.rules!"
-        :errors="checked.errors"
-        @rename="rename"
-        @add="addKey"
-        @remove="removeKey"
-      />
-      <div v-else>
-        <button type="button" :class="buttonClass" data-testid="customize" @click="customize"><AppIcon name="sliders-horizontal" :size="18" class="shrink-0" />{{ t('pointBuy.customize') }}</button>
-        <p class="mt-1 text-sm text-muted">{{ t('pointBuy.customizeHint') }}</p>
-      </div>
-      <PointBuyScores :keys="keys" :rules="rules" :scores="scores" @step="step" />
+    <HowItWorks tool-id="pointBuy" data-testid="how-it-works">
+      <p>{{ t('pointBuy.how') }}</p>
+    </HowItWorks>
+
+    <div v-if="!custom" class="mb-4">
+      <button type="button" :class="buttonClass" data-testid="customize" @click="customize"><AppIcon name="sliders-horizontal" :size="18" class="shrink-0" />{{ t('pointBuy.customize') }}</button>
+      <p class="mt-1 text-sm text-muted">{{ t('pointBuy.customizeHint') }}</p>
+    </div>
+
+    <div>
+      <ToolSection v-if="custom" :title="t('pointBuy.rulesTitle')" :subtitle="t('pointBuy.rulesHelp')" :step="1" data-testid="rules-section">
+        <PointBuyRulesEditor
+          v-model="data.rules!"
+          :errors="checked.errors"
+          @rename="rename"
+          @add="addKey"
+          @remove="removeKey"
+        />
+      </ToolSection>
+      <ToolSection :title="t('pointBuy.scoresTitle')" :subtitle="t('pointBuy.scoresHelp')" :step="custom ? 2 : undefined" icon="sparkles" data-testid="scores-section">
+        <PointBuyScores :keys="keys" :rules="rules" :scores="scores" @step="step" />
+      </ToolSection>
     </div>
   </ToolPage>
 </template>
