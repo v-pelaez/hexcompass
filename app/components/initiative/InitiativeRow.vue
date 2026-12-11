@@ -2,7 +2,13 @@
 import { addCondition, applyDamage, applyHeal, removeCondition, type Combatant } from '~~/core/initiative'
 import { conditionSet, parseInteger } from './initiativeState'
 
-const props = defineProps<{ combatant: Combatant, active: boolean }>()
+const props = defineProps<{
+  combatant: Combatant
+  active: boolean
+  // The list shows each help tip once, on the row it picks
+  hpHelp?: boolean
+  roundsHelp?: boolean
+}>()
 const emit = defineEmits<{ update: [combatant: Combatant], remove: [], initiative: [value: number] }>()
 const { t, locale } = useI18n()
 
@@ -103,6 +109,7 @@ const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 roun
       >
       <button type="button" :class="buttonClass" :disabled="amountValue === undefined" :data-testid="`damage-${combatant.id}`" @click="damage">{{ t('initiative.damage') }}</button>
       <button type="button" :class="buttonClass" :disabled="amountValue === undefined" :data-testid="`heal-${combatant.id}`" @click="heal">{{ t('initiative.heal') }}</button>
+      <HelpTip v-if="hpHelp" :label="t('initiative.hpTipLabel')" :text="t('initiative.hpTip')" data-testid="hp-help" />
     </div>
 
     <ul v-if="combatant.conditions.length" class="flex flex-wrap gap-2" :aria-label="t('initiative.conditions')">
@@ -132,7 +139,10 @@ const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 roun
         <input :id="`${uid}-custom`" v-model="custom" type="text" autocomplete="off" :class="inputClass" :data-testid="`custom-${combatant.id}`">
       </div>
       <div>
-        <label :for="`${uid}-rounds`" class="block text-sm text-muted">{{ t('initiative.rounds') }}</label>
+        <div class="flex items-center gap-1">
+          <label :for="`${uid}-rounds`" class="block text-sm text-muted">{{ t('initiative.rounds') }}</label>
+          <HelpTip v-if="roundsHelp" :label="t('initiative.roundsTipLabel')" :text="t('initiative.roundsTip')" data-testid="rounds-help" />
+        </div>
         <input :id="`${uid}-rounds`" v-model="rounds" type="text" inputmode="numeric" autocomplete="off" :class="`${inputClass} w-20`" :data-testid="`rounds-${combatant.id}`">
       </div>
       <button type="button" :class="buttonClass" :data-testid="`add-condition-${combatant.id}`" @click="add"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('initiative.addCondition') }}</button>

@@ -442,6 +442,15 @@
     "notAffiliated": "Este proyecto no está afiliado, respaldado ni patrocinado por Wizards of the Coast."
   },
   "initiative": {
+    "how": "Añade cada personaje jugador y PNJ con la iniciativa que haya sacado; la lista va de mayor a menor y los empates mantienen el orden en que los añadiste. Siguiente turno pasa al siguiente combatiente, empieza una ronda nueva después del último y descuenta sus condiciones con duración.",
+    "addTitle": "Añadir combatiente",
+    "addHelp": "Quién entra en el combate: nombre, iniciativa y, si los controlas, puntos de golpe.",
+    "orderTitle": "Orden de turnos y condiciones",
+    "orderHelp": "Todos los combatientes, en el orden en que actúan, con sus puntos de golpe y condiciones.",
+    "hpTipLabel": "daño y curación",
+    "hpTip": "Escribe una cantidad y pulsa Daño o Curar. Los puntos de golpe nunca bajan de 0 ni superan el máximo.",
+    "roundsTipLabel": "duración de las condiciones",
+    "roundsTip": "Duración opcional. Baja en 1 cada vez que Siguiente turno inicia el turno de este combatiente, y la condición desaparece al llegar a 0. Déjala vacía para que la condición dure hasta que la quites.",
     "stateLabel": "seguimiento de iniciativa",
     "name": "Nombre",
     "initiative": "Iniciativa",
