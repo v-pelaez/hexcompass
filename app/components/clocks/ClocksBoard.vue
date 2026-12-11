@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { clampSegments, createClock, deleteClock, moveClock, stepAll, MAX_SEGMENTS, MIN_SEGMENTS, type Clock } from '~~/core/clocks'
+import { clampSegments, createClock, deleteClock, moveClock, stepAll, MAX_SEGMENTS, MIN_SEGMENTS, type Clock, type ClockTone } from '~~/core/clocks'
 import { clocksStateSchema, defaultClocksState, newClockId, PRESETS } from './clocksState'
 
 const { t } = useI18n()
@@ -13,9 +13,8 @@ const data = state.data
 const custom = ref('6')
 const customValid = computed(() => /^\d+$/.test(custom.value.trim()) && Number(custom.value) >= MIN_SEGMENTS && Number(custom.value) <= MAX_SEGMENTS)
 
-function add(segments: number) {
-  const name = t('clocks.defaultName', { number: data.value.clocks.length + 1 })
-  data.value.clocks = [...data.value.clocks, createClock(newClockId(), name, clampSegments(segments))]
+function add(segments: number, name = t('clocks.defaultName', { number: data.value.clocks.length + 1 }), tone?: ClockTone) {
+  data.value.clocks = [...data.value.clocks, createClock(newClockId(), name, clampSegments(segments), { tone })]
 }
 function addCustom() {
   if (customValid.value) add(Number(custom.value))
@@ -26,6 +25,34 @@ function update(next: Clock) {
 
 const canAdvance = computed(() => data.value.clocks.some(clock => clock.filled < clock.segments))
 const canRewind = computed(() => data.value.clocks.some(clock => clock.filled > 0))
+
+// One-click starters. The name is translated when the clock is created, and is editable afterwards
+const templates = [
+  { key: 'guardAlarm', segments: 4, tone: 'threat', dot: 'bg-band-4' },
+  { key: 'arcaneRitual', segments: 6, tone: 'project', dot: 'bg-band-1' },
+  { key: 'factionScheme', segments: 8, tone: 'neutral', dot: 'bg-accent' },
+] as const
+
+// The guide starts open; storage is read after mount so server and client render the same HTML
+const HOW_KEY = 'how-it-works:progressClocks'
+const howOpen = ref(true)
+onMounted(() => {
+  try {
+    howOpen.value = window.localStorage.getItem(HOW_KEY) !== 'false'
+  }
+  catch {
+    // Storage can be blocked: the guide just stays open
+  }
+})
+function saveHowOpen(event: Event) {
+  howOpen.value = (event.target as HTMLDetailsElement).open
+  try {
+    window.localStorage.setItem(HOW_KEY, String(howOpen.value))
+  }
+  catch {
+    // Storage can be blocked: the choice lasts only for this visit
+  }
+}
 
 // Displayed order: during a drag it is a local draft; it is saved on drop
 const draft = ref<Clock[] | null>(null)
@@ -91,6 +118,7 @@ function dragEnd(commit: boolean) {
 }
 
 const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
+const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-dashed border-line bg-bg px-3 text-sm font-medium hover:bg-panel'
 </script>
 
 <template>
@@ -107,28 +135,46 @@ const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-l
     @dismiss-import-error="state.dismissImportError"
   >
     <div class="space-y-4">
-      <fieldset class="flex flex-wrap items-end gap-2">
-        <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="plus" :size="18" class="shrink-0 text-accent-ink" />{{ t('clocks.addClock') }}</legend>
-        <button v-for="size in PRESETS" :key="size" type="button" :class="buttonClass" :data-testid="`add-${size}`" @click="add(size)"><AppIcon name="plus" :size="16" class="shrink-0" />
-          {{ t('clocks.preset', { segments: size }) }}
-        </button>
-        <form class="flex items-end gap-2" novalidate @submit.prevent="addCustom">
-          <div>
-            <label for="clock-custom" class="block text-sm text-muted">{{ t('clocks.custom', { min: MIN_SEGMENTS, max: MAX_SEGMENTS }) }}</label>
-            <input
-              id="clock-custom"
-              v-model="custom"
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              :aria-invalid="customValid ? undefined : 'true'"
-              class="min-h-11 w-24 rounded-lg border border-line bg-raised px-3"
-              data-testid="custom"
-            >
-          </div>
-          <button type="submit" :class="buttonClass" :disabled="!customValid" data-testid="add-custom"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('clocks.addCustom') }}</button>
-        </form>
-      </fieldset>
+      <details class="rounded-xl border border-line bg-soft p-3" :open="howOpen" data-testid="how-it-works" @toggle="saveHowOpen">
+        <summary class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><AppIcon name="book-open" :size="18" class="shrink-0 text-accent-ink" />{{ t('clocks.howTitle') }}</summary>
+        <p class="mt-2 text-sm">{{ t('clocks.howIntro', { min: MIN_SEGMENTS, max: MAX_SEGMENTS }) }}</p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+          <li>{{ t('clocks.howThreat') }}</li>
+          <li>{{ t('clocks.howProject') }}</li>
+          <li>{{ t('clocks.howFill') }}</li>
+        </ul>
+      </details>
+
+      <div class="space-y-3 rounded-xl border border-line bg-raised p-3" data-testid="adder">
+        <fieldset class="flex flex-wrap items-end gap-2">
+          <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="plus" :size="18" class="shrink-0 text-accent-ink" />{{ t('clocks.addClock') }}</legend>
+          <button v-for="size in PRESETS" :key="size" type="button" :class="buttonClass" :data-testid="`add-${size}`" @click="add(size)"><AppIcon name="plus" :size="16" class="shrink-0" />
+            {{ t('clocks.preset', { segments: size }) }}
+          </button>
+          <form class="flex items-end gap-2" novalidate @submit.prevent="addCustom">
+            <div>
+              <label for="clock-custom" class="block text-sm text-muted">{{ t('clocks.custom', { min: MIN_SEGMENTS, max: MAX_SEGMENTS }) }}</label>
+              <input
+                id="clock-custom"
+                v-model="custom"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                :aria-invalid="customValid ? undefined : 'true'"
+                class="min-h-11 w-24 rounded-lg border border-line bg-raised px-3"
+                data-testid="custom"
+              >
+            </div>
+            <button type="submit" :class="buttonClass" :disabled="!customValid" data-testid="add-custom"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('clocks.addCustom') }}</button>
+          </form>
+        </fieldset>
+        <div role="group" aria-labelledby="clock-templates" class="flex flex-wrap items-center gap-2">
+          <span id="clock-templates" class="w-full text-sm font-semibold">{{ t('clocks.templatesTitle') }}</span>
+          <button v-for="item in templates" :key="item.key" type="button" :class="chipClass" :data-testid="`template-${item.key}`" @click="add(item.segments, t(`clocks.templates.${item.key}`), item.tone)">
+            <span class="size-2.5 shrink-0 rounded-full" :class="item.dot" aria-hidden="true" />{{ t('clocks.templateOption', { name: t(`clocks.templates.${item.key}`), segments: item.segments }) }}
+          </button>
+        </div>
+      </div>
 
       <div v-if="data.clocks.length > 0" class="flex flex-wrap gap-2">
         <button type="button" :class="buttonClass" class="gap-2" :disabled="!canAdvance" data-testid="advance-all" @click="data.clocks = stepAll(data.clocks, 1)">
@@ -139,7 +185,14 @@ const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-l
         </button>
       </div>
 
-      <p v-if="data.clocks.length === 0" class="text-muted" data-testid="empty">{{ t('clocks.empty') }}</p>
+      <div v-if="data.clocks.length === 0" class="rounded-xl border border-dashed border-line bg-raised px-4 py-6 text-center" data-testid="empty">
+        <p class="mb-3 text-muted">{{ t('clocks.empty') }}</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button v-for="item in templates" :key="item.key" type="button" :class="chipClass" :data-testid="`template-${item.key}`" @click="add(item.segments, t(`clocks.templates.${item.key}`), item.tone)">
+            <span class="size-2.5 shrink-0 rounded-full" :class="item.dot" aria-hidden="true" />{{ t('clocks.templateOption', { name: t(`clocks.templates.${item.key}`), segments: item.segments }) }}
+          </button>
+        </div>
+      </div>
       <ul v-else ref="listEl" class="grid gap-4 md:grid-cols-2">
         <ClocksClock
           v-for="clock in shown"

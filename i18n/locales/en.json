@@ -385,7 +385,19 @@
     "reorder": "Reorder {name}",
     "moved": "{name} moved to position {position} of {total}",
     "delete": "Delete clock",
-    "empty": "No clocks yet. Add one above.",
+    "empty": "No clocks yet. Add a blank one above or start from a quick template.",
+    "howTitle": "How progress clocks work",
+    "howIntro": "A clock splits a danger or a goal into {min} to {max} segments, so everyone at the table can see it building up.",
+    "howThreat": "Threat: a danger that is getting closer. Fill segments as things get worse; when the clock is full, it happens.",
+    "howProject": "Project: a long-term goal. Fill segments as the group makes progress; when the clock is full, it is achieved.",
+    "howFill": "Select a segment, or use + and −, to fill or empty the clock. Use Neutral for anything else, and the note to say what happens when it is full.",
+    "templatesTitle": "Quick templates",
+    "templateOption": "{name} ({segments})",
+    "templates": {
+      "guardAlarm": "Guard alarm",
+      "arcaneRitual": "Arcane ritual",
+      "factionScheme": "Faction scheme"
+    },
     "tone": "Clock tone",
     "tones": {
       "neutral": "Neutral",

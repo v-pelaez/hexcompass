@@ -385,7 +385,19 @@
     "reorder": "Reordenar {name}",
     "moved": "{name} movido a la posición {position} de {total}",
     "delete": "Eliminar reloj",
-    "empty": "Aún no hay relojes. Añade uno arriba.",
+    "empty": "Aún no hay relojes. Añade uno vacío arriba o empieza con una plantilla rápida.",
+    "howTitle": "Cómo funcionan los relojes de progreso",
+    "howIntro": "Un reloj divide un peligro o un objetivo en entre {min} y {max} segmentos, para que toda la mesa vea cómo avanza.",
+    "howThreat": "Amenaza: un peligro que se acerca. Rellena segmentos a medida que las cosas empeoran; cuando el reloj se llena, ocurre.",
+    "howProject": "Proyecto: un objetivo a largo plazo. Rellena segmentos a medida que el grupo avanza; cuando el reloj se llena, se consigue.",
+    "howFill": "Selecciona un segmento, o usa + y −, para rellenar o vaciar el reloj. Usa Neutral para todo lo demás, y la nota para anotar qué pasa al completarse.",
+    "templatesTitle": "Plantillas rápidas",
+    "templateOption": "{name} ({segments})",
+    "templates": {
+      "guardAlarm": "Alarma de la guardia",
+      "arcaneRitual": "Ritual arcano",
+      "factionScheme": "Plan de una facción"
+    },
     "tone": "Tono del reloj",
     "tones": {
       "neutral": "Neutral",
