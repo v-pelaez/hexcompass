@@ -116,26 +116,26 @@ defineExpose({ roll, rollSingle })
   >
     <template #result>
       <div data-testid="result-card">
-        <h2 class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="sparkles" :size="18" class="shrink-0 text-accent-ink" />{{ t('generators.result') }}</h2>
+        <div class="mb-2 flex items-center gap-1">
+          <h2 class="font-semibold flex items-center gap-2"><AppIcon name="sparkles" :size="18" class="shrink-0 text-accent-ink" />{{ t('generators.result') }}</h2>
+          <HelpTip v-if="mode === 'recipe' && result" :label="t('generators.lockTipLabel')" :text="t('generators.lockTip')" align="start" data-testid="lock-help" />
+        </div>
         <div aria-live="polite">
           <template v-if="mode === 'recipe' && result">
             <p class="mb-2 text-sm text-muted">{{ name(result.title) }}</p>
             <ul class="space-y-2">
               <li v-for="field in result.fields" :key="field.id" class="flex items-start gap-2" data-testid="field-row">
-                <span class="group relative shrink-0">
-                  <button
-                    type="button"
-                    class="flex size-11 items-center justify-center rounded-lg border border-line"
-                    :class="data.locked.includes(field.id) ? 'bg-accent text-on-accent' : 'bg-raised'"
-                    :aria-pressed="data.locked.includes(field.id)"
-                    :aria-label="t('generators.lock', { field: name(field.name) })"
-                    :data-testid="`lock-${field.id}`"
-                    @click="data.locked = toggle(data.locked, field.id)"
-                  >
-                    <AppIcon :name="data.locked.includes(field.id) ? 'lock' : 'lock-open'" :size="16" />
-                  </button>
-                  <span role="tooltip" class="pointer-events-none absolute left-full top-1/2 z-10 ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-fg px-2 py-1 text-xs text-bg group-hover:block group-focus-within:block" data-testid="lock-tip">{{ t('generators.lockTip') }}</span>
-                </span>
+                <button
+                  type="button"
+                  class="flex size-11 shrink-0 items-center justify-center rounded-lg border border-line"
+                  :class="data.locked.includes(field.id) ? 'bg-accent text-on-accent' : 'bg-raised'"
+                  :aria-pressed="data.locked.includes(field.id)"
+                  :aria-label="t('generators.lock', { field: name(field.name) })"
+                  :data-testid="`lock-${field.id}`"
+                  @click="data.locked = toggle(data.locked, field.id)"
+                >
+                  <AppIcon :name="data.locked.includes(field.id) ? 'lock' : 'lock-open'" :size="16" />
+                </button>
                 <div class="min-w-0">
                   <div class="text-sm text-muted">{{ name(field.name) }}</div>
                   <div class="break-words font-semibold" data-testid="field-value">{{ name(field.text) }}</div>
@@ -165,88 +165,90 @@ defineExpose({ roll, rollSingle })
       </div>
     </template>
 
-    <details class="mb-4 rounded-xl border border-line bg-soft p-3" open data-testid="how-it-works">
-      <summary class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><AppIcon name="book-open" :size="18" class="shrink-0 text-accent-ink" />{{ t('generators.howTitle') }}</summary>
-      <ol class="mt-1 list-decimal space-y-1 pl-5">
+    <HowItWorks tool-id="tableGenerators" data-testid="how-it-works">
+      <ol class="space-y-1">
         <li>{{ t('generators.howStep1') }}</li>
         <li>{{ t('generators.howStep2') }}</li>
         <li>{{ t('generators.howStep3') }}</li>
       </ol>
-      <p class="mt-2 text-sm text-muted">{{ t('generators.howTags') }}</p>
-    </details>
+      <p class="mt-2 text-muted">{{ t('generators.howTags') }}</p>
+    </HowItWorks>
 
-    <div role="tablist" :aria-label="t('generators.modeLabel')" class="mb-4 flex gap-1 rounded-xl border border-line bg-panel p-1" data-testid="modes">
-      <button
-        v-for="item in modes"
-        :id="`gen-tab-${item}`"
-        :key="item"
-        type="button"
-        role="tab"
-        class="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 font-semibold"
-        :class="mode === item ? 'bg-accent text-on-accent' : 'hover:bg-raised'"
-        :aria-selected="mode === item"
-        :aria-controls="`gen-panel-${item}`"
-        :tabindex="mode === item ? 0 : -1"
-        :data-testid="`tab-${item}`"
-        @click="data.mode = item"
-        @keydown="onTabKey"
-      >
-        <AppIcon :name="item === 'recipe' ? 'generators' : 'list'" :size="18" class="shrink-0" />{{ t(`generators.mode.${item}`) }}
-      </button>
-    </div>
-
-    <div v-if="mode === 'recipe'" id="gen-panel-recipe" role="tabpanel" aria-labelledby="gen-tab-recipe" class="space-y-4" data-testid="panel-recipe">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label for="gen-category" class="mb-1 block text-sm text-muted">{{ t('generators.category') }}</label>
-          <select id="gen-category" :value="data.category" :class="selectClass" aria-describedby="gen-category-help" data-testid="category" @change="changeCategory">
-            <option value="">{{ t('generators.allCategories') }}</option>
-            <option v-for="category in GENERATOR_CATEGORIES" :key="category" :value="category">{{ categoryLabel(category) }}</option>
-          </select>
-          <p id="gen-category-help" class="mt-1 text-sm text-muted">{{ t('generators.categoryHelp') }}</p>
-        </div>
-        <div>
-          <label for="gen-recipe" class="mb-1 block text-sm text-muted">{{ t('generators.recipe') }}</label>
-          <select id="gen-recipe" :value="recipe?.id" :class="selectClass" :disabled="!visibleRecipes.length" aria-describedby="gen-recipe-help" data-testid="recipe" @change="changeRecipe">
-            <option v-for="item in visibleRecipes" :key="item.id" :value="item.id">{{ name(item.names) }}</option>
-          </select>
-          <p id="gen-recipe-help" class="mt-1 text-sm text-muted">{{ t('generators.recipeHelp') }}</p>
-        </div>
-      </div>
-      <p v-if="!visibleRecipes.length" class="text-sm text-muted">{{ t('generators.noRecipes') }}</p>
-    </div>
-
-    <div v-else id="gen-panel-list" role="tabpanel" aria-labelledby="gen-tab-list" data-testid="panel-list">
-      <label for="gen-list" class="mb-1 block text-sm text-muted">{{ t('generators.list') }}</label>
-      <select
-        id="gen-list"
-        :value="generator?.id"
-        :class="selectClass"
-        :disabled="!visibleGenerators.length"
-        aria-describedby="gen-list-help"
-        data-testid="list"
-        @change="data.generatorId = ($event.target as HTMLSelectElement).value"
-      >
-        <option v-for="item in visibleGenerators" :key="item.id" :value="item.id">{{ name(item.names) }}</option>
-      </select>
-      <p id="gen-list-help" class="mt-1 text-sm text-muted">{{ t('generators.listHelp') }}</p>
-    </div>
-
-    <fieldset v-if="allTags.length" class="mt-6">
-      <legend class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="tags" :size="18" class="shrink-0 text-accent-ink" />{{ t('generators.tags') }}</legend>
-      <p class="mb-2 text-sm text-muted">{{ t('generators.tagsHelp') }}</p>
-      <div class="flex flex-wrap gap-2">
-        <label
-          v-for="tag in allTags"
-          :key="tag"
-          class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-4 text-sm"
-          :class="data.tags.includes(tag) ? 'bg-accent text-on-accent' : 'bg-raised'"
+    <ToolSection :title="t('generators.choose')" icon="generators">
+      <div role="tablist" :aria-label="t('generators.modeLabel')" class="mb-4 flex gap-1 rounded-xl border border-line bg-panel p-1" data-testid="modes">
+        <button
+          v-for="item in modes"
+          :id="`gen-tab-${item}`"
+          :key="item"
+          type="button"
+          role="tab"
+          class="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 font-semibold"
+          :class="mode === item ? 'bg-accent text-on-accent' : 'hover:bg-raised'"
+          :aria-selected="mode === item"
+          :aria-controls="`gen-panel-${item}`"
+          :tabindex="mode === item ? 0 : -1"
+          :data-testid="`tab-${item}`"
+          @click="data.mode = item"
+          @keydown="onTabKey"
         >
-          <input type="checkbox" class="sr-only" :checked="data.tags.includes(tag)" :data-testid="`tag-${tag}`" @change="data.tags = toggle(data.tags, tag)">
-          {{ tagLabel(tag) }}
-        </label>
+          <AppIcon :name="item === 'recipe' ? 'generators' : 'list'" :size="18" class="shrink-0" />{{ t(`generators.mode.${item}`) }}
+        </button>
       </div>
-    </fieldset>
+
+      <div v-if="mode === 'recipe'" id="gen-panel-recipe" role="tabpanel" aria-labelledby="gen-tab-recipe" class="space-y-4" data-testid="panel-recipe">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="gen-category" class="mb-1 block text-sm text-muted">{{ t('generators.category') }}</label>
+            <select id="gen-category" :value="data.category" :class="selectClass" aria-describedby="gen-category-help" data-testid="category" @change="changeCategory">
+              <option value="">{{ t('generators.allCategories') }}</option>
+              <option v-for="category in GENERATOR_CATEGORIES" :key="category" :value="category">{{ categoryLabel(category) }}</option>
+            </select>
+            <p id="gen-category-help" class="mt-1 text-sm text-muted">{{ t('generators.categoryHelp') }}</p>
+          </div>
+          <div>
+            <label for="gen-recipe" class="mb-1 block text-sm text-muted">{{ t('generators.recipe') }}</label>
+            <select id="gen-recipe" :value="recipe?.id" :class="selectClass" :disabled="!visibleRecipes.length" aria-describedby="gen-recipe-help" data-testid="recipe" @change="changeRecipe">
+              <option v-for="item in visibleRecipes" :key="item.id" :value="item.id">{{ name(item.names) }}</option>
+            </select>
+            <p id="gen-recipe-help" class="mt-1 text-sm text-muted">{{ t('generators.recipeHelp') }}</p>
+          </div>
+        </div>
+        <p v-if="!visibleRecipes.length" class="text-sm text-muted">{{ t('generators.noRecipes') }}</p>
+      </div>
+
+      <div v-else id="gen-panel-list" role="tabpanel" aria-labelledby="gen-tab-list" data-testid="panel-list">
+        <label for="gen-list" class="mb-1 block text-sm text-muted">{{ t('generators.list') }}</label>
+        <select
+          id="gen-list"
+          :value="generator?.id"
+          :class="selectClass"
+          :disabled="!visibleGenerators.length"
+          aria-describedby="gen-list-help"
+          data-testid="list"
+          @change="data.generatorId = ($event.target as HTMLSelectElement).value"
+        >
+          <option v-for="item in visibleGenerators" :key="item.id" :value="item.id">{{ name(item.names) }}</option>
+        </select>
+        <p id="gen-list-help" class="mt-1 text-sm text-muted">{{ t('generators.listHelp') }}</p>
+      </div>
+    </ToolSection>
+
+    <ToolSection v-if="allTags.length" :title="t('generators.tags')" :subtitle="t('generators.tagsHelp')" icon="tags">
+      <fieldset>
+        <legend class="sr-only">{{ t('generators.tags') }}</legend>
+        <div class="flex flex-wrap gap-2">
+          <label
+            v-for="tag in allTags"
+            :key="tag"
+            class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-4 text-sm"
+            :class="data.tags.includes(tag) ? 'bg-accent text-on-accent' : 'bg-raised'"
+          >
+            <input type="checkbox" class="sr-only" :checked="data.tags.includes(tag)" :data-testid="`tag-${tag}`" @change="data.tags = toggle(data.tags, tag)">
+            {{ tagLabel(tag) }}
+          </label>
+        </div>
+      </fieldset>
+    </ToolSection>
 
     <button v-if="mode === 'recipe'" type="button" :class="[primaryClass, 'mt-6 w-full']" :disabled="!recipe" data-testid="roll" @click="roll"><AppIcon name="generators" :size="18" class="shrink-0" />{{ t('generators.roll') }}</button>
     <button v-else type="button" :class="[primaryClass, 'mt-6 w-full']" :disabled="!generator" data-testid="roll-single" @click="rollSingle"><AppIcon name="generators" :size="18" class="shrink-0" />{{ t('generators.rollList') }}</button>

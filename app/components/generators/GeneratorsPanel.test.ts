@@ -143,12 +143,24 @@ describe('GeneratorsPanel', () => {
     expect(wrapper.get('#gen-list-help').text().length).toBeGreaterThan(10)
   })
 
-  it('each padlock has a tooltip and the screen uses no emojis', async () => {
+  it('locking is explained by a help button that opens on tap, and the screen uses no emojis', async () => {
     const wrapper = await mountPanel()
+    expect(wrapper.find('[data-testid="lock-help"]').exists()).toBe(false)
     await wrapper.get('[data-testid="roll"]').trigger('click')
-    expect(wrapper.findAll('[data-testid="lock-tip"]').length).toBeGreaterThan(0)
-    expect(wrapper.get('[data-testid="lock-tip"]').text()).toBe('Keep this when re-rolling')
+    const help = wrapper.get('[data-testid="lock-help"]')
+    const button = help.get('button')
+    expect(button.attributes('aria-label')).toBe('Help: locking parts')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('true')
+    expect(help.get('[role="tooltip"]').text()).toBe('Tap a padlock to keep that part when you roll again.')
     expect(wrapper.text()).not.toMatch(/\p{Extended_Pictographic}/u)
+  })
+
+  it('the selection and the tag filter are separate named sections', async () => {
+    const wrapper = await mountPanel()
+    const titles = wrapper.findAll('section.tool-section h2').map(item => item.text())
+    expect(titles).toEqual(['What to roll', 'Tags'])
   })
 
   it('the "One list" tab offers every list even if a category was chosen', async () => {
