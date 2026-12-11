@@ -68,6 +68,8 @@ const notices = computed(() =>
           <li>{{ t('about.licenseCode') }}</li>
           <li>{{ t('about.licenseData') }}</li>
           <li>{{ t('about.licenseIcons') }}</li>
+          <li>{{ t('about.licenseDice') }}</li>
+          <li>{{ t('about.licensePhysics') }}</li>
         </ul>
         <div class="mt-5 space-y-4">
           <blockquote v-for="system in notices" :key="system.id" class="border-l-4 border-accent pl-4 text-sm text-muted">

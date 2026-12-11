@@ -439,6 +439,8 @@
     "licenseCode": "Código: licencia MIT.",
     "licenseData": "Datos del proyecto: CC-BY-4.0.",
     "licenseIcons": "Iconos: Lucide (licencia ISC) y la marca de GitHub de Simple Icons (CC0).",
+    "licenseDice": "Dados 3D: {'@'}3d-dice/dice-box y su tema por defecto (licencia MIT).",
+    "licensePhysics": "Física de los dados: ammo.js, una adaptación de Bullet Physics (licencia zlib).",
     "notAffiliated": "Este proyecto no está afiliado, respaldado ni patrocinado por Wizards of the Coast."
   },
   "initiative": {
