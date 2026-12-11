@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNotation, parseNotation, roll, seededRng, type DiceNotation } from './index.ts'
+import { formatNotation, parseNotation, roll, rollWithValues, seededRng, type DiceNotation } from './index.ts'
 
 function ok(text: string): DiceNotation {
   const result = parseNotation(text)
@@ -110,5 +110,36 @@ describe('roll', () => {
     let i = 0
     const result = roll(ok('10-2d6kh1'), () => values[i++]!)
     expect(result.total).toBe(4)
+  })
+})
+
+describe('rollWithValues', () => {
+  it.each(['4d6kh3', '2d20kl1', '2d8+1d6-3', 'd%', '10-3d6kl2+4d6kh1'])('matches roll() for %s', (text) => {
+    const notation = ok(text)
+    for (let seed = 0; seed < 50; seed++) {
+      const expected = roll(notation, seededRng(seed))
+      const values = expected.terms.flatMap(term => term.dice.map(die => die.value))
+      expect(rollWithValues(notation, values)).toEqual(expected)
+    }
+  })
+
+  it('truncates and clamps values to the die faces', () => {
+    const result = rollWithValues(ok('6d6'), [0, -4, 7, 3.9, Infinity, Number.NaN])
+    expect(result.terms[0]!.dice.map(die => die.value)).toEqual([1, 1, 6, 3, 6, 1])
+    expect(result.total).toBe(18)
+  })
+
+  it('ignores surplus values', () => {
+    expect(rollWithValues(ok('1d6+1'), [4, 5]).total).toBe(5)
+  })
+
+  it('uses the fallback rng when values run out', () => {
+    const result = rollWithValues(ok('2d6+1d8'), [2], () => 0.99)
+    expect(result.terms.map(term => term.dice.map(die => die.value))).toEqual([[2, 6], [8]])
+    expect(result.total).toBe(16)
+  })
+
+  it('throws when values run out and there is no fallback', () => {
+    expect(() => rollWithValues(ok('2d6'), [3])).toThrow('only 1 values given')
   })
 })

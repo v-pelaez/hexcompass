@@ -186,12 +186,18 @@ export interface RollResult {
   terms: DiceTermResult[]
 }
 
-// Rolls every term; on a tie when keeping, the last dice rolled are dropped
-export function roll(notation: DiceNotation, rng: Rng): RollResult {
+// Turns one `rng` draw into a face between 1 and `sides`
+function rollDie(sides: number, rng: Rng): number {
+  return Math.min(sides, Math.floor(rng() * sides) + 1)
+}
+
+// Shared by `roll` and `rollWithValues`: asks `nextFace` for one face per die, in notation order,
+// then applies keep rules, signs and subtotals. On a tie when keeping, the last dice rolled are dropped
+function evaluate(notation: DiceNotation, nextFace: (sides: number) => number): RollResult {
   const terms = notation.terms.map((term): DiceTermResult => {
     if (term.kind === 'constant') return { term, dice: [], subtotal: term.sign * term.value }
     const dice: DieResult[] = Array.from({ length: term.count }, () => ({
-      value: Math.min(term.sides, Math.floor(rng() * term.sides) + 1),
+      value: nextFace(term.sides),
       kept: true,
     }))
     if (term.keep) {
@@ -205,6 +211,26 @@ export function roll(notation: DiceNotation, rng: Rng): RollResult {
     return { term, dice, subtotal: term.sign * sum }
   })
   return { total: terms.reduce((acc, item) => acc + item.subtotal, 0), terms }
+}
+
+// Rolls every term with random faces
+export function roll(notation: DiceNotation, rng: Rng): RollResult {
+  return evaluate(notation, sides => rollDie(sides, rng))
+}
+
+// Builds the result from predetermined faces (e.g. read from 3D dice), one per die in notation order.
+// Faces are truncated and clamped to [1, sides] (NaN counts as 1); surplus values are ignored.
+// Dice left without a value are rolled with `fallbackRng`; without it, this throws
+export function rollWithValues(notation: DiceNotation, values: readonly number[], fallbackRng?: Rng): RollResult {
+  let used = 0
+  return evaluate(notation, (sides) => {
+    if (used < values.length) {
+      const face = Math.trunc(values[used++]!)
+      return Number.isNaN(face) ? 1 : Math.min(sides, Math.max(1, face))
+    }
+    if (!fallbackRng) throw new Error(`rollWithValues: only ${values.length} values given, the notation needs more dice`)
+    return rollDie(sides, fallbackRng)
+  })
 }
 
 // Canonical text of the notation (`2d6+1d4-3`, `d%` is written `1d100`)
