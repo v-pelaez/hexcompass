@@ -9,6 +9,36 @@ const state = useToolState('diceRoller', undefined, {
   label: t('dice.stateLabel'),
 })
 
+// Each example is a notation the roller accepts, with the key of the text that explains it
+const examples = [
+  { key: 'howSum', notation: '2d6+3' },
+  { key: 'howKeep', notation: '4d6kh3' },
+  { key: 'howAdvantage', notation: '2d20kh1' },
+  { key: 'howDisadvantage', notation: '2d20kl1' },
+  { key: 'howPercentile', notation: 'd%' },
+] as const
+
+// The guide starts open; storage is read after mount so server and client render the same HTML
+const HOW_KEY = 'how-it-works:diceRoller'
+const howOpen = ref(true)
+onMounted(() => {
+  try {
+    howOpen.value = window.localStorage.getItem(HOW_KEY) !== 'false'
+  }
+  catch {
+    // Storage can be blocked: the guide just stays open
+  }
+})
+function saveHowOpen(event: Event) {
+  howOpen.value = (event.target as HTMLDetailsElement).open
+  try {
+    window.localStorage.setItem(HOW_KEY, String(howOpen.value))
+  }
+  catch {
+    // Storage can be blocked: the choice lasts only for this visit
+  }
+}
+
 const input = ref('')
 const error = ref<DiceError | null>(null)
 const quickDice = [4, 6, 8, 10, 12, 20] as const
@@ -65,6 +95,17 @@ defineExpose({ input, rollText })
         <p v-else class="text-muted">{{ t('dice.empty') }}</p>
       </div>
     </template>
+
+    <details class="mb-4 rounded-xl border border-line bg-soft p-3" :open="howOpen" data-testid="how-it-works" @toggle="saveHowOpen">
+      <summary class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><AppIcon name="book-open" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.howTitle') }}</summary>
+      <p class="mt-2 text-sm">{{ t('dice.howIntro') }}</p>
+      <ul class="mt-2 space-y-2 text-sm">
+        <li v-for="example in examples" :key="example.notation" class="flex items-center gap-3">
+          <button type="button" class="min-h-11 min-w-24 shrink-0 rounded-full border border-line bg-raised px-3 font-mono hover:bg-panel" data-testid="example" @click="quick(example.notation)">{{ example.notation }}</button>
+          <span>{{ t(`dice.${example.key}`) }}</span>
+        </li>
+      </ul>
+    </details>
 
     <form class="space-y-2" novalidate @submit.prevent="submit">
       <label for="dice-notation" class="block text-sm text-muted">{{ t('dice.notation') }}</label>

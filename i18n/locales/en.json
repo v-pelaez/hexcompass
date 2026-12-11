@@ -240,6 +240,13 @@
     "empty": "Roll some dice to see the result here.",
     "history": "Last {max} rolls",
     "historyEmpty": "No rolls yet.",
+    "howTitle": "How dice notation works",
+    "howIntro": "NdS+M means: roll N dice with S sides each, then add the modifier M. Press an example to roll it.",
+    "howSum": "Roll two six-sided dice and add 3.",
+    "howKeep": "Keep highest: roll four six-sided dice and add up the best three.",
+    "howAdvantage": "Advantage: roll two twenty-sided dice and keep the higher one.",
+    "howDisadvantage": "Disadvantage: roll two twenty-sided dice and keep the lower one.",
+    "howPercentile": "Percentile: one hundred-sided die, from 1 to 100.",
     "errors": {
       "empty": "Type a dice notation, for example 2d6+3.",
       "unexpectedChar": "Unexpected \"{char}\" at position {position}.",

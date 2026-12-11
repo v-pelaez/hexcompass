@@ -240,6 +240,13 @@
     "empty": "Tira unos dados para ver aquí el resultado.",
     "history": "Últimas {max} tiradas",
     "historyEmpty": "Aún no hay tiradas.",
+    "howTitle": "Cómo funciona la notación de dados",
+    "howIntro": "NdS+M significa: tira N dados de S caras y suma el modificador M. Pulsa un ejemplo para tirarlo.",
+    "howSum": "Tira dos dados de seis caras y suma 3.",
+    "howKeep": "Quedarse con los mayores: tira cuatro dados de seis caras y suma los tres mejores.",
+    "howAdvantage": "Ventaja: tira dos dados de veinte caras y quédate con el mayor.",
+    "howDisadvantage": "Desventaja: tira dos dados de veinte caras y quédate con el menor.",
+    "howPercentile": "Percentil: un dado de cien caras, de 1 a 100.",
     "errors": {
       "empty": "Escribe una notación de dados, por ejemplo 2d6+3.",
       "unexpectedChar": "Carácter inesperado \"{char}\" en la posición {position}.",
