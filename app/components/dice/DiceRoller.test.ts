@@ -33,6 +33,36 @@ describe('DiceRoller', () => {
     expect(wrapper.get('[data-testid="die"] .sr-only').text()).toMatch(/^d20: \d+/)
   })
 
+  it('shows the guide open by default and remembers when it is closed or reopened', async () => {
+    const toggle = async (wrapper: Awaited<ReturnType<typeof mountSuspended>>, open: boolean) => {
+      const guide = wrapper.get('[data-testid="how-it-works"]')
+      ;(guide.element as HTMLDetailsElement).open = open
+      await guide.trigger('toggle')
+    }
+    const isOpen = (wrapper: Awaited<ReturnType<typeof mountSuspended>>) => (wrapper.get('[data-testid="how-it-works"]').element as HTMLDetailsElement).open
+
+    const first = await mountSuspended(DiceRoller)
+    expect(isOpen(first)).toBe(true)
+    await toggle(first, false)
+    expect(window.localStorage.getItem('how-it-works:diceRoller')).toBe('false')
+    const second = await mountSuspended(DiceRoller)
+    expect(isOpen(second)).toBe(false)
+    await toggle(second, true)
+    expect(isOpen(await mountSuspended(DiceRoller))).toBe(true)
+  })
+
+  it('fills the notation and rolls it when an example is clicked', async () => {
+    const wrapper = await mountSuspended(DiceRoller)
+    const examples = wrapper.findAll('[data-testid="example"]')
+    expect(examples.map(example => example.text())).toEqual(['2d6+3', '4d6kh3', '2d20kh1', '2d20kl1', 'd%'])
+    for (const example of examples) {
+      await example.trigger('click')
+      expect((wrapper.get('[data-testid="notation"]').element as HTMLInputElement).value).toBe(example.text())
+      expect(wrapper.find('[data-testid="error"]').exists()).toBe(false)
+    }
+    expect(wrapper.findAll('[data-testid="history"] li')).toHaveLength(examples.length)
+  })
+
   it('re-creates the result on an identical roll, inside the same live region', async () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
     const wrapper = await mountSuspended(DiceRoller)
