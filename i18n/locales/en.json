@@ -66,6 +66,14 @@
     "result": "Result",
     "attribution": "Attribution"
   },
+  "help": {
+    "buttonLabel": "Help: {label}",
+    "howItWorks": "How it works",
+    "howItWorksOpenHint": "Remembers if you close it",
+    "howItWorksClosedHint": "Tap to expand",
+    "toolbarLabel": "Saving and backups",
+    "toolbarTip": "Your inputs are saved automatically in this browser. Export downloads a .json backup you can import again later or share."
+  },
   "audience": { "players": "Players", "gms": "GMs", "both": "Players & GMs" },
   "home": {
     "kicker": { "free": "Free", "open": "Open source", "any": "Any system" },
