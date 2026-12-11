@@ -141,6 +141,39 @@ describe('ClocksBoard', () => {
     expect(wrapper.get('[data-testid="completed"]').text()).toBe('Completed')
   })
 
+  it('shows the guide open by default and remembers when it is closed or reopened', async () => {
+    const toggle = async (wrapper: Awaited<ReturnType<typeof mountSuspended>>, open: boolean) => {
+      const guide = wrapper.get('[data-testid="how-it-works"]')
+      ;(guide.element as HTMLDetailsElement).open = open
+      await guide.trigger('toggle')
+    }
+    const isOpen = (wrapper: Awaited<ReturnType<typeof mountSuspended>>) => (wrapper.get('[data-testid="how-it-works"]').element as HTMLDetailsElement).open
+
+    const first = await mountSuspended(ClocksBoard)
+    expect(isOpen(first)).toBe(true)
+    await toggle(first, false)
+    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('false')
+
+    const second = await mountSuspended(ClocksBoard)
+    expect(isOpen(second)).toBe(false)
+    await toggle(second, true)
+    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('true')
+  })
+
+  it.each([
+    ['guardAlarm', 'Guard alarm', 4, 'threat'],
+    ['arcaneRitual', 'Arcane ritual', 6, 'project'],
+    ['factionScheme', 'Faction scheme', 8, 'neutral'],
+  ])('the %s template adds a clock from the add section and the empty state', async (key, name, segments, tone) => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get(`[data-testid="empty"] [data-testid="template-${key}"]`).trigger('click')
+    expect(wrapper.find('[data-testid="empty"]').exists()).toBe(false)
+    await wrapper.get(`[data-testid="adder"] [data-testid="template-${key}"]`).trigger('click')
+    const clocks = JSON.parse(window.localStorage.getItem('tool-state:progressClocks')!).data.clocks
+    expect(clocks).toHaveLength(2)
+    for (const clock of clocks) expect(clock).toMatchObject({ name, segments, tone, filled: 0 })
+  })
+
   it('cancelling the drag does not change the order', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-4"]').trigger('click')
