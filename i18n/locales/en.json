@@ -127,6 +127,15 @@
     }
   },
   "prices": {
+    "how": "Enter an item's base price, then pick the local conditions and add your own modifiers. Buy is what the party pays and sell is what it receives.",
+    "sellRatioTip": "Fraction of the base price a merchant pays when buying from the players, before modifiers (0.5 = 50%). It only changes the sell price.",
+    "stepTip": "The final buy and sell prices are each rounded to the nearest multiple of this value: with 0.5, 8.75 becomes 9. A small price can round down to 0.",
+    "stackingTipLabel": "how modifiers combine",
+    "stackingTip": "Multipliers are multiplied together, not added: ×1.2 and ×1.5 give ×1.8. Buy and sell are worked out separately, each with its own multipliers, including your custom ones.",
+    "sections": {
+      "base": "Base item & currency",
+      "modifiers": "Regional & condition modifiers"
+    },
     "stateLabel": "price calculator",
     "itemName": "Item name (optional)",
     "base": "Base price",

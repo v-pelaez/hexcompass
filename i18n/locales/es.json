@@ -127,6 +127,15 @@
     }
   },
   "prices": {
+    "how": "Introduce el precio base de un objeto, elige las condiciones locales y añade tus propios modificadores. Compra es lo que paga el grupo y venta lo que recibe.",
+    "sellRatioTip": "Fracción del precio base que paga un mercader cuando compra a los jugadores, antes de los modificadores (0,5 = 50 %). Solo cambia el precio de venta.",
+    "stepTip": "Los precios finales de compra y venta se redondean cada uno al múltiplo más cercano de este valor: con 0,5, 8,75 pasa a 9. Un precio pequeño puede quedarse en 0.",
+    "stackingTipLabel": "cómo se combinan los modificadores",
+    "stackingTip": "Los multiplicadores se multiplican entre sí, no se suman: ×1,2 y ×1,5 dan ×1,8. Compra y venta se calculan por separado, cada una con sus multiplicadores, incluidos los tuyos.",
+    "sections": {
+      "base": "Objeto base y moneda",
+      "modifiers": "Modificadores de región y situación"
+    },
     "stateLabel": "calculadora de precios",
     "itemName": "Nombre del objeto (opcional)",
     "base": "Precio base",
