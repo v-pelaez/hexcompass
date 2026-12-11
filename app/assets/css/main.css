@@ -20,6 +20,8 @@
   --band-2: #854d0e;
   --band-3: #c2410c;
   --band-4: #b91c1c;
+  /* The header without the pinned tools bar; SiteHeader replaces it with the real height */
+  --header-height: 4rem;
 }
 
 .dark {
@@ -61,7 +63,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
   color-scheme: light;
 }
 
