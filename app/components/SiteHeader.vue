@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { siteConfig } from '~~/site.config'
+import { headerLinks } from '~/utils/links'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -38,18 +39,18 @@ onBeforeUnmount(() => {
 
 <template>
   <header ref="header" class="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-    <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+    <div class="flex h-16 items-center gap-2 px-4">
       <button
         type="button"
-        class="flex size-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line hover:bg-panel md:w-auto md:px-3 lg:min-h-9"
+        class="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-panel"
         :aria-label="t('nav.tools')"
+        :title="t('nav.tools')"
         aria-haspopup="dialog"
         :aria-expanded="menuOpen"
         data-testid="tools-trigger"
         @click="openMenu"
       >
-        <AppIcon name="tools" :size="18" />
-        <span class="hidden md:inline">{{ t('nav.tools') }}</span>
+        <AppIcon name="menu" :size="22" />
       </button>
 
       <NuxtLink :to="localePath('index')" class="flex min-w-0 items-center gap-2 text-lg font-semibold">
@@ -65,13 +66,15 @@ onBeforeUnmount(() => {
         <LanguageSwitch class="hidden lg:flex" />
         <LanguageSwitch compact class="lg:hidden" />
         <a
-          :href="siteConfig.repoUrl"
+          v-for="link in headerLinks"
+          :key="link.href"
+          :href="link.href"
           rel="noopener"
-          :aria-label="t('nav.starOnGithub')"
-          :title="t('nav.starOnGithub')"
-          class="flex size-11 items-center justify-center rounded-lg border border-line hover:bg-panel lg:size-9"
+          :aria-label="t(link.labelKey)"
+          :title="t(link.labelKey)"
+          class="hidden size-11 items-center justify-center rounded-lg border border-line hover:bg-panel min-[400px]:flex lg:size-9"
         >
-          <AppIcon name="github" :size="18" />
+          <AppIcon :name="link.icon" :size="18" />
         </a>
         <ThemeToggle />
       </div>
