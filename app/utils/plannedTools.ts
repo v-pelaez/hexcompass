@@ -12,6 +12,10 @@ export type ToolCategory = 'live' | 'prep' | 'character'
 // Categories in display order
 export const TOOL_CATEGORIES: readonly ToolCategory[] = ['live', 'prep', 'character']
 
+export type CategoryFilterValue = 'all' | ToolCategory
+
+export const CATEGORY_ICONS: Record<ToolCategory, IconName> = { live: 'zap', prep: 'compass', character: 'players' }
+
 // Link of a tool: profile-based (per system) or standalone
 export type ToolTarget = { kind: 'profile', toolId: string } | { kind: 'standalone', toolId: string }
 
@@ -58,6 +62,13 @@ export function groupToolsByCategory(tools: PlannedTool[]): { category: ToolCate
   return TOOL_CATEGORIES
     .map(category => ({ category, tools: tools.filter(item => item.category === category) }))
     .filter(group => group.tools.length > 0)
+}
+
+// Home catalogue: both filters combined, ordered by category and then by the input order
+export function catalogueTools(audience: ToolFilterValue, category: CategoryFilterValue): PlannedTool[] {
+  return groupToolsByCategory(toolsFor(audience))
+    .filter(group => category === 'all' || group.category === category)
+    .flatMap(group => group.tools)
 }
 
 // Path of the tool in a language (English without prefix); undefined if there is no slug
