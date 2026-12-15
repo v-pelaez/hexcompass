@@ -33,8 +33,14 @@ Icons
 Interface icons come from Lucide (https://lucide.dev), licensed under the ISC
 License.
 
-The GitHub mark comes from Simple Icons (https://simpleicons.org), released
-under CC0 1.0 Universal (public domain dedication).
+The GitHub and Discord marks come from Simple Icons (https://simpleicons.org),
+released under CC0 1.0 Universal (public domain dedication).
+
+Author portrait
+---------------
+The portrait on the About page (app/assets/images/author-portrait.webp) is by
+Pablo Torres (https://www.instagram.com/pablotosart/). It is not covered by the
+licenses above.
 
 3D dice
 -------

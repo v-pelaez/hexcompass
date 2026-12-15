@@ -6,11 +6,12 @@
     "home": "Home",
     "about": "About",
     "mainLabel": "Main navigation",
-    "players": "For players",
-    "gms": "For GMs",
+    "players": "Players",
+    "gms": "Game Masters",
     "tools": "Tools",
     "closeMenu": "Close menu",
-    "starOnGithub": "Star on GitHub"
+    "starOnGithub": "Star on GitHub",
+    "discordFeedback": "Give us feedback on Discord"
   },
   "footer": {
     "madeBy": "Made by Víctor Peláez",
@@ -98,11 +99,11 @@
     "toolbarLabel": "Saving and backups",
     "toolbarTip": "Your inputs are saved automatically in this browser. Export downloads a .json backup you can import again later or share."
   },
-  "audience": { "players": "Players", "gms": "GMs", "both": "Players & GMs" },
+  "audience": { "players": "Players", "gms": "Game Masters", "both": "Players and Game Masters" },
   "home": {
     "kicker": { "free": "Free", "open": "Open source", "any": "Any system" },
     "allTools": "All tools",
-    "filter": { "all": "All", "players": "Players", "gms": "GMs" },
+    "filter": { "all": "All", "players": "Players", "gms": "Game Masters" },
     "title": "Tools for the whole table, players and game masters.",
     "lead": "Small, fast and ad-free utilities for tabletop role-playing games, built in the open and easy to extend with a JSON file.",
     "systems": "Supported systems",
@@ -556,7 +557,9 @@
     "projectTitle": "The project",
     "projectBody": "This is a free, open source collection of tools for tabletop role-playing games. It works with any system: rules live in small JSON files that anyone can add or improve.",
     "authorTitle": "Who made it",
-    "authorInitials": "VP",
+    "portraitAlt": "Painted card of a grinning hooded figure with a green lens over one eye, dangling red dice on threads over an open book",
+
+    "portraitCredit": "Portrait by Pablo Torres",
     "authorName": "Víctor Peláez",
     "authorBio": "Frontend developer. Built with Nuxt, TypeScript and Tailwind.",
     "contributeTitle": "Contribute",
@@ -569,7 +572,7 @@
     "licensesTitle": "Licenses and attribution",
     "licenseCode": "Code: MIT License.",
     "licenseData": "Project data: CC-BY-4.0.",
-    "licenseIcons": "Icons: Lucide (ISC License) and the GitHub mark from Simple Icons (CC0).",
+    "licenseIcons": "Icons: Lucide (ISC License) and the GitHub and Discord marks from Simple Icons (CC0).",
     "licenseDice": "3D dice: {'@'}3d-dice/dice-box and its default theme (MIT License).",
     "licensePhysics": "Dice physics: ammo.js, a port of Bullet Physics (zlib License).",
     "licenseRenderer": "3D rendering: Babylon.js (Apache-2.0 License).",

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { siteConfig } from '~~/site.config'
+import portraitUrl from '~/assets/images/author-portrait.webp'
+import { contributingUrl, externalLinkAttrs } from '~/utils/links'
 
 definePageMeta({
   i18n: { paths: { es: '/acerca-de' } },
@@ -42,12 +44,17 @@ const notices = computed(() =>
       <section id="author">
         <h2 class="text-2xl font-semibold">{{ t('about.authorTitle') }}</h2>
         <div class="mt-4 flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-panel p-6">
-          <div class="flex size-16 items-center justify-center rounded-full bg-accent text-xl font-bold text-on-accent" aria-hidden="true">{{ t('about.authorInitials') }}</div>
-          <div class="flex-1">
+          <figure class="mx-auto w-40 max-w-full sm:mx-0">
+            <img :src="portraitUrl" :alt="t('about.portraitAlt')" width="480" height="717" class="h-auto w-full rounded-xl" data-testid="author-portrait">
+            <figcaption class="text-sm">
+              <a href="https://www.instagram.com/pablotosart/" v-bind="externalLinkAttrs" class="flex min-h-11 items-center text-muted underline hover:text-accent-ink">{{ t('about.portraitCredit') }}</a>
+            </figcaption>
+          </figure>
+          <div class="min-w-48 flex-1">
             <p class="text-lg font-semibold">{{ t('about.authorName') }}</p>
             <p class="text-muted">{{ t('about.authorBio') }}</p>
           </div>
-          <a :href="siteConfig.portfolioUrl" rel="noopener" class="flex min-h-11 items-center rounded-lg border border-line bg-raised px-5 font-medium">{{ t('footer.portfolio') }}</a>
+          <a :href="siteConfig.portfolioUrl" v-bind="externalLinkAttrs" class="flex min-h-11 items-center rounded-lg border border-line bg-raised px-5 font-medium">{{ t('footer.portfolio') }}</a>
         </div>
       </section>
 
@@ -59,7 +66,10 @@ const notices = computed(() =>
             <p class="mt-1 font-medium">{{ t(`about.step.${step}`) }}</p>
           </li>
         </ol>
-        <a :href="contributingUrl" rel="noopener" class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent">{{ t('about.contributeButton') }}</a>
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a :href="contributingUrl" v-bind="externalLinkAttrs" class="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent">{{ t('about.contributeButton') }}</a>
+          <a :href="siteConfig.discordUrl" v-bind="externalLinkAttrs" class="inline-flex min-h-11 items-center gap-2 text-accent-ink underline"><AppIcon name="discord" :size="18" />{{ t('nav.discordFeedback') }}</a>
+        </div>
       </section>
 
       <section id="licenses">

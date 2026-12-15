@@ -45,4 +45,24 @@ describe('SiteHeader', () => {
     // Phones get it in the Tools drawer instead
     expect(link.classes()).toEqual(expect.arrayContaining(['hidden', 'min-[400px]:flex']))
   })
+
+  it('shows the Discord invite next to GitHub, with the same style', async () => {
+    const wrapper = await mountSuspended(SiteHeader)
+    const github = wrapper.get('a[href*="github.com"]')
+    const discord = wrapper.get('a[href="https://discord.gg/VvvW5kneNz"]')
+    expect(github.element.nextElementSibling).toBe(discord.element)
+    expect(discord.attributes('aria-label')).toBe('Give us feedback on Discord')
+    expect(discord.attributes('title')).toBe('Give us feedback on Discord')
+    expect(discord.classes()).toEqual(github.classes())
+  })
+
+  it('opens every external link in a new tab', async () => {
+    const wrapper = await mountSuspended(SiteHeader)
+    const links = wrapper.findAll('a[href^="http"]')
+    expect(links).toHaveLength(2)
+    for (const link of links) {
+      expect(link.attributes('target')).toBe('_blank')
+      expect(link.attributes('rel')).toBe('noopener noreferrer')
+    }
+  })
 })

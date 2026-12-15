@@ -121,9 +121,9 @@ describe('PricesCalculator: explanations and custom modifiers', () => {
     expect(again.findAll('[data-testid="custom-item"]')).toHaveLength(30)
   })
 
-  it('the breadcrumb says "Players & GMs", like the tool badge', async () => {
+  it('the breadcrumb says "Players and Game Masters", like the tool badge', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
-    expect(wrapper.get('nav').text()).toContain('Players & GMs')
+    expect(wrapper.get('nav').text()).toContain('Players and Game Masters')
   })
 })
 
