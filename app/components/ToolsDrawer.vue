@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { headerLinks } from '~/utils/links'
+import { externalLinkAttrs, headerLinks } from '~/utils/links'
 
 // Modal side panel with the tools menu. The parent renders it only while it is
 // open, so mounting means opening and unmounting means closing
@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
             v-for="link in headerLinks"
             :key="link.href"
             :href="link.href"
-            rel="noopener"
+            v-bind="externalLinkAttrs"
             class="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-panel min-[400px]:hidden"
           >
             <AppIcon :name="link.icon" :size="18" />

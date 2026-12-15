@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { externalLinkAttrs } from '~/utils/links'
 import { groupToolsByCategory } from '~/utils/plannedTools'
 
 const { t, locale } = useI18n()
@@ -71,7 +72,7 @@ const systemName = (names: { en: string, es?: string }) => (locale.value === 'es
           {{ systemName(system.names) }}
         </li>
       </ul>
-      <a :href="contributingUrl" rel="noopener" class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-accent-ink underline">
+      <a :href="contributingUrl" v-bind="externalLinkAttrs" class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-accent-ink underline">
         <AppIcon name="plus" :size="16" />
         {{ t('home.missingSystem') }}
       </a>

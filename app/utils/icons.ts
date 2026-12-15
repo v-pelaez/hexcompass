@@ -75,7 +75,7 @@ import {
 /**
  * Map from the app's icon names to Lucide components. They are imported by name
  * so that only the icons in use are bundled.
- * `github` is not here: Lucide has no brand icons (see AppIcon.vue).
+ * `github` and `discord` are not here: Lucide has no brand icons (see AppIcon.vue).
  */
 export const lucideIcons = {
   pointBuy: ChartColumn,
@@ -153,4 +153,4 @@ export const lucideIcons = {
   check: Check,
 } as const satisfies Record<string, Component>
 
-export type IconName = keyof typeof lucideIcons | 'github'
+export type IconName = keyof typeof lucideIcons | 'github' | 'discord'

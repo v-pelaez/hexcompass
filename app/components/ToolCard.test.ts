@@ -21,7 +21,7 @@ describe('ToolCard', () => {
     expect(wrapper.findAll('a')).toHaveLength(1)
     expect(wrapper.get('a').attributes('href')).toContain('/dice-roller')
     expect(wrapper.text()).toContain('Dice roller')
-    expect(wrapper.get('[data-audience="both"]').text()).toBe('Players & GMs')
+    expect(wrapper.get('[data-audience="both"]').text()).toBe('Players and Game Masters')
     expect(wrapper.find('[data-testid="soon-chip"]').exists()).toBe(false)
   })
 

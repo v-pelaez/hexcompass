@@ -44,12 +44,16 @@ describe('ToolsDrawer', () => {
     expect(panel.find('[hreflang]').exists()).toBe(false)
   })
 
-  it('ends with a GitHub link that only phones show', async () => {
+  it('ends with the GitHub and Discord links that only phones show', async () => {
     await openDrawer()
-    const link = new DOMWrapper([...drawer()!.querySelectorAll('a[href]')].at(-1)!)
-    expect(link.attributes('href')).toContain('github.com')
-    expect(link.text()).toBe('Star on GitHub')
-    expect(link.classes()).toContain('min-[400px]:hidden')
+    const links = [...drawer()!.querySelectorAll('a[href^="http"]')].map(link => new DOMWrapper(link))
+    expect(links.map(link => link.text())).toEqual(['Star on GitHub', 'Give us feedback on Discord'])
+    expect(drawer()!.querySelector('nav:last-of-type')!.lastElementChild).toBe(links[1]!.element)
+    for (const link of links) {
+      expect(link.classes()).toContain('min-[400px]:hidden')
+      expect(link.attributes('target')).toBe('_blank')
+      expect(link.attributes('rel')).toBe('noopener noreferrer')
+    }
   })
 
   it('moves focus inside, locks scroll and undoes both on Escape', async () => {
@@ -75,16 +79,16 @@ describe('ToolsDrawer', () => {
   it('keeps Tab inside the panel', async () => {
     await openDrawer()
     const close = body().get('[data-testid="drawer-close"]').element
-    const github = drawer()!.querySelector<HTMLElement>('a[href*="github.com"]')!
+    const discord = drawer()!.querySelector<HTMLElement>('a[href*="discord.gg"]')!
     press('Tab', true)
-    expect(document.activeElement).toBe(github)
+    expect(document.activeElement).toBe(discord)
     press('Tab')
     expect(document.activeElement).toBe(close)
   })
 
   it('skips a hidden link when wrapping the focus', async () => {
     await openDrawer()
-    drawer()!.querySelector<HTMLElement>('a[href*="github.com"]')!.style.display = 'none'
+    for (const link of drawer()!.querySelectorAll<HTMLElement>('a[href^="http"]')) link.style.display = 'none'
     press('Tab', true)
     expect(document.activeElement).toBe(drawer()!.querySelector('a[href$="/about"]'))
   })

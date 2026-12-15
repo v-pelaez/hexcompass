@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { externalLinkAttrs } from '~/utils/links'
 import type { SystemSummary } from '~/utils/systems'
 import { breadcrumbJsonLd } from '~/utils/breadcrumb'
 import { plannedTools } from '~/utils/plannedTools'
@@ -163,7 +164,7 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
     <slot name="below" />
 
     <p v-if="attribution" class="mt-6 text-sm text-muted" data-testid="attribution">
-      <a v-if="attribution.url" :href="attribution.url" rel="noopener" class="underline">{{ attribution.source }}</a><span v-else>{{ attribution.source }}</span>{{ attributionLine }}
+      <a v-if="attribution.url" :href="attribution.url" v-bind="externalLinkAttrs" class="underline">{{ attribution.source }}</a><span v-else>{{ attribution.source }}</span>{{ attributionLine }}
     </p>
   </main>
 </template>
