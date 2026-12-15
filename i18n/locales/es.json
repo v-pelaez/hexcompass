@@ -9,8 +9,6 @@
     "players": "Para jugadores",
     "gms": "Para DMs",
     "tools": "Herramientas",
-    "star": "Estrella",
-    "menu": "Menú",
     "closeMenu": "Cerrar menú",
     "starOnGithub": "Dale una estrella en GitHub"
   },
@@ -57,9 +55,6 @@
     "character": { "name": "Personajes", "description": "Calculadoras de creación y progresión para jugadores." }
   },
   "pins": {
-    "sectionTitle": "Herramientas fijadas",
-    "sectionHint": "Se guardan en este navegador. Arrastra o usa las flechas para reordenarlas.",
-    "menuGroup": "Fijadas",
     "pin": "Fijar {name}",
     "unpin": "Desfijar {name}",
     "pinThis": "Fijar esta herramienta",

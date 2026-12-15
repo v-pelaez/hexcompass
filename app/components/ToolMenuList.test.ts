@@ -48,35 +48,22 @@ describe('ToolMenuList', () => {
     expect(wrapper.findAll('li[data-tool]')).toHaveLength(9)
   })
 
-  it('shows the pinned tools first and in their order, whatever the filter', async () => {
+  it('has no pinned section, but rows keep their pin toggle', async () => {
     seed(['prices', 'pointBuy'])
-    const wrapper = await mountSuspended(ToolMenuList)
-    await flushPromises()
-    expect(headings(wrapper)[0]).toBe('Pinned')
-    expect(idsIn(wrapper, 'pinned')).toEqual(['prices', 'pointBuy'])
-    await wrapper.get('[data-filter="gms"]').trigger('click')
-    expect(idsIn(wrapper, 'pinned')).toEqual(['prices', 'pointBuy'])
-  })
-
-  it('pins and unpins from a row without navigating', async () => {
     const wrapper = await mountSuspended(ToolMenuList, { attachTo: document.body })
-    const push = vi.spyOn(useRouter(), 'push')
+    await flushPromises()
     expect(wrapper.find('[data-group="pinned"]').exists()).toBe(false)
-    const button = toggle(wrapper, 'live', 'diceRoller')
-    expect(button.attributes('aria-label')).toBe('Pin Dice roller')
+    expect(headings(wrapper)).toEqual(['At the table', 'Prep & worldbuilding', 'Characters'])
+    const pinnedRow = toggle(wrapper, 'prep', 'prices')
+    expect(pinnedRow.attributes('aria-pressed')).toBe('true')
 
+    const push = vi.spyOn(useRouter(), 'push')
+    const button = toggle(wrapper, 'live', 'diceRoller')
     await button.trigger('click')
     expect(button.attributes('aria-pressed')).toBe('true')
-    expect(button.attributes('aria-label')).toBe('Unpin Dice roller')
-    expect(idsIn(wrapper, 'pinned')).toEqual(['diceRoller'])
-    expect(idsIn(wrapper, 'live')).toContain('diceRoller')
-
-    // The pinned row disappears, so the focus moves to the toggle in its category
-    await toggle(wrapper, 'pinned', 'diceRoller').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[data-group="pinned"]').exists()).toBe(false)
+    expect(useState<string[]>('pinned-tools').value).toContain('diceRoller')
+    await button.trigger('click')
     expect(button.attributes('aria-pressed')).toBe('false')
-    expect(document.activeElement).toBe(button.element)
     expect(push).not.toHaveBeenCalled()
     push.mockRestore()
   })

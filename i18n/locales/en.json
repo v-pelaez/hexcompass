@@ -9,8 +9,6 @@
     "players": "For players",
     "gms": "For GMs",
     "tools": "Tools",
-    "star": "Star",
-    "menu": "Menu",
     "closeMenu": "Close menu",
     "starOnGithub": "Star on GitHub"
   },
@@ -57,9 +55,6 @@
     "character": { "name": "Characters", "description": "Creation and progression calculators for players." }
   },
   "pins": {
-    "sectionTitle": "Pinned tools",
-    "sectionHint": "Saved in this browser. Drag or use the arrow keys to reorder.",
-    "menuGroup": "Pinned",
     "pin": "Pin {name}",
     "unpin": "Unpin {name}",
     "pinThis": "Pin this tool",

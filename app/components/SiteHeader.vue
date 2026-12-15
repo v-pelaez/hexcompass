@@ -39,23 +39,25 @@ onBeforeUnmount(() => {
 <template>
   <header ref="header" class="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
     <div class="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+      <button
+        type="button"
+        class="flex size-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line hover:bg-panel md:w-auto md:px-3 lg:min-h-9"
+        :aria-label="t('nav.tools')"
+        aria-haspopup="dialog"
+        :aria-expanded="menuOpen"
+        data-testid="tools-trigger"
+        @click="openMenu"
+      >
+        <AppIcon name="tools" :size="18" />
+        <span class="hidden md:inline">{{ t('nav.tools') }}</span>
+      </button>
+
       <NuxtLink :to="localePath('index')" class="flex min-w-0 items-center gap-2 text-lg font-semibold">
         <BrandMark class="shrink-0" />
         <span class="truncate">{{ siteConfig.brandName }}</span>
       </NuxtLink>
 
-      <nav :aria-label="t('nav.mainLabel')" class="ml-6 hidden items-center gap-1 lg:flex">
-        <button
-          type="button"
-          class="flex min-h-11 items-center gap-2 rounded-lg px-3 hover:bg-panel lg:min-h-9"
-          aria-haspopup="dialog"
-          :aria-expanded="menuOpen"
-          data-testid="tools-trigger"
-          @click="openMenu"
-        >
-          <AppIcon name="tools" :size="18" />
-          {{ t('nav.tools') }}
-        </button>
+      <nav :aria-label="t('nav.mainLabel')" class="ml-4 hidden items-center gap-1 lg:flex">
         <NuxtLink :to="localePath('about')" class="rounded-lg px-3 py-2 hover:bg-panel">{{ t('nav.about') }}</NuxtLink>
       </nav>
 
@@ -66,17 +68,12 @@ onBeforeUnmount(() => {
           :href="siteConfig.repoUrl"
           rel="noopener"
           :aria-label="t('nav.starOnGithub')"
-          class="flex size-11 items-center justify-center gap-1.5 rounded-lg border border-line text-sm hover:bg-panel md:w-auto md:px-3 lg:min-h-9"
+          :title="t('nav.starOnGithub')"
+          class="flex size-11 items-center justify-center rounded-lg border border-line hover:bg-panel lg:size-9"
         >
           <AppIcon name="github" :size="18" />
-          <AppIcon name="star" :size="16" class="hidden lg:block" />
-          <span class="hidden md:inline lg:hidden">{{ t('nav.star') }}</span>
-          <span class="hidden lg:inline">{{ t('nav.starOnGithub') }}</span>
         </a>
         <ThemeToggle />
-        <button type="button" class="flex size-11 items-center justify-center rounded-lg hover:bg-panel lg:hidden" :aria-label="t('nav.menu')" aria-haspopup="dialog" :aria-expanded="menuOpen" data-testid="menu-trigger" @click="openMenu">
-          <AppIcon name="menu" />
-        </button>
       </div>
     </div>
     <PinnedHotbar />

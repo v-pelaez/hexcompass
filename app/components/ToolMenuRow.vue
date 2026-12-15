@@ -5,7 +5,6 @@ import { plannedToolPath, type PlannedTool } from '~/utils/plannedTools'
 
 // One tool of the tools menu: its link and, next to it, its pin toggle
 const props = defineProps<{ tool: PlannedTool, compact?: boolean }>()
-const emit = defineEmits<{ unpinned: [] }>()
 
 const { t, locale } = useI18n()
 const pins = usePinnedTools()
@@ -18,10 +17,8 @@ const refused = ref(false)
 const limitReached = computed(() => refused.value && !pinned.value && pins.pinned.value.length >= MAX_PINNED_TOOLS)
 
 function togglePinned() {
-  const wasPinned = pinned.value
   pins.toggle(props.tool.id)
   refused.value = !pinned.value && pins.pinned.value.length >= MAX_PINNED_TOOLS
-  if (wasPinned) emit('unpinned')
 }
 </script>
 
