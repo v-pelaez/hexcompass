@@ -110,6 +110,16 @@ describe('PinnedHotbar', () => {
       expect(stored()).toEqual(['pointBuy', 'prices', 'diceRoller'])
     })
 
+    it('focuses the pin toggle after unpinning the last tool', async () => {
+      pin('diceRoller')
+      const wrapper = await mount('/dice-roller')
+      await wrapper.get('[data-testid="edit-pins"]').trigger('click')
+      await wrapper.get('[data-unpin]').trigger('click')
+      await nextTick()
+      expect(wrapper.find('[data-testid="edit-pins"]').exists()).toBe(false)
+      expect(document.activeElement).toBe(wrapper.get('[data-testid="pin-current"]').element)
+    })
+
     it('leaves edit mode with Done or Escape and focuses the Edit button', async () => {
       pin('diceRoller', 'pointBuy')
       const wrapper = await mount('/about')

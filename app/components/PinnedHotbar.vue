@@ -31,6 +31,7 @@ function togglePinned() {
 const editing = ref(false)
 const editButton = ref<HTMLButtonElement | null>(null)
 const list = ref<HTMLElement | null>(null)
+const pinToggle = ref<HTMLButtonElement | null>(null)
 const dragFrom = ref<number | null>(null)
 
 async function stopEditing() {
@@ -47,7 +48,7 @@ function toggleEditing() {
   else editing.value = true
 }
 
-// With nothing left to edit the button goes away, so edit mode ends too
+// With nothing left to edit the Edit button goes away, so edit mode ends too
 watch(() => items.value.length, (length) => {
   if (length === 0) editing.value = false
 })
@@ -63,8 +64,14 @@ async function moveBy(index: number, step: -1 | 1) {
 }
 
 async function unpin(id: string, index: number) {
+  const wasLast = items.value.length === 1
   pins.toggle(id)
   await nextTick()
+  // The last unpin removes the list and the Edit button too: the pin toggle is the stable control left
+  if (wasLast) {
+    pinToggle.value?.focus()
+    return
+  }
   // Keep the focus inside the list: the next chip, or the previous one if it was the last
   const rows = list.value?.querySelectorAll<HTMLElement>('[data-edit-index]')
   rows?.[Math.min(index, rows.length - 1)]?.querySelector<HTMLButtonElement>('[data-unpin]')?.focus()
@@ -168,6 +175,7 @@ function onDrop(index: number) {
       </button>
       <button
         v-if="current && !editing"
+        ref="pinToggle"
         type="button"
         class="my-1 flex flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm font-medium"
         :class="pinned ? 'border-accent bg-soft text-accent-ink' : 'border-dashed border-line bg-bg hover:border-accent'"
