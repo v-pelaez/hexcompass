@@ -123,6 +123,7 @@ export const lucideIcons = {
   'chevrons-down': ChevronsDown,
   tags: Tags,
   list: List,
+  user: User,
   users: Users,
   gauge: Gauge,
   map: Map,
