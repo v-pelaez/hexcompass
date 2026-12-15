@@ -199,6 +199,23 @@ export function setPartyMode(state: EncounterState, partyMode: PartyMode): Encou
   return { ...state, partyMode, characters: charactersFor(state.party, state.characters) }
 }
 
+/**
+ * Adds one library character to the party as a row of its own. A party entered as groups switches to
+ * individual characters first; its groups stay in the state until the mode is changed back.
+ * Returns the same state if there is no room (or the groups are too many to list one by one).
+ */
+export function addCharacterFromLibrary(state: EncounterState, character: { name?: string, className?: string, level: number }, maxLevel: number = LIBRARY_LIMITS.maxLevel): EncounterState {
+  const base = setPartyMode(state, 'individuals')
+  if (base.partyMode !== 'individuals' || base.characters.length >= LIBRARY_LIMITS.partyCharacters) return state
+  const { name, className, level } = character
+  const row: PartyCharacter = {
+    ...(name === undefined ? {} : { name }),
+    ...(className === undefined ? {} : { className }),
+    level: Math.min(level, maxLevel),
+  }
+  return { ...base, characters: [...base.characters, row] }
+}
+
 /** +1 on a row, capped at the schema max. Out-of-range index is a no-op. */
 export function increment(state: EncounterState, index: number): EncounterState {
   const row = state.enemies[index]

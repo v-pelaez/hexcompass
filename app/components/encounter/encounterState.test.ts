@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateEncounter, type EncounterRules } from '~~/core/encounter'
-import { partyToRows, type LibraryCreature } from '~~/core/library'
+import { LIBRARY_LIMITS, partyToRows, type LibraryCreature } from '~~/core/library'
 import profile2014 from '~~/data/systems/5e-2014.json'
 import {
-  addCustom, addFromLibrary, applyParty, applySavedParty, charactersFor, decrement, defaultEncounterState,
+  addCharacterFromLibrary, addCustom, addFromLibrary, applyParty, applySavedParty, charactersFor, decrement, defaultEncounterState,
   encounterStateSchema, increment, linkRow, partyGroups, refreshSnapshots, resolveRows, setPartyMode,
   type EncounterState, type EnemyRow,
 } from './encounterState'
@@ -235,5 +235,33 @@ describe('encounterState party by character', () => {
     expect(state.characters).toStrictEqual([{ name: 'Brannoc', className: 'Fighter', level: 20 }, { level: 3 }])
     expect(state.party).toStrictEqual([{ level: 3, count: 1 }, { level: 20, count: 1 }])
     expect(state.partyMode).toBe('individuals')
+  })
+})
+
+describe('addCharacterFromLibrary', () => {
+  const ana = { name: 'Ana', level: 3 }
+
+  it('appends a character row in characters mode', () => {
+    const state = addCharacterFromLibrary({ ...defaultEncounterState(), partyMode: 'individuals', characters: [{ level: 2 }] }, ana)
+    expect(state.characters).toStrictEqual([{ level: 2 }, { name: 'Ana', level: 3 }])
+  })
+
+  it('switches from blocks to characters first, leaving the blocks in the state', () => {
+    const state = addCharacterFromLibrary({ ...defaultEncounterState(), party: [{ level: 1, count: 2 }] }, ana)
+    expect(state.partyMode).toBe('individuals')
+    expect(state.characters).toStrictEqual([{ level: 1 }, { level: 1 }, { name: 'Ana', level: 3 }])
+    expect(state.party).toStrictEqual([{ level: 1, count: 2 }])
+    expect(partyGroups(state)).toStrictEqual([{ level: 1, count: 2 }, { level: 3, count: 1 }])
+  })
+
+  it('lowers the level to the highest one of the system', () => {
+    expect(addCharacterFromLibrary(defaultEncounterState(), { level: 25 }, 20).characters.at(-1)).toStrictEqual({ level: 20 })
+  })
+
+  it('does nothing when the party is full or the blocks are too big to list', () => {
+    const full = { ...defaultEncounterState(), partyMode: 'individuals' as const, characters: Array.from({ length: LIBRARY_LIMITS.partyCharacters }, () => ({ level: 1 })) }
+    expect(addCharacterFromLibrary(full, ana)).toBe(full)
+    const big = { ...defaultEncounterState(), party: [{ level: 1, count: LIBRARY_LIMITS.partyCharacters + 1 }] }
+    expect(addCharacterFromLibrary(big, ana)).toBe(big)
   })
 })

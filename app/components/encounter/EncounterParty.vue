@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { LIBRARY_LIMITS } from '~~/core/library'
 import type { EncounterLibrary } from '~/composables/useEncounterLibrary'
-import { applySavedParty, charactersFor, partySize, setPartyMode, type EncounterState, type PartyMode } from './encounterState'
+import type { LibraryParty, SavedCharacter } from '~~/core/library'
+import { addCharacterFromLibrary, applySavedParty, charactersFor, partySize, setPartyMode, type EncounterState, type PartyMode } from './encounterState'
 import { buttonClass, fieldClass, iconButtonClass } from './library/styles'
 import { numberInputClass, setNumber } from './numberInput'
 
@@ -9,6 +10,8 @@ const props = defineProps<{
   store: EncounterLibrary
   // Highest level of the system's tables
   maxLevel: number
+  // Kind of library entry being dragged, if any: the section shows whether it accepts it
+  dragKind?: 'character' | 'party' | 'creature' | null
 }>()
 const state = defineModel<EncounterState>({ required: true })
 
@@ -51,9 +54,8 @@ const selected = computed(() => parties.value.find(party => party.id === selecte
 // The selected party may be deleted in the library panel
 watch(parties, () => { if (!selected.value) selectedId.value = '' })
 
-function useSelected() {
-  if (!selected.value) return
-  const { name, characters } = selected.value
+function loadParty(party: LibraryParty) {
+  const { name, characters } = party
   state.value = applySavedParty(state.value, characters, props.maxLevel)
   const hidesNames = state.value.partyMode === 'groups' && characters.some(item => item.name || item.className)
   const text = t(hidesNames ? 'encounter.partyLoadedGrouped' : 'encounter.partyLoaded', { name })
@@ -61,6 +63,25 @@ function useSelected() {
   const lowered = characters.some(item => item.level > props.maxLevel)
   notice.value = { ok: true, text: lowered ? `${text} ${t('encounter.partyLevelsLowered', { max: props.maxLevel })}` : text }
 }
+function useSelected() {
+  if (selected.value) loadParty(selected.value)
+}
+
+/** Adds a library character as a row of the party, switching from groups to characters if needed. */
+function addSavedCharacter(character: SavedCharacter) {
+  const next = addCharacterFromLibrary(state.value, character, props.maxLevel)
+  if (next === state.value) {
+    notice.value = { ok: false, text: state.value.partyMode === 'groups' && partySize(state.value) > LIBRARY_LIMITS.partyCharacters
+      ? t('encounter.tooManyForCharacters', { max: LIBRARY_LIMITS.partyCharacters, n: partySize(state.value) })
+      : t('encounter.partyFull', { max: LIBRARY_LIMITS.partyCharacters }) }
+    return
+  }
+  state.value = next
+  notice.value = { ok: true, text: t('encounter.characterAdded', { name: character.name }) }
+}
+defineExpose({ loadParty, addSavedCharacter })
+
+const dropState = computed(() => props.dragKind === 'character' || props.dragKind === 'party' ? 'valid' : props.dragKind === 'creature' ? 'refused' : null)
 
 const characterCount = computed(() => partySize(state.value))
 const isFull = computed(() => parties.value.length >= LIBRARY_LIMITS.parties)
@@ -95,7 +116,14 @@ function saveCurrent() {
 </script>
 
 <template>
-  <ToolSection :title="t('encounter.party')" :step="1" data-testid="party-section">
+  <ToolSection
+    :title="t('encounter.party')"
+    :step="1"
+    data-testid="party-section"
+    :data-drop="dropState ?? undefined"
+    :class="dropState === 'valid' ? 'bg-soft! outline-2 -outline-offset-2 outline-accent outline-dashed' : dropState === 'refused' ? 'opacity-60 outline-2 -outline-offset-2 outline-danger outline-dashed' : ''"
+  >
+    <p v-if="dropState === 'refused'" class="mb-2 text-sm font-medium text-danger" data-testid="drop-refused">{{ t('encounter.dropOnlyEnemies') }}</p>
     <GuideHint>{{ t('encounter.hintParty') }}</GuideHint>
     <template #help>
       <div role="group" :aria-label="t('encounter.modeLabel')" class="flex w-full gap-0.5 rounded-full border border-line bg-panel p-0.5 sm:ml-auto sm:w-auto">

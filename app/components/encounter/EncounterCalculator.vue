@@ -4,6 +4,7 @@ import { LIBRARY_LIMITS, type LibraryCreature } from '~~/core/library'
 import type { SystemSummary } from '~/utils/systems'
 import EncounterParty from './EncounterParty.vue'
 import LibraryPanel from './library/LibraryPanel.vue'
+import { dropSide, type EntryRef } from './library/entryRef'
 import { buttonClass } from './library/styles'
 import { numberInputClass, setNumber } from './numberInput'
 import {
@@ -80,6 +81,38 @@ function pickCreature(id: string) {
   const creature = creaturesById.value.get(id)
   if (creature) state.data.value = addFromLibrary(state.data.value, creature)
 }
+const partySection = ref<InstanceType<typeof EncounterParty>>()
+
+// Library entries are added with their button or dropped on the section they belong to
+function addEntry({ kind, id }: EntryRef) {
+  if (kind === 'creature') return pickCreature(id)
+  if (kind === 'character') {
+    const character = library.library.value.characters.find(item => item.id === id)
+    if (character) partySection.value?.addSavedCharacter(character)
+    return
+  }
+  const party = library.library.value.parties.find(item => item.id === id)
+  if (party) partySection.value?.loadParty(party)
+}
+
+const dragged = ref<EntryRef | null>(null)
+const dragKind = computed(() => dragged.value?.kind ?? null)
+const enemiesDrop = computed(() => dragged.value === null ? null : dropSide(dragged.value.kind) === 'enemies' ? 'valid' : 'refused')
+function onDragOver(event: DragEvent, side: 'party' | 'enemies') {
+  if (!dragged.value) return
+  const accepted = dropSide(dragged.value.kind) === side
+  // Cancelling the event is what allows the drop
+  if (accepted) event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = accepted ? 'copy' : 'none'
+}
+function onDrop(event: DragEvent, side: 'party' | 'enemies') {
+  const entry = dragged.value
+  if (!entry) return
+  event.preventDefault()
+  dragged.value = null
+  if (dropSide(entry.kind) === side) addEntry(entry)
+}
+
 const stepUp = (index: number) => { state.data.value = increment(state.data.value, index) }
 const stepDown = (index: number) => { state.data.value = decrement(state.data.value, index) }
 
@@ -151,7 +184,7 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
     </template>
 
     <template #history>
-      <LibraryPanel :key="systemId" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" />
+      <LibraryPanel :key="systemId" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" @add="addEntry" @drag="dragged = $event" />
     </template>
 
     <HowItWorks tool-id="encounterDifficulty">
@@ -162,9 +195,18 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
       </ol>
     </HowItWorks>
 
-    <EncounterParty v-model="state.data.value" :store="library" :max-level="maxLevel" />
+    <EncounterParty ref="partySection" v-model="state.data.value" :store="library" :max-level="maxLevel" :drag-kind="dragKind" @dragover="onDragOver($event, 'party')" @drop="onDrop($event, 'party')" />
 
-    <ToolSection :title="t('encounter.enemies')" :step="2" data-testid="enemies-section">
+    <ToolSection
+      :title="t('encounter.enemies')"
+      :step="2"
+      data-testid="enemies-section"
+      :data-drop="enemiesDrop ?? undefined"
+      :class="enemiesDrop === 'valid' ? 'bg-soft! outline-2 -outline-offset-2 outline-accent outline-dashed' : enemiesDrop === 'refused' ? 'opacity-60 outline-2 -outline-offset-2 outline-danger outline-dashed' : ''"
+      @dragover="onDragOver($event, 'enemies')"
+      @drop="onDrop($event, 'enemies')"
+    >
+      <p v-if="enemiesDrop === 'refused'" class="mb-2 text-sm font-medium text-danger" data-testid="drop-refused">{{ t('encounter.dropOnlyParty') }}</p>
       <template #help>
         <span class="ml-auto text-right text-sm text-muted">{{ t('encounter.enemiesHint') }}</span>
         <HelpTip :label="t('encounter.xpSourceTipLabel')" :text="t('encounter.xpSourceTip')" data-testid="xp-source-help" />
