@@ -54,6 +54,9 @@
     "prep": { "name": "Prep & worldbuilding", "description": "Plan encounters, journeys, shops and improvisation tables." },
     "character": { "name": "Characters", "description": "Creation and progression calculators for players." }
   },
+  "guide": {
+    "label": "Guide"
+  },
   "pins": {
     "pin": "Pin {name}",
     "unpin": "Unpin {name}",
@@ -286,7 +289,6 @@
     "empty": "Roll some dice to see the result here.",
     "history": "Last {max} rolls",
     "historyEmpty": "No rolls yet.",
-    "howTitle": "How dice notation works",
     "howIntro": "NdS+M means: roll N dice with S sides each, then add the modifier M. Press an example to roll it.",
     "howSum": "Roll two six-sided dice and add 3.",
     "howKeep": "Keep highest: roll four six-sided dice and add up the best three.",
@@ -502,7 +504,6 @@
     "moved": "{name} moved to position {position} of {total}",
     "delete": "Delete clock",
     "empty": "No clocks yet. Add a blank one above or start from a quick template.",
-    "howTitle": "How progress clocks work",
     "howIntro": "A clock splits a danger or a goal into {min} to {max} segments, so everyone at the table can see it building up.",
     "howThreat": "Threat: a danger that is getting closer. Fill segments as things get worse; when the clock is full, it happens.",
     "howProject": "Project: a long-term goal. Fill segments as the group makes progress; when the clock is full, it is achieved.",

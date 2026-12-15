@@ -13,7 +13,7 @@ enableAutoUnmount(afterEach)
 describe('PinnedHotbar', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    clearNuxtState(['pinned-tools', 'pinned-tools-stored'])
+    clearNuxtState(['pinned-tools', 'pinned-tools-stored', 'guide-enabled', 'guide-ready'])
   })
 
   async function mount(route: string) {
@@ -134,5 +134,25 @@ describe('PinnedHotbar', () => {
         expect(document.activeElement).toBe(edit.element)
       }
     })
+  })
+
+  it('has a guide switch with switch semantics that turns the guide off and on', async () => {
+    const wrapper = await mount('/dice-roller')
+    const guide = wrapper.get('[data-testid="guide-switch"]')
+    expect(guide.attributes('role')).toBe('switch')
+    expect(guide.attributes('aria-label')).toBe('Guide')
+    expect(guide.attributes('aria-checked')).toBe('true')
+    await guide.trigger('click')
+    expect(guide.attributes('aria-checked')).toBe('false')
+    expect(JSON.parse(window.localStorage.getItem('guide')!).data.enabled).toBe(false)
+    await guide.trigger('click')
+    expect(guide.attributes('aria-checked')).toBe('true')
+  })
+
+  it('shows the guide switch as off for a visitor who turned it off, also with pins', async () => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled: false } }))
+    pin('diceRoller')
+    const wrapper = await mount('/dice-roller')
+    expect(wrapper.get('[data-testid="guide-switch"]').attributes('aria-checked')).toBe('false')
   })
 })

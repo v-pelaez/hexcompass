@@ -54,6 +54,9 @@
     "prep": { "name": "Preparación y mundo", "description": "Prepara encuentros, viajes, tiendas y tablas de improvisación." },
     "character": { "name": "Personajes", "description": "Calculadoras de creación y progresión para jugadores." }
   },
+  "guide": {
+    "label": "Guía"
+  },
   "pins": {
     "pin": "Fijar {name}",
     "unpin": "Desfijar {name}",
@@ -286,7 +289,6 @@
     "empty": "Tira unos dados para ver aquí el resultado.",
     "history": "Últimas {max} tiradas",
     "historyEmpty": "Aún no hay tiradas.",
-    "howTitle": "Cómo funciona la notación de dados",
     "howIntro": "NdS+M significa: tira N dados de S caras y suma el modificador M. Pulsa un ejemplo para tirarlo.",
     "howSum": "Tira dos dados de seis caras y suma 3.",
     "howKeep": "Quedarse con los mayores: tira cuatro dados de seis caras y suma los tres mejores.",
@@ -502,7 +504,6 @@
     "moved": "{name} movido a la posición {position} de {total}",
     "delete": "Eliminar reloj",
     "empty": "Aún no hay relojes. Añade uno vacío arriba o empieza con una plantilla rápida.",
-    "howTitle": "Cómo funcionan los relojes de progreso",
     "howIntro": "Un reloj divide un peligro o un objetivo en entre {min} y {max} segmentos, para que toda la mesa vea cómo avanza.",
     "howThreat": "Amenaza: un peligro que se acerca. Rellena segmentos a medida que las cosas empeoran; cuando el reloj se llena, ocurre.",
     "howProject": "Proyecto: un objetivo a largo plazo. Rellena segmentos a medida que el grupo avanza; cuando el reloj se llena, se consigue.",

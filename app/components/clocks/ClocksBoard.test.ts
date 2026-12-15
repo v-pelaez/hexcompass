@@ -185,7 +185,7 @@ describe('ClocksBoard', () => {
     expect(wrapper.get('[data-testid="completed"]').text()).toBe('Completed')
   })
 
-  it('shows the guide open by default and remembers when it is closed or reopened', async () => {
+  it('shows How it works collapsed by default and remembers when it is expanded or collapsed again', async () => {
     const toggle = async (wrapper: Awaited<ReturnType<typeof mountSuspended>>, open: boolean) => {
       const guide = wrapper.get('[data-testid="how-it-works"]')
       ;(guide.element as HTMLDetailsElement).open = open
@@ -194,14 +194,14 @@ describe('ClocksBoard', () => {
     const isOpen = (wrapper: Awaited<ReturnType<typeof mountSuspended>>) => (wrapper.get('[data-testid="how-it-works"]').element as HTMLDetailsElement).open
 
     const first = await mountSuspended(ClocksBoard)
-    expect(isOpen(first)).toBe(true)
-    await toggle(first, false)
-    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('false')
+    expect(isOpen(first)).toBe(false)
+    await toggle(first, true)
+    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('open')
 
     const second = await mountSuspended(ClocksBoard)
-    expect(isOpen(second)).toBe(false)
-    await toggle(second, true)
-    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('true')
+    expect(isOpen(second)).toBe(true)
+    await toggle(second, false)
+    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('closed')
   })
 
   it.each([

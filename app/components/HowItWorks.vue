@@ -8,15 +8,15 @@ const props = defineProps<{
 
 const { t } = useI18n()
 
-// Open on the server and on a first visit; the saved choice is applied after mount
-const open = ref(true)
+// Collapsed on the server and on a first visit; the saved choice is applied after mount
+const open = ref(false)
 
 onMounted(() => {
   try {
-    if (window.localStorage.getItem(howItWorksKey(props.toolId)) === 'closed') open.value = false
+    if (window.localStorage.getItem(howItWorksKey(props.toolId)) === 'open') open.value = true
   }
   catch {
-    // Storage is blocked: the card stays open
+    // Storage is blocked: the card stays collapsed
   }
 })
 
@@ -37,7 +37,10 @@ function onToggle(event: Event) {
       <span class="flex items-center gap-2">
         <AppIcon name="book-open" :size="18" class="shrink-0 text-accent-ink" />{{ t('help.howItWorks') }}
       </span>
-      <span class="text-right text-xs font-normal text-muted">{{ open ? t('help.howItWorksOpenHint') : t('help.howItWorksClosedHint') }}</span>
+      <span class="flex items-center gap-1.5 text-right text-xs font-normal text-muted">
+        {{ open ? t('help.howItWorksOpenHint') : t('help.howItWorksClosedHint') }}
+        <AppIcon name="chevron-down" :size="16" class="shrink-0 transition-transform motion-reduce:transition-none" :class="open ? 'rotate-180' : ''" />
+      </span>
     </summary>
     <div class="pb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5">
       <slot />
