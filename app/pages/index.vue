@@ -4,7 +4,7 @@ import { catalogueTools, type CategoryFilterValue } from '~/utils/plannedTools'
 
 const { t, locale } = useI18n()
 
-usePageSeo({ titleKey: 'home.title', descriptionKey: 'home.lead' })
+usePageSeo({ titleKey: 'home.metaTitle', descriptionKey: 'home.lead', titleHasBrand: true })
 // nuxt-schema-org emits the WebSite JSON-LD (name and URL from site.config) on every page, including the home page
 
 const kicker = [

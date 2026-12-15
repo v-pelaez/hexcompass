@@ -107,6 +107,7 @@
     "noTools": "Ninguna herramienta coincide con estos filtros.",
     "filter": { "all": "Todas", "players": "Jugadores", "gms": "Directores" },
     "title": "Herramientas para toda la mesa, jugadores y directores de juego.",
+    "metaTitle": "{brand} — Herramientas para tu mesa de rol",
     "lead": "Utilidades pequeñas, rápidas y sin anuncios para juegos de rol de mesa, hechas en abierto y fáciles de ampliar con un archivo JSON.",
     "systems": "Sistemas compatibles",
     "missingSystem": "¿Falta tu sistema? Añádelo con un PR de JSON →"

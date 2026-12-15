@@ -4,6 +4,8 @@ interface PageSeoOptions {
   // i18n keys of the page title and description
   titleKey: string
   descriptionKey: string
+  // The title message already names the brand through {brand}, so no suffix is added (home page)
+  titleHasBrand?: boolean
 }
 
 // Default static OG image, served under the base path
@@ -16,12 +18,15 @@ function absoluteUrl(path: string): string {
 }
 
 // Sets the page's title, description, canonical, hreflang, OG and Twitter tags in one line
-export function usePageSeo({ titleKey, descriptionKey }: PageSeoOptions): void {
+export function usePageSeo({ titleKey, descriptionKey, titleHasBrand = false }: PageSeoOptions): void {
   const { t, locales, defaultLocale } = useI18n()
   const switchLocalePath = useSwitchLocalePath()
   const published = useRuntimeConfig().public.publishedLocales as string[]
   const imageUrl = absoluteUrl(`/${OG_IMAGE_PATH}`)
-  const title = () => t(titleKey)
+  // Built here rather than with a global titleTemplate, which would repeat the brand on the home page
+  const title = () => titleHasBrand
+    ? t(titleKey, { brand: siteConfig.brandName })
+    : `${t(titleKey)} · ${siteConfig.brandName}`
   const description = () => t(descriptionKey)
 
   useSeoMeta({
@@ -38,6 +43,8 @@ export function usePageSeo({ titleKey, descriptionKey }: PageSeoOptions): void {
 
   // hreflang with the short language code and x-default pointing to the default language
   useHead({
+    // Replaces the "%s | site name" template of @nuxtjs/seo: the title above is already complete
+    titleTemplate: '%s',
     link: () => {
       const alternates = locales.value
         .filter((locale) => published.includes(locale.code))
