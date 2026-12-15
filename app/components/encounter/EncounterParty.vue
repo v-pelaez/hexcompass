@@ -96,6 +96,7 @@ function saveCurrent() {
 
 <template>
   <ToolSection :title="t('encounter.party')" :step="1" data-testid="party-section">
+    <GuideHint>{{ t('encounter.hintParty') }}</GuideHint>
     <template #help>
       <div role="group" :aria-label="t('encounter.modeLabel')" class="flex w-full gap-0.5 rounded-full border border-line bg-panel p-0.5 sm:ml-auto sm:w-auto">
         <button v-for="mode in modes" :key="mode.id" type="button" class="min-h-11 flex-1 rounded-full px-4 text-sm" :class="state.partyMode === mode.id ? 'bg-accent font-semibold text-on-accent' : 'text-muted'" :aria-pressed="state.partyMode === mode.id" :data-testid="`party-mode-${mode.id}`" @click="chooseMode(mode.id)">{{ t(mode.label) }}</button>

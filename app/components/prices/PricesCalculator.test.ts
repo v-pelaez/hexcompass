@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import PricesCalculator from './PricesCalculator.vue'
@@ -135,5 +136,29 @@ describe('PricesCalculator: group icons', () => {
     const castle = legend('settlement-size').innerHTML
     expect(castle).not.toBe(legend('scarcity').innerHTML)
     expect(castle).not.toBe(legend('demand').innerHTML)
+  })
+})
+
+describe('PricesCalculator guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountSuspended(PricesCalculator)
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(3)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })

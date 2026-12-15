@@ -81,6 +81,7 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
       </HowItWorks>
 
       <ToolSection :title="t('prices.sections.base')" :step="1">
+        <GuideHint>{{ t('prices.hintBase') }}</GuideHint>
         <div>
           <label for="price-name" class="block text-sm text-muted">{{ t('prices.itemName') }}</label>
           <input id="price-name" v-model="data.name" type="text" autocomplete="off" :class="inputClass" data-testid="name">
@@ -139,6 +140,7 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
         <template #help>
           <HelpTip :label="t('prices.stackingTipLabel')" :text="t('prices.stackingTip')" data-testid="stacking-help" />
         </template>
+        <GuideHint>{{ t('prices.hintModifiers') }}</GuideHint>
         <div class="space-y-4">
           <fieldset v-for="group in fileGroups" :key="group.id" class="space-y-2" :aria-describedby="group.description ? `price-help-${group.id}` : undefined">
             <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon :name="(group.icon as IconName | undefined) ?? 'prices'" :size="18" class="shrink-0 text-accent-ink" />{{ name(group.names) }}</legend>
@@ -166,6 +168,7 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
       </ToolSection>
 
       <ToolSection :title="t('prices.custom.title')" :subtitle="t('prices.custom.help')" :step="3">
+        <GuideHint>{{ t('prices.hintCustom') }}</GuideHint>
         <ul class="space-y-2" data-testid="custom-list">
           <li v-for="(item, index) in data.custom" :key="item.id" class="grid gap-2 rounded-xl border border-line bg-raised p-3 sm:grid-cols-[1fr_7rem_7rem_auto]" data-testid="custom-item">
             <div>
