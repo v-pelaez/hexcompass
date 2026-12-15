@@ -126,6 +126,20 @@ describe('SEO of the generated site', () => {
     for (const icon of expected) expect(existsSync(join(publicDir, icon.file)), icon.file).toBe(true)
   })
 
+  it.each([
+    ['/', `${siteConfig.brandName} — Tools for your tabletop games`],
+    ['/es', `${siteConfig.brandName} — Herramientas para tu mesa de rol`],
+    ['/dice-roller', `Dice roller · ${siteConfig.brandName}`],
+    ['/es/tirador-de-dados', `Lanzador de dados · ${siteConfig.brandName}`],
+    ['/about', `About · ${siteConfig.brandName}`],
+    ['/es/acerca-de', `Acerca de · ${siteConfig.brandName}`],
+  ].filter(([route]) => expectedRoutes.includes(route!)))('%s has the branded title in the tab and social tags', (route, title) => {
+    const page = html(route!)
+    expect(/<title>([^<]*)<\/title>/.exec(page)?.[1]).toBe(title)
+    expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content')).toBe(title)
+    expect(tagAttr(page, /<meta name="twitter:title"[^>]*>/, 'content')).toBe(title)
+  })
+
   it('the home page includes WebSite JSON-LD with the brand name', () => {
     const page = html('/')
     expect(page).toContain('"@type":"WebSite"')
