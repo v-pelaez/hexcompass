@@ -103,7 +103,7 @@ defineExpose({ roll, clear })
 </script>
 
 <template>
-  <section class="mt-3 rounded-xl border border-accent bg-raised p-3" :aria-label="t('dice.threeD.tray')" data-testid="tray-3d">
+  <section class="mb-4 rounded-xl border border-accent bg-raised p-3" :aria-label="t('dice.threeD.tray')" data-testid="tray-3d">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="rounded-full bg-soft px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent-ink">{{ t('dice.threeD.tray') }}</h2>
       <button type="button" class="min-h-11 rounded-lg border border-line bg-panel px-3 text-sm disabled:opacity-50" :disabled="status !== 'ready'" data-testid="clear-tray" @click="clear">{{ t('dice.threeD.clear') }}</button>

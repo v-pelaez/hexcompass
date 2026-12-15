@@ -276,8 +276,10 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
           </div>
         </div>
       </ToolSection>
+    </div>
 
-      <ToolSection :title="t('travel.timeline')" :subtitle="t('travel.timelineHelp')" :step="editable ? 4 : 3">
+    <template #history>
+      <ToolSection :title="t('travel.timeline')" :subtitle="t('travel.timelineHelp')">
         <p v-if="!days.length" class="text-muted" data-testid="timeline-empty">{{ t('travel.timelineEmpty') }}</p>
         <ol v-else class="space-y-2" data-testid="timeline">
           <li v-for="day in days" :key="day.day" class="rounded-xl border border-line bg-raised p-3" data-testid="timeline-day">
@@ -290,6 +292,6 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
           </li>
         </ol>
       </ToolSection>
-    </div>
+    </template>
   </ToolPage>
 </template>

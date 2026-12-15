@@ -84,6 +84,7 @@
     "defaultWhat": "values",
     "systemLabel": "Rules system",
     "result": "Result",
+    "history": "History",
     "attribution": "Attribution"
   },
   "help": {
@@ -172,7 +173,6 @@
     "breakdown": "Breakdown",
     "modifier": "Modifier",
     "noModifiers": "No modifiers applied.",
-    "multipliers": "buy ×{buy} · sell ×{sell}",
     "custom": {
       "group": "Custom",
       "title": "Custom modifiers",

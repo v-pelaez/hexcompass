@@ -84,6 +84,7 @@
     "defaultWhat": "valores",
     "systemLabel": "Sistema de reglas",
     "result": "Resultado",
+    "history": "Historial",
     "attribution": "Atribución"
   },
   "help": {
@@ -172,7 +173,6 @@
     "breakdown": "Desglose",
     "modifier": "Modificador",
     "noModifiers": "Sin modificadores aplicados.",
-    "multipliers": "compra ×{buy} · venta ×{sell}",
     "custom": {
       "group": "Personalizado",
       "title": "Modificadores propios",
