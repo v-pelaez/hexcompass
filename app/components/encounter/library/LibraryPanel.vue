@@ -67,7 +67,7 @@ const partiesFull = computed(() => parties.value.length >= LIBRARY_LIMITS.partie
 
 // Open form of a list: `{}` creates a new entry, `{ id }` edits one
 interface Editing { id?: string }
-function useEntryForm() {
+function useEntryForm(addButton: () => HTMLElement | undefined) {
   const editing = ref<Editing | null>(null)
   const error = ref<string | null>(null)
   // Button that opened the form, to give it the focus back
@@ -80,13 +80,14 @@ function useEntryForm() {
   }
   function close() {
     editing.value = null
-    nextTick(() => opener?.focus())
+    // The add button leaves the page when another tab is shown: the one on screen now takes the focus
+    nextTick(() => (opener?.isConnected ? opener : addButton())?.focus())
   }
   return { editing, error, toggle, close }
 }
-const { editing: characterEditing, error: characterError, toggle: toggleCharacterForm, close: closeCharacterForm } = useEntryForm()
-const { editing: creatureEditing, error: creatureError, toggle: toggleCreatureForm, close: closeCreatureForm } = useEntryForm()
-const { editing: partyEditing, error: partyError, toggle: togglePartyForm, close: closePartyForm } = useEntryForm()
+const { editing: characterEditing, error: characterError, toggle: toggleCharacterForm, close: closeCharacterForm } = useEntryForm(() => addCharacterButton.value)
+const { editing: creatureEditing, error: creatureError, toggle: toggleCreatureForm, close: closeCreatureForm } = useEntryForm(() => addCreatureButton.value)
+const { editing: partyEditing, error: partyError, toggle: togglePartyForm, close: closePartyForm } = useEntryForm(() => addPartyButton.value)
 
 // One search box per tab; the search of a tab is kept while another one is shown
 const characterQuery = ref('')

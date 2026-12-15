@@ -618,9 +618,10 @@
   },
   "encounterLibrary": {
     "counts": {
+      "characters": "{n} personajes | {n} personaje | {n} personajes",
       "creatures": "{n} criaturas | {n} criatura | {n} criaturas",
       "parties": "{n} grupos | {n} grupo | {n} grupos",
-      "list": "{creatures}, {parties}"
+      "list": "{characters}, {creatures}, {parties}"
     },
     "results": {
       "merged": "Importación terminada. Añadido: {added}. Omitido: {skipped}.",

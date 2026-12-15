@@ -278,6 +278,18 @@ describe('LibraryPanel characters', () => {
     expect(stored().characters).toEqual([expect.objectContaining({ name: 'Ana', level: 4, note: 'Wizard' })])
   })
 
+  it('gives the focus to the visible add button after saving following a tab switch', async () => {
+    const wrapper = await mountSuspended(Host, { route: '/', attachTo: document.body })
+    await click(wrapper, 'new-character')
+    await openTab(wrapper, 'parties')
+    await openTab(wrapper, 'characters')
+    await wrapper.get('#lib-saved-char-name').setValue('Bo')
+    await wrapper.get('[data-testid="character-form"]').trigger('submit')
+    await nextTick()
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="new-character"]').element)
+    wrapper.unmount()
+  })
+
   it('saves a character without a note', async () => {
     const wrapper = await mount()
     await click(wrapper, 'new-character')
@@ -343,7 +355,7 @@ describe('LibraryPanel backup', () => {
     const wrapper = await mount()
     await importFile(wrapper, libraryFile({ creatures: [goblin, ogre], parties: [heroes] }))
     expect(wrapper.find('[data-testid="library-confirm"]').exists()).toBe(false)
-    expect(wrapper.get('[data-testid="library-result"]').text()).toBe('Import finished. Added: 1 creature, 1 party. Skipped: 1 creature, 0 parties.')
+    expect(wrapper.get('[data-testid="library-result"]').text()).toBe('Import finished. Added: 0 characters, 1 creature, 1 party. Skipped: 0 characters, 1 creature, 0 parties.')
     expect(names(wrapper, 'creature-entry')).toEqual(['Goblin', 'Ogre'])
     await click(wrapper, 'library-dismiss')
     expect(wrapper.find('[data-testid="library-result"]').exists()).toBe(false)
@@ -374,7 +386,7 @@ describe('LibraryPanel backup', () => {
     await click(wrapper, 'library-confirm-ok')
     await settle()
     expect(stored().creatures).toEqual([ogre])
-    expect(wrapper.get('[data-testid="library-result"]').text()).toBe('Library replaced. It now has: 1 creature, 0 parties.')
+    expect(wrapper.get('[data-testid="library-result"]').text()).toBe('Library replaced. It now has: 0 characters, 1 creature, 0 parties.')
   })
 
   it('deletes everything only after confirmation', async () => {

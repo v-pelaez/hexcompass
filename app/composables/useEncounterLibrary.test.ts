@@ -127,6 +127,17 @@ describe('useEncounterLibrary', () => {
     expect(target.library.value).toEqual(saved)
   })
 
+  it('reports the characters added and skipped in the import message', async () => {
+    const store = useEncounterLibrary(SYSTEM)
+    const characters = [{ id: 'c1', name: 'Ana', level: 3 }, { id: 'c2', name: 'Bo', level: 1 }]
+    const first = await store.importJson(libraryFile({ creatures: [], parties: [], characters }), 'merge')
+    expect(first).toMatchObject({ ok: true, message: 'Import finished. Added: 2 characters, 0 creatures, 0 parties. Skipped: 0 characters, 0 creatures, 0 parties.' })
+    const again = await store.importJson(libraryFile({ creatures: [], parties: [], characters: [characters[0]!] }), 'merge')
+    expect(again).toMatchObject({ ok: true, message: 'Import finished. Added: 0 characters, 0 creatures, 0 parties. Skipped: 1 character, 0 creatures, 0 parties.' })
+    const replaced = await store.importJson(libraryFile({ creatures: [], parties: [], characters }), 'replace')
+    expect(replaced).toMatchObject({ ok: true, message: 'Library replaced. It now has: 2 characters, 0 creatures, 0 parties.' })
+  })
+
   it('merge skips existing ids, adds new ones within limits and counts both', async () => {
     const store = useEncounterLibrary(SYSTEM)
     const local = Array.from({ length: LIBRARY_LIMITS.creatures - 1 }, (_, i) => creature(`id${i}`))
@@ -137,7 +148,7 @@ describe('useEncounterLibrary', () => {
       ok: true,
       added: { creatures: 1, parties: 1, characters: 0 },
       skipped: { creatures: 2, parties: 0, characters: 0 },
-      message: 'Import finished. Added: 1 creature, 1 party. Skipped: 2 creatures, 0 parties.',
+      message: 'Import finished. Added: 0 characters, 1 creature, 1 party. Skipped: 0 characters, 2 creatures, 0 parties.',
     })
     expect(store.library.value.creatures).toHaveLength(LIBRARY_LIMITS.creatures)
     expect(store.library.value.creatures[0]!.name).toBe('Goblin')

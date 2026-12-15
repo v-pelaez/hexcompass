@@ -180,6 +180,7 @@ export function useEncounterLibrary(systemId: string) {
 
   function describeCounts(counts: ListCounts): string {
     return t('encounterLibrary.counts.list', {
+      characters: t('encounterLibrary.counts.characters', counts.characters),
       creatures: t('encounterLibrary.counts.creatures', counts.creatures),
       parties: t('encounterLibrary.counts.parties', counts.parties),
     })
