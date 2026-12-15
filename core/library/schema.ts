@@ -3,6 +3,8 @@ import { z } from 'zod'
 export const LIBRARY_LIMITS = {
   creatures: 200,
   parties: 20,
+  characters: 100,
+  noteLength: 200,
   nameLength: 60,
   crLength: 8,
   maxXp: 10_000_000,
@@ -52,6 +54,14 @@ export const libraryCharacterSchema = z.object({
   level: z.number().int().min(LIBRARY_LIMITS.minLevel).max(LIBRARY_LIMITS.maxLevel),
 })
 
+// A character saved on its own, not tied to any party
+export const savedCharacterSchema = z.object({
+  id: idSchema,
+  name: nameSchema,
+  level: libraryCharacterSchema.shape.level,
+  note: z.string().trim().max(LIBRARY_LIMITS.noteLength).optional(),
+})
+
 export const libraryPartySchema = z.object({
   id: idSchema,
   name: nameSchema,
@@ -61,10 +71,13 @@ export const libraryPartySchema = z.object({
 export const librarySchema = z.object({
   creatures: uniqueIdList(libraryCreatureSchema, LIBRARY_LIMITS.creatures),
   parties: uniqueIdList(libraryPartySchema, LIBRARY_LIMITS.parties),
+  // Libraries saved before characters existed have no list: they load with an empty one
+  characters: uniqueIdList(savedCharacterSchema, LIBRARY_LIMITS.characters).default([]),
 })
 
 export type CreatureMode = (typeof CREATURE_MODES)[number]
 export type LibraryCreature = z.infer<typeof libraryCreatureSchema>
 export type LibraryCharacter = z.infer<typeof libraryCharacterSchema>
+export type SavedCharacter = z.infer<typeof savedCharacterSchema>
 export type LibraryParty = z.infer<typeof libraryPartySchema>
 export type Library = z.infer<typeof librarySchema>

@@ -22,7 +22,9 @@ const mount = (route = '/') => mountSuspended(Host, { route })
 type Wrapper = Awaited<ReturnType<typeof mount>>
 
 const stored = (): Library => JSON.parse(window.localStorage.getItem(KEY)!).data
-const seed = (data: Library) => window.localStorage.setItem(KEY, JSON.stringify({ version: 1, systemId: SYSTEM, data }))
+// Libraries saved before characters existed have no such list
+type OldLibrary = Omit<Library, 'characters'>
+const seed = (data: OldLibrary) => window.localStorage.setItem(KEY, JSON.stringify({ version: 1, systemId: SYSTEM, data }))
 const goblin = { id: 'g', name: 'Goblin', mode: 'cr' as const, cr: '1/4', tags: ['forest'] }
 const ogre = { id: 'o', name: 'Ogre', mode: 'xp' as const, xp: 450, tags: ['cave'] }
 const heroes = { id: 'p', name: 'Heroes', characters: [{ id: 'c1', name: 'Ana', className: 'Wizard', level: 3 }] }
@@ -41,7 +43,7 @@ async function settle() {
   await new Promise(resolve => setTimeout(resolve, 20))
   await flushPromises()
 }
-const libraryFile = (data: Library, systemId = SYSTEM) => JSON.stringify({ version: 1, systemId, data })
+const libraryFile = (data: OldLibrary, systemId = SYSTEM) => JSON.stringify({ version: 1, systemId, data })
 
 describe('LibraryPanel creatures', () => {
   beforeEach(() => window.localStorage.clear())

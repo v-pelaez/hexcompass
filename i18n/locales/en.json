@@ -633,6 +633,8 @@
       "characterLimit": "A party can have up to {max} characters.",
       "invalidCreature": "That creature couldn't be saved. Check its fields.",
       "invalidParty": "That party couldn't be saved. Check its fields.",
+      "savedCharacterLimit": "The library is full: it holds up to {max} characters.",
+      "invalidSavedCharacter": "That character couldn't be saved. Check its fields.",
       "notFound": "That entry is no longer in the library."
     },
     "panel": {
