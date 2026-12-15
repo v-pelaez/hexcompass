@@ -6,6 +6,7 @@ import CharacterForm from './CharacterForm.vue'
 import CreatureForm from './CreatureForm.vue'
 import PartyForm from './PartyForm.vue'
 import { buttonClass, fieldClass, iconButtonClass } from './styles'
+import type { EntryKind, EntryRef } from './entryRef'
 
 const props = defineProps<{
   // Created once by the parent and shared: two instances would overwrite each other's changes
@@ -15,7 +16,28 @@ const props = defineProps<{
   xpByCr: Readonly<Record<string, number>>
 }>()
 
+// What the panel hands to the encounter: an entry to add, or the one being dragged (null when the drag ends)
+const emit = defineEmits<{ add: [entry: EntryRef], drag: [entry: EntryRef | null] }>()
+
 const { t, n } = useI18n()
+const dragging = ref<EntryRef | null>(null)
+function onDragStart(event: DragEvent, entry: EntryRef) {
+  dragging.value = entry
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'copy'
+    // Some browsers do not start a drag without data
+    event.dataTransfer.setData('text/plain', `${entry.kind}:${entry.id}`)
+  }
+  emit('drag', entry)
+}
+function onDragEnd() {
+  dragging.value = null
+  emit('drag', null)
+}
+const isDragging = (kind: EntryKind, id: string) => dragging.value?.kind === kind && dragging.value.id === id
+const rowClass = (kind: EntryKind, id: string) => ['flex items-center gap-2 rounded-lg', isDragging(kind, id) ? 'rotate-1 border border-accent bg-panel shadow-lg' : '']
+const gripClass = 'hidden shrink-0 cursor-grab text-muted [@media(pointer:fine)]:block'
+const addClass = 'flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-line bg-bg px-3 text-sm font-medium hover:bg-panel'
 const characters = computed(() => props.store.library.value.characters)
 const creatures = computed(() => props.store.library.value.creatures)
 const parties = computed(() => props.store.library.value.parties)
@@ -264,12 +286,14 @@ const radioClass = 'size-4 shrink-0 accent-accent'
       <p v-else class="text-sm text-muted" data-testid="no-characters">{{ t('encounterLibrary.panel.noCharacters') }}</p>
       <ul v-if="visibleCharacters.length" :class="listClass">
         <li v-for="character in visibleCharacters" :key="character.id" :class="entryClass" data-testid="character-entry">
-          <div class="flex items-center gap-2">
+          <div :class="rowClass('character', character.id)" :draggable="true" data-testid="character-row" @dragstart="onDragStart($event, { kind: 'character', id: character.id })" @dragend="onDragEnd">
+            <AppIcon name="grip-vertical" :size="18" :class="gripClass" :title="t('encounterLibrary.panel.dragHandle')" data-testid="drag-handle" />
             <AppIcon name="user" :size="18" class="shrink-0 text-accent-ink" />
             <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <div class="font-semibold" data-testid="entry-name">{{ character.name }}</div>
               <div class="text-sm text-muted" data-testid="entry-meta">{{ characterMeta(character) }}</div>
             </div>
+            <button type="button" :class="addClass" :aria-label="t('encounterLibrary.panel.addToParty', { name: character.name })" data-testid="add-character-entry" @click="emit('add', { kind: 'character', id: character.id })"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('encounterLibrary.panel.add') }}</button>
             <button type="button" :class="iconButtonClass" :aria-expanded="characterEditing?.id === character.id" :aria-label="t('encounterLibrary.panel.editNamed', { name: character.name })" data-testid="edit-character" @click="toggleCharacterForm($event, character.id)"><AppIcon name="pencil" :size="18" /></button>
             <button type="button" :class="iconButtonClass" :aria-label="t('encounterLibrary.panel.deleteNamed', { name: character.name })" data-testid="delete-character" @click="removeCharacter(character.id)"><AppIcon name="trash-2" :size="18" /></button>
           </div>
@@ -291,12 +315,14 @@ const radioClass = 'size-4 shrink-0 accent-accent'
       <p v-else class="text-sm text-muted" data-testid="no-parties">{{ t('encounterLibrary.panel.noParties') }}</p>
       <ul v-if="visibleParties.length" :class="listClass">
         <li v-for="party in visibleParties" :key="party.id" :class="entryClass" data-testid="party-entry">
-          <div class="flex items-center gap-2">
+          <div :class="rowClass('party', party.id)" :draggable="true" data-testid="party-row" @dragstart="onDragStart($event, { kind: 'party', id: party.id })" @dragend="onDragEnd">
+            <AppIcon name="grip-vertical" :size="18" :class="gripClass" :title="t('encounterLibrary.panel.dragHandle')" data-testid="drag-handle" />
             <AppIcon name="users" :size="18" class="shrink-0 text-accent-ink" />
             <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <div class="font-semibold" data-testid="entry-name">{{ party.name }}</div>
               <div class="text-sm text-muted" data-testid="entry-meta">{{ partyMeta(party) }}</div>
             </div>
+            <button type="button" :class="addClass" :aria-label="t('encounterLibrary.panel.addToParty', { name: party.name })" data-testid="add-party-entry" @click="emit('add', { kind: 'party', id: party.id })"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('encounterLibrary.panel.add') }}</button>
             <button type="button" :class="iconButtonClass" :aria-expanded="partyEditing?.id === party.id" :aria-label="t('encounterLibrary.panel.editNamed', { name: party.name })" data-testid="edit-party" @click="togglePartyForm($event, party.id)"><AppIcon name="pencil" :size="18" /></button>
             <button type="button" :class="iconButtonClass" :aria-label="t('encounterLibrary.panel.deleteNamed', { name: party.name })" data-testid="delete-party" @click="removeParty(party.id)"><AppIcon name="trash-2" :size="18" /></button>
           </div>
@@ -318,7 +344,8 @@ const radioClass = 'size-4 shrink-0 accent-accent'
       <p v-else class="text-sm text-muted" data-testid="no-creatures">{{ t('encounterLibrary.panel.noCreatures') }}</p>
       <ul v-if="visibleCreatures.length" :class="listClass">
         <li v-for="creature in visibleCreatures" :key="creature.id" :class="entryClass" data-testid="creature-entry">
-          <div class="flex items-center gap-2">
+          <div :class="rowClass('creature', creature.id)" :draggable="true" data-testid="creature-row" @dragstart="onDragStart($event, { kind: 'creature', id: creature.id })" @dragend="onDragEnd">
+            <AppIcon name="grip-vertical" :size="18" :class="gripClass" :title="t('encounterLibrary.panel.dragHandle')" data-testid="drag-handle" />
             <AppIcon name="skull" :size="18" class="shrink-0 text-accent-ink" />
             <div class="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <div class="font-semibold" data-testid="entry-name">{{ creature.name }}</div>
@@ -327,6 +354,7 @@ const radioClass = 'size-4 shrink-0 accent-accent'
                 <li v-for="(tag, index) in creature.tags" :key="index" class="rounded-full bg-soft px-2 text-sm" data-testid="entry-tag">{{ tag }}</li>
               </ul>
             </div>
+            <button type="button" :class="addClass" :aria-label="t('encounterLibrary.panel.addToEnemies', { name: creature.name })" data-testid="add-creature-entry" @click="emit('add', { kind: 'creature', id: creature.id })"><AppIcon name="plus" :size="16" class="shrink-0" />{{ t('encounterLibrary.panel.add') }}</button>
             <button type="button" :class="iconButtonClass" :aria-expanded="creatureEditing?.id === creature.id" :aria-label="t('encounterLibrary.panel.editNamed', { name: creature.name })" data-testid="edit-creature" @click="toggleCreatureForm($event, creature.id)"><AppIcon name="pencil" :size="18" /></button>
             <button type="button" :class="iconButtonClass" :aria-label="t('encounterLibrary.panel.deleteNamed', { name: creature.name })" data-testid="delete-creature" @click="removeCreature(creature.id)"><AppIcon name="trash-2" :size="18" /></button>
           </div>

@@ -488,3 +488,90 @@ describe('EncounterCalculator guide hints', () => {
     expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })
+
+describe('EncounterCalculator library entries', () => {
+  beforeEach(async () => {
+    window.localStorage.clear()
+    await useNuxtApp().$i18n.setLocale('en')
+  })
+  const ana = { id: 'ana', name: 'Ana', level: 5 }
+  const heroes = { id: 'heroes', name: 'Heroes', characters: [{ id: 'h1', level: 3 }, { id: 'h2', level: 4 }] }
+  const mountLibrary = () => {
+    seedLibrary({ characters: [ana], parties: [heroes], creatures })
+    return mountSuspended(EncounterCalculator, { props })
+  }
+  const add = (wrapper: Wrapper, label: string) => wrapper.get(`[aria-label="${label}"]`).trigger('click')
+  const characterNames = (wrapper: Wrapper) => wrapper.findAll('[data-field="character-name"]').map((item: DOMWrapper<Element>) => (item.element as HTMLInputElement).value)
+
+  it('adds a character from the library, switching from blocks to characters and back', async () => {
+    seedState({ party: [{ level: 1, count: 2 }], enemies: [] })
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to party: Ana')
+    expect(stored().partyMode).toBe('individuals')
+    expect(stored().party).toEqual([{ level: 1, count: 2 }])
+    expect(characterNames(wrapper)).toEqual(['', '', 'Ana'])
+    expect(text(wrapper, 'party-notice')).toBe('Ana joined the party.')
+    await click(wrapper, 'party-mode-groups')
+    expect(partyValues(wrapper)).toEqual([['1', '2'], ['5', '1']])
+  })
+
+  it('updates the difficulty after each add', async () => {
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to enemies: Goblin')
+    const before = text(wrapper, 'total-xp')
+    await add(wrapper, 'Add to enemies: Wolf')
+    expect(text(wrapper, 'total-xp')).not.toBe(before)
+    // A party of two is smaller than the default one, which raises the multiplier
+    const multiplier = text(wrapper, 'multiplier')
+    await add(wrapper, 'Add to party: Heroes')
+    expect(text(wrapper, 'multiplier')).not.toBe(multiplier)
+  })
+
+  it('loads the characters of a library party', async () => {
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to party: Heroes')
+    expect(stored().party).toEqual([{ level: 3, count: 1 }, { level: 4, count: 1 }])
+  })
+
+  it('adds a creature to the enemies, bumping the same one', async () => {
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to enemies: Goblin')
+    await add(wrapper, 'Add to enemies: Goblin')
+    expect(rowTexts(wrapper, 'count')).toEqual(['2'])
+  })
+
+  it('marks the valid section and refuses the other while dragging', async () => {
+    const wrapper = await mountLibrary()
+    await wrapper.get('[data-testid="character-row"]').trigger('dragstart')
+    expect(wrapper.get('[data-testid="party-section"]').attributes('data-drop')).toBe('valid')
+    expect(wrapper.get('[data-testid="enemies-section"]').attributes('data-drop')).toBe('refused')
+    expect(text(wrapper, 'drop-refused')).toBe('Characters can only join the party')
+    await wrapper.get('[data-testid="character-row"]').trigger('dragend')
+    expect(wrapper.find('[data-testid="drop-refused"]').exists()).toBe(false)
+
+    await click(wrapper, 'tab-creatures')
+    await wrapper.get('[data-testid="creature-row"]').trigger('dragstart')
+    expect(wrapper.get('[data-testid="enemies-section"]').attributes('data-drop')).toBe('valid')
+    expect(text(wrapper, 'drop-refused')).toBe('Creatures can only join the enemies')
+  })
+
+  it('adds an entry dropped on its section and ignores a drop on the other one', async () => {
+    const wrapper = await mountLibrary()
+    await wrapper.get('[data-testid="character-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="enemies-section"]').trigger('drop')
+    expect(wrapper.findAll('[data-testid="enemy-row"]')).toHaveLength(0)
+    expect(wrapper.find('[data-testid="characters"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="character-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="party-section"]').trigger('drop')
+    expect(stored().characters.at(-1)).toEqual({ name: 'Ana', level: 5 })
+
+    await click(wrapper, 'tab-creatures')
+    await wrapper.get('[data-testid="creature-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="party-section"]').trigger('drop')
+    expect(stored().enemies).toEqual([])
+    await wrapper.get('[data-testid="creature-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="enemies-section"]').trigger('drop')
+    expect(rowTexts(wrapper, 'row-name')).toEqual(['Goblin'])
+  })
+})

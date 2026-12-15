@@ -393,3 +393,28 @@ describe('LibraryPanel backup', () => {
     expect(filled.get('[data-testid="library-result"]').text()).toBe('Library deleted.')
   })
 })
+
+describe('LibraryPanel add and drag', () => {
+  beforeEach(() => window.localStorage.clear())
+
+  it('emits the entry to add from the button of each kind, named for its destination', async () => {
+    seed({ characters: [hero], creatures: [goblin], parties: [heroes] } as OldLibrary)
+    const wrapper = await mount()
+    const panel = wrapper.findComponent(LibraryPanel)
+    await wrapper.get('[aria-label="Add to party: Ana"]').trigger('click')
+    await openTab(wrapper, 'parties')
+    await wrapper.get('[aria-label="Add to party: Heroes"]').trigger('click')
+    await openTab(wrapper, 'creatures')
+    await wrapper.get('[aria-label="Add to enemies: Goblin"]').trigger('click')
+    expect(panel.emitted('add')).toEqual([[{ kind: 'character', id: 'h' }], [{ kind: 'party', id: 'p' }], [{ kind: 'creature', id: 'g' }]])
+  })
+
+  it('reports the entry being dragged until the drag ends', async () => {
+    seed({ characters: [hero], creatures: [], parties: [] } as OldLibrary)
+    const wrapper = await mount()
+    const panel = wrapper.findComponent(LibraryPanel)
+    await wrapper.get('[data-testid="character-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="character-row"]').trigger('dragend')
+    expect(panel.emitted('drag')).toEqual([[{ kind: 'character', id: 'h' }], [null]])
+  })
+})
