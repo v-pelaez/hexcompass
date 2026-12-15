@@ -99,13 +99,13 @@ const selectedIndex = computed(() => Math.max(0, props.options.findIndex(item =>
       </select>
       <AppIcon v-if="asDropdown" name="chevron-down" :size="16" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
     </div>
-    <!-- Always in the DOM so its natural width can be measured; hidden (at its natural width) while the dropdown is shown -->
+    <!-- Always in the DOM so its natural width can be measured; hidden and clamped to the root width (inset-x-0, overflow-hidden) while the dropdown is shown, so it cannot widen the page -->
     <div
       ref="segments"
       role="radiogroup"
       :aria-label="label"
       class="grid auto-cols-fr grid-flow-col gap-1 overflow-hidden rounded-lg border border-line bg-soft p-0.5"
-      :class="asDropdown ? 'invisible absolute left-0 top-0 h-0 w-max border-0 p-0' : ''"
+      :class="asDropdown ? 'invisible absolute inset-x-0 top-0 h-0 border-0 p-0' : ''"
       :aria-hidden="asDropdown ? 'true' : undefined"
       data-testid="choice-segments"
     >

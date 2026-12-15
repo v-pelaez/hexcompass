@@ -48,6 +48,15 @@ describe('ChoiceGroup', () => {
     expect(wrapper.get('[data-testid="choice-segments"]').attributes('aria-hidden')).toBe('true')
   })
 
+  it('clamps the hidden segments to the root width so they cannot widen the page', async () => {
+    viewport(false)
+    const wrapper = await mountSuspended(ChoiceGroup, { props: { ...base, options: four } })
+    const classes = wrapper.get('[data-testid="choice-segments"]').classes()
+    expect(classes).toContain('inset-x-0')
+    expect(classes).toContain('overflow-hidden')
+    expect(classes).not.toContain('w-max')
+  })
+
   it('keeps the segments for more than 3 options on a wide screen', async () => {
     viewport(true)
     const wrapper = await mountSuspended(ChoiceGroup, { props: { ...base, options: four } })
