@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SystemSummary } from '~/utils/systems'
+import { breadcrumbJsonLd } from '~/utils/breadcrumb'
 import { plannedTools } from '~/utils/plannedTools'
 import { siteConfig } from '~~/site.config'
 
@@ -8,7 +9,7 @@ const props = defineProps<{
   // Tool id in plannedTools: the icon and the audience come from there
   toolId: string
   lead: string
-  // i18n key of the audience (tag next to the title and breadcrumb data) ("nav.players" | "nav.gms")
+  // i18n key of the audience (tag next to the title and the visually hidden breadcrumb) ("nav.players" | "nav.gms")
   audienceKey: string
   // System selector (profile tools only) and attribution of the active system
   systems?: readonly SystemSummary[]
@@ -70,15 +71,10 @@ useHead({
   script: [{
     type: 'application/ld+json',
     key: 'breadcrumb',
-    innerHTML: () => JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: t('toolPage.home'), item: siteRoot },
-        { '@type': 'ListItem', position: 2, name: t(props.audienceKey) },
-        { '@type': 'ListItem', position: 3, name: props.title, item: `${siteRoot}${route.path}` },
-      ],
-    }),
+    innerHTML: () => JSON.stringify(breadcrumbJsonLd(
+      { name: t('toolPage.home'), url: siteRoot },
+      { name: props.title, url: `${siteRoot}${route.path}` },
+    )),
   }],
 })
 

@@ -29,17 +29,22 @@ const buttons = ref<HTMLButtonElement[]>([])
 // More than 3 options below 1024 px, or options that would need a second row: a dropdown instead
 const asDropdown = computed(() => (props.options.length > MAX_NARROW_SEGMENTS && !wide.value) || overflowing.value)
 
-function measure() {
+// In dropdown mode the root is only as wide as the select, so comparing against it can never say that
+// there is room again. Each measurement therefore starts by showing the segments (the DOM is patched
+// in nextTick, before the browser paints) and only then decides whether they fit.
+async function measure() {
+  if (!segments.value || !root.value) return
+  overflowing.value = false
+  await nextTick()
   const el = segments.value
   const box = root.value
   if (!el || !box) return
-  // The segments stay rendered (hidden) in dropdown mode, so this keeps working after the switch
   overflowing.value = el.scrollWidth > box.clientWidth + 1
 }
 
 let query: MediaQueryList | undefined
 let observer: ResizeObserver | undefined
-const onQuery = () => { wide.value = query?.matches ?? true }
+const onQuery = () => { wide.value = query?.matches ?? true; measure() }
 
 onMounted(() => {
   if (typeof window.matchMedia === 'function') {
@@ -51,9 +56,12 @@ onMounted(() => {
     observer = new ResizeObserver(measure)
     observer.observe(root.value)
   }
+  // A container that sizes to its content does not resize when the window does, so listen to the window too
+  window.addEventListener('resize', measure)
   measure()
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', measure)
   query?.removeEventListener('change', onQuery)
   observer?.disconnect()
 })
@@ -91,13 +99,13 @@ const selectedIndex = computed(() => Math.max(0, props.options.findIndex(item =>
       </select>
       <AppIcon v-if="asDropdown" name="chevron-down" :size="16" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
     </div>
-    <!-- Always in the DOM so its natural width can be measured; hidden while the dropdown is shown -->
+    <!-- Always in the DOM so its natural width can be measured; hidden (at its natural width) while the dropdown is shown -->
     <div
       ref="segments"
       role="radiogroup"
       :aria-label="label"
       class="grid auto-cols-fr grid-flow-col gap-1 overflow-hidden rounded-lg border border-line bg-soft p-0.5"
-      :class="asDropdown ? 'invisible absolute inset-x-0 top-0 h-0 border-0 p-0' : ''"
+      :class="asDropdown ? 'invisible absolute left-0 top-0 h-0 w-max border-0 p-0' : ''"
       :aria-hidden="asDropdown ? 'true' : undefined"
       data-testid="choice-segments"
     >

@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import ChoiceGroup from './ChoiceGroup.vue'
@@ -52,5 +53,28 @@ describe('ChoiceGroup', () => {
     const wrapper = await mountSuspended(ChoiceGroup, { props: { ...base, options: four } })
     expect(wrapper.find('select').exists()).toBe(false)
     expect(wrapper.findAll('[role="radio"]')).toHaveLength(4)
+  })
+
+  it('returns to segments when the container has room again after overflowing', async () => {
+    viewport(true)
+    let available = 200
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(300)
+    const client = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => available)
+    try {
+      const wrapper = await mountSuspended(ChoiceGroup, { props: { ...base, options: three } })
+      await nextTick()
+      await nextTick()
+      expect(wrapper.attributes('data-mode')).toBe('dropdown')
+      available = 400
+      window.dispatchEvent(new Event('resize'))
+      await nextTick()
+      await nextTick()
+      expect(wrapper.attributes('data-mode')).toBe('segments')
+      expect(wrapper.find('select').exists()).toBe(false)
+    }
+    finally {
+      scroll.mockRestore()
+      client.mockRestore()
+    }
   })
 })
