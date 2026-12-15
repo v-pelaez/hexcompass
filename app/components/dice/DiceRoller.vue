@@ -21,27 +21,6 @@ const examples = [
   { key: 'howPercentile', notation: 'd%' },
 ] as const
 
-// The guide starts open; storage is read after mount so server and client render the same HTML
-const HOW_KEY = 'how-it-works:diceRoller'
-const howOpen = ref(true)
-onMounted(() => {
-  try {
-    howOpen.value = window.localStorage.getItem(HOW_KEY) !== 'false'
-  }
-  catch {
-    // Storage can be blocked: the guide just stays open
-  }
-})
-function saveHowOpen(event: Event) {
-  howOpen.value = (event.target as HTMLDetailsElement).open
-  try {
-    window.localStorage.setItem(HOW_KEY, String(howOpen.value))
-  }
-  catch {
-    // Storage can be blocked: the choice lasts only for this visit
-  }
-}
-
 const input = ref('')
 const error = ref<DiceError | null>(null)
 const quickDice = [4, 6, 8, 10, 12, 20, 100] as const
@@ -248,8 +227,8 @@ defineExpose({ input, rollText })
       <p id="dice-3d-hint" class="min-w-48 flex-1 text-xs text-muted">{{ t(threeD ? 'dice.threeD.onHint' : 'dice.threeD.offHint') }}</p>
     </div>
 
-    <div class="mb-4">
-      <h2 class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="zap" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.quick') }}</h2>
+    <ToolSection :title="t('dice.quick')" :step="1" class="mb-4" data-testid="quick-section">
+      <GuideHint>{{ t('dice.hintQuick') }}</GuideHint>
       <p id="dice-quick-hint" class="mb-2 text-sm text-muted">{{ t('dice.quickHint') }}</p>
       <div class="flex flex-wrap gap-2" role="group" :aria-label="t('dice.quick')" aria-describedby="dice-quick-hint">
         <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :data-testid="`quick-d${sides}`" @click="addQuick(sides)">
@@ -260,8 +239,10 @@ defineExpose({ input, rollText })
       </div>
       <!-- Pressing a quick button moves no focus, so the new formula is announced -->
       <p class="sr-only" role="status" data-testid="formula-status">{{ formulaStatus }}</p>
-    </div>
+    </ToolSection>
 
+    <ToolSection :title="t('dice.formulaTitle')" :step="2" data-testid="formula-section">
+    <GuideHint>{{ t('dice.hintFormula') }}</GuideHint>
     <form class="space-y-2" novalidate @submit.prevent="submit">
       <label for="dice-notation" class="block text-sm text-muted">{{ t('dice.notation') }}</label>
       <div class="flex gap-2">
@@ -285,17 +266,17 @@ defineExpose({ input, rollText })
       <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ errorMessage }}</p>
       <p v-else id="dice-help" class="text-sm text-muted">{{ t('dice.help', { maxDice: 100, maxSides: 1000 }) }}</p>
     </form>
+    </ToolSection>
 
-    <details class="mt-4 rounded-xl border border-line bg-soft p-3" :open="howOpen" data-testid="how-it-works" @toggle="saveHowOpen">
-      <summary class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><AppIcon name="book-open" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.howTitle') }}</summary>
-      <p class="mt-2 text-sm">{{ t('dice.howIntro') }}</p>
+    <HowItWorks tool-id="diceRoller" class="mt-4" data-testid="how-it-works">
+      <p>{{ t('dice.howIntro') }}</p>
       <ul class="mt-2 space-y-2 text-sm">
         <li v-for="example in examples" :key="example.notation" class="flex items-center gap-3">
           <button type="button" class="min-h-11 min-w-24 shrink-0 rounded-full border border-line bg-raised px-3 font-mono hover:bg-panel disabled:opacity-50" :disabled="rolling" data-testid="example" @click="rollExample(example.notation)">{{ example.notation }}</button>
           <span>{{ t(`dice.${example.key}`) }}</span>
         </li>
       </ul>
-    </details>
+    </HowItWorks>
 
     <div role="status">
       <p v-if="fallback" class="mt-4 flex items-start gap-2 rounded-lg border border-line bg-soft p-3 text-sm" data-testid="fallback-note">

@@ -185,7 +185,7 @@ describe('ClocksBoard', () => {
     expect(wrapper.get('[data-testid="completed"]').text()).toBe('Completed')
   })
 
-  it('shows the guide open by default and remembers when it is closed or reopened', async () => {
+  it('shows How it works collapsed by default and remembers when it is expanded or collapsed again', async () => {
     const toggle = async (wrapper: Awaited<ReturnType<typeof mountSuspended>>, open: boolean) => {
       const guide = wrapper.get('[data-testid="how-it-works"]')
       ;(guide.element as HTMLDetailsElement).open = open
@@ -194,14 +194,14 @@ describe('ClocksBoard', () => {
     const isOpen = (wrapper: Awaited<ReturnType<typeof mountSuspended>>) => (wrapper.get('[data-testid="how-it-works"]').element as HTMLDetailsElement).open
 
     const first = await mountSuspended(ClocksBoard)
-    expect(isOpen(first)).toBe(true)
-    await toggle(first, false)
-    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('false')
+    expect(isOpen(first)).toBe(false)
+    await toggle(first, true)
+    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('open')
 
     const second = await mountSuspended(ClocksBoard)
-    expect(isOpen(second)).toBe(false)
-    await toggle(second, true)
-    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('true')
+    expect(isOpen(second)).toBe(true)
+    await toggle(second, false)
+    expect(window.localStorage.getItem('how-it-works:progressClocks')).toBe('closed')
   })
 
   it.each([
@@ -252,5 +252,31 @@ describe('clocksStateSchema', () => {
 
   it('truncates an over-long note instead of rejecting the state', () => {
     expect(parse({ note: 'a'.repeat(200) }).data?.clocks[0]?.note).toBe('a'.repeat(120))
+  })
+})
+
+describe('ClocksBoard guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountSuspended(ClocksBoard)
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(1)
+    await wrapper.get('[data-testid="add-6"]').trigger('click')
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })

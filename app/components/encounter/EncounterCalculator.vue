@@ -163,6 +163,7 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
         <span class="ml-auto text-right text-sm text-muted">{{ t('encounter.enemiesHint') }}</span>
         <HelpTip :label="t('encounter.xpSourceTipLabel')" :text="t('encounter.xpSourceTip')" data-testid="xp-source-help" />
       </template>
+      <GuideHint>{{ t('encounter.hintEnemies') }}</GuideHint>
       <div class="mb-3 flex flex-wrap items-end gap-2">
         <SearchSelect
           v-if="creatures.length"

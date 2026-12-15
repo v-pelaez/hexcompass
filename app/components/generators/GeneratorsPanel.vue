@@ -174,7 +174,8 @@ defineExpose({ roll, rollSingle })
       <p class="mt-2 text-muted">{{ t('generators.howTags') }}</p>
     </HowItWorks>
 
-    <ToolSection :title="t('generators.choose')" icon="generators">
+    <ToolSection :title="t('generators.choose')" :step="1" data-testid="choose-section">
+      <GuideHint>{{ t('generators.hintChoose') }}</GuideHint>
       <div role="tablist" :aria-label="t('generators.modeLabel')" class="mb-4 flex gap-1 rounded-xl border border-line bg-panel p-1" data-testid="modes">
         <button
           v-for="item in modes"
@@ -233,7 +234,8 @@ defineExpose({ roll, rollSingle })
       </div>
     </ToolSection>
 
-    <ToolSection v-if="allTags.length" :title="t('generators.tags')" :subtitle="t('generators.tagsHelp')" icon="tags">
+    <ToolSection v-if="allTags.length" :title="t('generators.tags')" :subtitle="t('generators.tagsHelp')" :step="2" data-testid="tags-section">
+      <GuideHint>{{ t('generators.hintTags') }}</GuideHint>
       <fieldset>
         <legend class="sr-only">{{ t('generators.tags') }}</legend>
         <div class="flex flex-wrap gap-2">

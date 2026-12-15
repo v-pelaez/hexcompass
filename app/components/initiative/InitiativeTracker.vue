@@ -87,6 +87,7 @@ const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 roun
 
     <div>
       <ToolSection :title="t('initiative.addTitle')" :subtitle="t('initiative.addHelp')" :step="1" data-testid="add-section">
+        <GuideHint>{{ t('initiative.hintAdd') }}</GuideHint>
         <form class="space-y-4" novalidate @submit.prevent="add">
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
@@ -136,6 +137,7 @@ const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 roun
       </ToolSection>
 
       <ToolSection :title="t('initiative.orderTitle')" :subtitle="t('initiative.orderHelp')" :step="2" data-testid="order-section">
+        <GuideHint>{{ t('initiative.hintOrder') }}</GuideHint>
         <p v-if="ordered.length === 0" class="text-muted" data-testid="empty">{{ t('initiative.empty') }}</p>
         <ol v-else class="space-y-3" :aria-label="t('initiative.order')" data-testid="order">
           <InitiativeRow

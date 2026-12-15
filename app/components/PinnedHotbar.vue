@@ -6,6 +6,7 @@ import { toolForPath } from '~/utils/toolRoute'
 const { t, locale } = useI18n()
 const route = useRoute()
 const pins = usePinnedTools()
+const guide = useGuide()
 
 // The tool of the page, known at prerender time; the pins are empty until mounted
 const current = computed(() => toolForPath(route.path))
@@ -190,6 +191,22 @@ function onDrop(index: number) {
           <span class="sm:hidden">{{ t('pins.pinShort') }}</span>
           <span class="hidden sm:inline">{{ t('pins.pinThis') }}</span>
         </template>
+      </button>
+      <button
+        type="button"
+        role="switch"
+        :aria-checked="guide.active.value"
+        :aria-label="t('guide.label')"
+        class="my-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-line bg-raised px-2.5 text-[0.8125rem] hover:border-accent"
+        :class="items.length > 0 ? '' : 'ml-auto'"
+        data-testid="guide-switch"
+        @click="guide.toggle"
+      >
+        <AppIcon name="compass" :size="16" class="shrink-0 text-accent-ink" />
+        <span class="hidden min-[752px]:inline">{{ t('guide.label') }}</span>
+        <span class="relative h-5 w-[34px] shrink-0 rounded-full" :class="guide.active.value ? 'bg-accent' : 'bg-line'" aria-hidden="true">
+          <span class="absolute top-0.5 size-4 rounded-full transition-[left] motion-reduce:transition-none" :class="guide.active.value ? 'left-4 bg-on-accent' : 'left-0.5 bg-white'" />
+        </span>
       </button>
     </div>
     <p role="status" class="mx-auto max-w-6xl px-4 text-sm text-danger" :class="limitReached ? 'pb-2' : ''" data-testid="pin-limit">

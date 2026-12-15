@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import GeneratorsPanel from './GeneratorsPanel.vue'
@@ -112,10 +113,10 @@ describe('GeneratorsPanel', () => {
     expect(wrapper.get('[data-testid="single-value"]').text()).not.toBe('')
   })
 
-  it('the help panel is open by default and explains the three steps', async () => {
+  it('the help panel is collapsed by default and explains the three steps', async () => {
     const wrapper = await mountPanel()
     const help = wrapper.get('[data-testid="how-it-works"]')
-    expect(help.attributes('open')).toBeDefined()
+    expect(help.attributes('open')).toBeUndefined()
     expect(help.findAll('li')).toHaveLength(3)
   })
 
@@ -168,5 +169,29 @@ describe('GeneratorsPanel', () => {
     await wrapper.get('[data-testid="category"]').setValue('tavern')
     await wrapper.get('[data-testid="tab-list"]').trigger('click')
     expect(wrapper.findAll('[data-testid="list"] option')).toHaveLength(generators.length)
+  })
+})
+
+describe('GeneratorsPanel guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountPanel()
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.find('[data-testid="choose-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })
