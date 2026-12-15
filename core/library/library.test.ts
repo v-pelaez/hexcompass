@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   emptyLibrary,
+  filterCharacters,
   filterCreatures,
   LIBRARY_LIMITS,
   libraryCreatureSchema,
@@ -10,13 +11,16 @@ import {
   partyToRows,
   replaceLibrary,
   rowsToCharacters,
+  savedCharacterSchema,
   type Library,
   type LibraryCreature,
   type LibraryParty,
+  type SavedCharacter,
 } from './index.ts'
 
 const creature = (id: string, extra: Partial<LibraryCreature> = {}): LibraryCreature => ({ id, name: `Creature ${id}`, mode: 'cr', cr: '1', tags: [], ...extra })
 const party = (id: string, levels: number[] = [1]): LibraryParty => ({ id, name: `Party ${id}`, characters: levels.map((level, i) => ({ id: `${id}-${i}`, level })) })
+const hero = (id: string, extra: Partial<SavedCharacter> = {}): SavedCharacter => ({ id, name: `Hero ${id}`, level: 3, ...extra })
 const many = <T>(length: number, make: (id: string) => T, prefix = 'i') => Array.from({ length }, (_, i) => make(`${prefix}${i}`))
 const library = (extra: Partial<Library> = {}): Library => ({ ...emptyLibrary(), ...extra })
 const ids = () => {
@@ -89,41 +93,75 @@ describe('library schema', () => {
 
   it('accepts an empty library and full lists', () => {
     expect(valid(emptyLibrary())).toBe(true)
-    expect(valid({ creatures: many(LIBRARY_LIMITS.creatures, creature), parties: many(LIBRARY_LIMITS.parties, party) })).toBe(true)
+    expect(valid({ creatures: many(LIBRARY_LIMITS.creatures, creature), parties: many(LIBRARY_LIMITS.parties, party), characters: many(LIBRARY_LIMITS.characters, hero) })).toBe(true)
   })
 
   it('rejects over-limit lists', () => {
     expect(valid(library({ creatures: many(201, creature) }))).toBe(false)
     expect(valid(library({ parties: many(21, party) }))).toBe(false)
+    expect(valid(library({ characters: many(LIBRARY_LIMITS.characters + 1, hero) }))).toBe(false)
   })
 
   it('rejects duplicate ids within a list, but not across lists', () => {
     expect(valid(library({ creatures: [creature('a'), creature('a')] }))).toBe(false)
     expect(valid(library({ parties: [party('a'), party('a')] }))).toBe(false)
-    expect(valid({ creatures: [creature('a')], parties: [party('a')] })).toBe(true)
+    expect(valid(library({ characters: [hero('a'), hero('a')] }))).toBe(false)
+    expect(valid(library({ creatures: [creature('a')], parties: [party('a')], characters: [hero('a')] }))).toBe(true)
+  })
+
+  it('reads a library from before characters as having none', () => {
+    const result = librarySchema.safeParse({ creatures: [creature('a')], parties: [] })
+    expect(result.success && result.data.characters).toEqual([])
+  })
+})
+
+describe('saved character schema', () => {
+  const valid = (extra: Record<string, unknown>) => savedCharacterSchema.safeParse({ ...hero('a'), ...extra }).success
+
+  it('checks name, level and note', () => {
+    expect(valid({})).toBe(true)
+    expect(valid({ note: text(LIBRARY_LIMITS.noteLength) })).toBe(true)
+    expect(valid({ note: text(LIBRARY_LIMITS.noteLength + 1) })).toBe(false)
+    expect(valid({ name: '   ' })).toBe(false)
+    expect(valid({ name: text(LIBRARY_LIMITS.nameLength + 1) })).toBe(false)
+    expect(valid({ level: 0 })).toBe(false)
+    expect(valid({ level: 31 })).toBe(false)
+    expect(valid({ level: 2.5 })).toBe(false)
+  })
+})
+
+describe('filterCharacters', () => {
+  const list = [hero('a', { name: 'Árbol', note: 'Druid' }), hero('b', { name: 'Borin' })]
+
+  it('matches name or note ignoring case and accents; blank matches all', () => {
+    expect(filterCharacters(list, 'arbol').map((c) => c.id)).toEqual(['a'])
+    expect(filterCharacters(list, 'DRUID').map((c) => c.id)).toEqual(['a'])
+    expect(filterCharacters(list, ' ')).toEqual(list)
+    expect(filterCharacters(list, 'zzz')).toEqual([])
   })
 })
 
 describe('mergeLibrary', () => {
   it('keeps the local item on an id clash and adds the new ones', () => {
-    const current = { creatures: [creature('a', { name: 'Local' })], parties: [party('p', [3])] }
-    const incoming = { creatures: [creature('a', { name: 'Remote' }), creature('b')], parties: [party('p', [9]), party('q')] }
+    const current = library({ creatures: [creature('a', { name: 'Local' })], parties: [party('p', [3])], characters: [hero('h', { name: 'Local' })] })
+    const incoming = library({ creatures: [creature('a', { name: 'Remote' }), creature('b')], parties: [party('p', [9]), party('q')], characters: [hero('h'), hero('i')] })
     const result = mergeLibrary(current, incoming)
     expect(result.library.creatures.map((c) => c.name)).toEqual(['Local', 'Creature b'])
     expect(result.library.parties).toEqual([party('p', [3]), party('q')])
-    expect(result.added).toEqual({ creatures: 1, parties: 1 })
-    expect(result.skipped).toEqual({ creatures: 1, parties: 1 })
+    expect(result.library.characters.map((c) => c.name)).toEqual(['Local', 'Hero i'])
+    expect(result.added).toEqual({ creatures: 1, parties: 1, characters: 1 })
+    expect(result.skipped).toEqual({ creatures: 1, parties: 1, characters: 1 })
   })
 
   it('adds only up to the limits and counts the rest as skipped', () => {
-    const current = { creatures: many(198, creature), parties: many(20, party) }
-    const incoming = { creatures: [creature('i0'), ...many(5, creature, 'n')], parties: many(2, party, 'n') }
+    const current = library({ creatures: many(198, creature), parties: many(20, party), characters: many(LIBRARY_LIMITS.characters, hero) })
+    const incoming = library({ creatures: [creature('i0'), ...many(5, creature, 'n')], parties: many(2, party, 'n'), characters: many(2, hero, 'n') })
     const result = mergeLibrary(current, incoming)
     expect(result.library.creatures).toHaveLength(200)
     expect(result.library.creatures.slice(198).map((c) => c.id)).toEqual(['n0', 'n1'])
     expect(result.library.parties).toHaveLength(20)
-    expect(result.added).toEqual({ creatures: 2, parties: 0 })
-    expect(result.skipped).toEqual({ creatures: 4, parties: 2 })
+    expect(result.added).toEqual({ creatures: 2, parties: 0, characters: 0 })
+    expect(result.skipped).toEqual({ creatures: 4, parties: 2, characters: 2 })
   })
 
   it('adds a repeated incoming id only once', () => {
@@ -144,16 +182,17 @@ describe('mergeLibrary', () => {
 
 describe('emptyLibrary and replaceLibrary', () => {
   it('returns a new empty library each time', () => {
-    expect(emptyLibrary()).toEqual({ creatures: [], parties: [] })
+    expect(emptyLibrary()).toEqual({ creatures: [], parties: [], characters: [] })
     expect(emptyLibrary().creatures).not.toBe(emptyLibrary().creatures)
   })
 
   it('returns the incoming content in new lists', () => {
-    const incoming = library({ creatures: [creature('a')], parties: [party('p')] })
+    const incoming = library({ creatures: [creature('a')], parties: [party('p')], characters: [hero('h')] })
     const result = replaceLibrary(incoming)
     expect(result).toEqual(incoming)
     expect(result.creatures).not.toBe(incoming.creatures)
     expect(result.parties).not.toBe(incoming.parties)
+    expect(result.characters).not.toBe(incoming.characters)
   })
 })
 

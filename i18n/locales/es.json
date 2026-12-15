@@ -633,6 +633,8 @@
       "characterLimit": "Un grupo puede tener hasta {max} personajes.",
       "invalidCreature": "No se pudo guardar esa criatura. Revisa sus campos.",
       "invalidParty": "No se pudo guardar ese grupo. Revisa sus campos.",
+      "savedCharacterLimit": "La biblioteca está llena: admite hasta {max} personajes.",
+      "invalidSavedCharacter": "No se pudo guardar ese personaje. Revisa sus campos.",
       "notFound": "Esa entrada ya no está en la biblioteca."
     },
     "panel": {
