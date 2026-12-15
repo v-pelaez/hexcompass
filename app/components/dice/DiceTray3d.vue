@@ -103,13 +103,16 @@ defineExpose({ roll, clear })
 </script>
 
 <template>
-  <section class="mb-4 rounded-xl border border-accent bg-raised p-3" :aria-label="t('dice.threeD.tray')" data-testid="tray-3d">
+  <section class="rounded-xl border border-accent bg-raised p-3" :aria-label="t('dice.threeD.tray')" data-testid="tray-3d">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="rounded-full bg-soft px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-accent-ink">{{ t('dice.threeD.tray') }}</h2>
-      <button type="button" class="min-h-11 rounded-lg border border-line bg-panel px-3 text-sm disabled:opacity-50" :disabled="status !== 'ready'" data-testid="clear-tray" @click="clear">{{ t('dice.threeD.clear') }}</button>
+      <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <slot name="tools" />
+        <button type="button" class="min-h-11 rounded-lg border border-line bg-panel px-3 text-sm disabled:opacity-50" :disabled="status !== 'ready'" data-testid="clear-tray" @click="clear">{{ t('dice.threeD.clear') }}</button>
+      </div>
     </div>
     <!-- The dice are decoration for screen readers: the result card announces the same values -->
-    <div ref="container" class="tray mt-2 h-64 overflow-hidden rounded-lg" aria-hidden="true" />
+    <div ref="container" class="tray mt-2 h-[220px] overflow-hidden rounded-lg" aria-hidden="true" />
     <p class="min-h-5 text-sm text-muted" data-testid="tray-status">
       <template v-if="status === 'loading'">{{ t('dice.threeD.loading') }}</template>
       <template v-else-if="status === 'rolling'">{{ t('dice.threeD.rolling') }}</template>

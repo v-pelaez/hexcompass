@@ -2,6 +2,7 @@
 import { addDie, formatNotation, parseNotation, roll, rollWithValues, supports3d, MAX_DICE_3D, type DiceError, type DiceNotation, type Fallback3dReason, type RollResult } from '~~/core/dice'
 import { TrayError, type TrayFailure } from './diceBoxEngine'
 import { defaultDiceState, diceStateSchema, HISTORY_LIMIT, type HistoryEntry } from './diceState'
+import Dice3dSwitch from './Dice3dSwitch.vue'
 import DiceTray3d from './DiceTray3d.vue'
 import DieSilhouette from './DieSilhouette.vue'
 
@@ -67,7 +68,10 @@ onBeforeUnmount(() => {
   unmounted = true
 })
 
-function toggle3d() {
+// The switch moves between the tray header and the formula row, so it is a new element afterwards
+const switchEl = useTemplateRef('switchEl')
+async function toggle3d() {
+  const hadFocus = document.activeElement?.getAttribute('role') === 'switch'
   threeD.value = !threeD.value
   fallback.value = null
   if (threeD.value) refreshEnvironment()
@@ -78,6 +82,9 @@ function toggle3d() {
   catch {
     // Storage can be blocked: the choice lasts only for this visit
   }
+  if (!hadFocus) return
+  await nextTick()
+  switchEl.value?.focus()
 }
 
 const latest = computed<HistoryEntry | undefined>(() => state.data.value.history[0] as HistoryEntry | undefined)
@@ -160,6 +167,18 @@ function addQuick(sides: number) {
   if (result.ok) fill(result.text)
   else error.value = result.error
 }
+// Adding the class again restarts its animation, so every press is seen
+function replay(element: Element, name: string) {
+  element.classList.remove(name)
+  // Reading a layout value makes the browser apply the removal first
+  void (element as HTMLElement).offsetWidth
+  element.classList.add(name)
+}
+// A quick button moves no focus and rolls nothing, so it shows that the press reached the formula
+function pressFeedback(event: Event) {
+  if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) replay(event.currentTarget as Element, 'quick-pop')
+  replay(notationEl.value!, 'formula-flash')
+}
 const formulaStatus = computed(() => (input.value ? t('dice.formulaNow', { formula: input.value }) : ''))
 const notationEl = useTemplateRef('notationEl')
 function clearInput() {
@@ -168,6 +187,12 @@ function clearInput() {
 }
 
 const buttonClass = 'flex gap-2 min-h-11 items-center justify-center rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel disabled:opacity-50'
+// Icon over label, so that every quick button fits on one row from tablet width up
+const quickClass = 'flex min-h-13 min-w-11 flex-col items-center justify-center gap-0.5 rounded-lg border border-line bg-raised px-1 py-1 text-xs font-medium hover:bg-panel sm:flex-1'
+const rollModes = [
+  { id: 'advantage', notation: '2d20kh1', short: 'advantageShort', icon: 'chevrons-up' },
+  { id: 'disadvantage', notation: '2d20kl1', short: 'disadvantageShort', icon: 'chevrons-down' },
+] as const
 
 defineExpose({ input, rollText })
 </script>
@@ -186,7 +211,11 @@ defineExpose({ input, rollText })
     @dismiss-import-error="state.dismissImportError"
   >
     <template v-if="showTray" #stage>
-      <DiceTray3d ref="tray" />
+      <DiceTray3d ref="tray">
+        <template #tools>
+          <Dice3dSwitch ref="switchEl" :checked="threeD" @toggle="toggle3d" />
+        </template>
+      </DiceTray3d>
     </template>
 
     <template #result>
@@ -209,64 +238,54 @@ defineExpose({ input, rollText })
       </section>
     </template>
 
-    <div class="mb-4 flex flex-wrap items-center gap-x-3 rounded-xl border border-line bg-raised p-3">
-      <button
-        type="button"
-        role="switch"
-        :aria-checked="threeD"
-        aria-describedby="dice-3d-hint"
-        class="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 text-sm font-semibold"
-        data-testid="switch-3d"
-        @click="toggle3d"
-      >
-        <AppIcon name="box" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.threeD.toggle') }}
-        <span class="relative h-[26px] w-[46px] rounded-full border" :class="threeD ? 'border-accent bg-accent' : 'border-line bg-panel'" aria-hidden="true">
-          <span class="absolute left-0.5 top-0.5 size-5 rounded-full transition-transform motion-reduce:transition-none" :class="threeD ? 'translate-x-5 bg-on-accent' : 'bg-muted'" />
-        </span>
-      </button>
-      <p id="dice-3d-hint" class="min-w-48 flex-1 text-xs text-muted">{{ t(threeD ? 'dice.threeD.onHint' : 'dice.threeD.offHint') }}</p>
-    </div>
+    <section aria-labelledby="dice-roll-title" data-testid="roll-card">
+      <h2 id="dice-roll-title" class="mb-2 text-base font-semibold">{{ t('dice.rollCard') }}</h2>
 
-    <ToolSection :title="t('dice.quick')" :step="1" class="mb-4" data-testid="quick-section">
-      <GuideHint>{{ t('dice.hintQuick') }}</GuideHint>
-      <p id="dice-quick-hint" class="mb-2 text-sm text-muted">{{ t('dice.quickHint') }}</p>
-      <div class="flex flex-wrap gap-2" role="group" :aria-label="t('dice.quick')" aria-describedby="dice-quick-hint">
-        <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :data-testid="`quick-d${sides}`" @click="addQuick(sides)">
-          <DieSilhouette :sides="sides" class="size-5 shrink-0" shape-class="fill-none stroke-current stroke-[4]" detail-class="stroke-current stroke-2" />{{ `d${sides}` }}
-        </button>
-        <button type="button" :class="buttonClass" data-testid="advantage" @click="fill('2d20kh1')">{{ t('dice.advantage') }}</button>
-        <button type="button" :class="buttonClass" data-testid="disadvantage" @click="fill('2d20kl1')">{{ t('dice.disadvantage') }}</button>
+      <div data-testid="formula-section">
+        <GuideHint>{{ t('dice.hintFormula') }}</GuideHint>
+        <form class="space-y-2" novalidate @submit.prevent="submit">
+          <label for="dice-notation" class="block text-sm text-muted">{{ t('dice.notation') }}</label>
+          <div class="flex flex-wrap items-center gap-2" data-testid="formula-row">
+            <input
+              id="dice-notation"
+              ref="notationEl"
+              v-model="input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              :placeholder="t('dice.placeholder')"
+              :aria-invalid="error ? 'true' : undefined"
+              :aria-describedby="error ? 'dice-error' : 'dice-help'"
+              class="min-h-11 min-w-0 flex-1 basis-28 rounded-lg border border-line bg-raised px-3"
+              data-testid="notation"
+            >
+            <button type="button" :class="buttonClass" class="min-w-11 !px-0" :aria-label="t('dice.clear')" :title="t('dice.clear')" data-testid="clear" @click="clearInput"><AppIcon name="x" :size="18" class="shrink-0" /></button>
+            <button type="submit" class="flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-5 font-medium text-on-accent disabled:opacity-50" :disabled="rolling" data-testid="roll"><AppIcon name="dice" :size="18" class="shrink-0" />{{ t('dice.roll') }}</button>
+            <!-- Without a tray (3D off, or 3D that this device cannot show) the switch lives here -->
+            <Dice3dSwitch v-if="!showTray" ref="switchEl" :checked="threeD" @toggle="toggle3d" />
+          </div>
+          <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ errorMessage }}</p>
+          <p v-else id="dice-help" class="text-sm text-muted">{{ t('dice.help', { maxDice: 100, maxSides: 1000 }) }}</p>
+        </form>
       </div>
-      <!-- Pressing a quick button moves no focus, so the new formula is announced -->
-      <p class="sr-only" role="status" data-testid="formula-status">{{ formulaStatus }}</p>
-    </ToolSection>
 
-    <ToolSection :title="t('dice.formulaTitle')" :step="2" data-testid="formula-section">
-    <GuideHint>{{ t('dice.hintFormula') }}</GuideHint>
-    <form class="space-y-2" novalidate @submit.prevent="submit">
-      <label for="dice-notation" class="block text-sm text-muted">{{ t('dice.notation') }}</label>
-      <div class="flex gap-2">
-        <input
-          id="dice-notation"
-          ref="notationEl"
-          v-model="input"
-          type="text"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          :placeholder="t('dice.placeholder')"
-          :aria-invalid="error ? 'true' : undefined"
-          :aria-describedby="error ? 'dice-error' : 'dice-help'"
-          class="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-raised px-3"
-          data-testid="notation"
-        >
-        <button type="button" :class="buttonClass" class="min-w-11 !px-0" :aria-label="t('dice.clear')" :title="t('dice.clear')" data-testid="clear" @click="clearInput"><AppIcon name="x" :size="18" class="shrink-0" /></button>
-        <button type="submit" class="flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent disabled:opacity-50" :disabled="rolling" data-testid="roll"><AppIcon name="dice" :size="18" class="shrink-0" />{{ t('dice.roll') }}</button>
+      <div class="mt-3 border-t border-line pt-3" data-testid="quick-section">
+        <h3 class="mb-1 text-sm font-semibold">{{ t('dice.addDice') }}</h3>
+        <GuideHint>{{ t('dice.hintQuick') }}</GuideHint>
+        <p id="dice-quick-hint" class="mb-2 text-sm text-muted">{{ t('dice.quickHint') }}</p>
+        <div class="grid grid-cols-5 gap-1.5 sm:flex" role="group" :aria-label="t('dice.addDice')" aria-describedby="dice-quick-hint">
+          <button v-for="sides in quickDice" :key="sides" type="button" :class="quickClass" :data-testid="`quick-d${sides}`" @click="addQuick(sides); pressFeedback($event)">
+            <DieSilhouette :sides="sides" class="size-5 shrink-0" shape-class="fill-none stroke-current stroke-[4]" detail-class="stroke-current stroke-2" />{{ `d${sides}` }}
+          </button>
+          <button v-for="mode in rollModes" :key="mode.id" type="button" :class="quickClass" :aria-label="t(`dice.${mode.id}`)" :title="t(`dice.${mode.id}`)" :data-testid="mode.id" @click="fill(mode.notation); pressFeedback($event)">
+            <AppIcon :name="mode.icon" :size="20" class="shrink-0" />{{ t(`dice.${mode.short}`) }}
+          </button>
+        </div>
+        <!-- Pressing a quick button moves no focus, so the new formula is announced -->
+        <p class="sr-only" role="status" data-testid="formula-status">{{ formulaStatus }}</p>
       </div>
-      <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ errorMessage }}</p>
-      <p v-else id="dice-help" class="text-sm text-muted">{{ t('dice.help', { maxDice: 100, maxSides: 1000 }) }}</p>
-    </form>
-    </ToolSection>
+    </section>
 
     <HowItWorks tool-id="diceRoller" class="mt-4" data-testid="how-it-works">
       <p>{{ t('dice.howIntro') }}</p>
@@ -287,3 +306,29 @@ defineExpose({ input, rollText })
 
   </ToolPage>
 </template>
+
+<style scoped>
+.quick-pop {
+  animation: quick-pop 150ms ease-out;
+}
+
+/* Only the start is given: the field fades back to its own colours */
+.formula-flash {
+  animation: formula-flash 600ms ease-out;
+}
+
+@keyframes quick-pop {
+  50% {
+    transform: scale(1.12);
+    border-color: var(--accent);
+  }
+}
+
+@keyframes formula-flash {
+  from {
+    background-color: var(--soft);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+</style>

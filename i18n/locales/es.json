@@ -277,7 +277,7 @@
     }
   },
   "dice": {
-    "formulaTitle": "Fórmula",
+    "rollCard": "Tu tirada",
     "hintQuick": "Toca cada dado que quieras tirar. Los repetidos se agrupan: dos d6 pasan a ser 2d6.",
     "hintFormula": "Revisa la fórmula o escribe la tuya, como 2d6+3, y pulsa Tirar.",
     "stateLabel": "tiradas de dados",
@@ -288,9 +288,11 @@
     "clear": "Borrar fórmula",
     "quickHint": "Cada dado se suma a la fórmula; después pulsa Tirar. Ventaja y desventaja la sustituyen.",
     "formulaNow": "Fórmula: {formula}",
-    "quick": "Dados rápidos",
+    "addDice": "Añadir dados",
     "advantage": "Ventaja",
+    "advantageShort": "Vent",
     "disadvantage": "Desventaja",
+    "disadvantageShort": "Desv",
     "detail": "Detalle de la tirada",
     "dropped": "descartado",
     "die": "d{sides}: {value}",
