@@ -6,11 +6,12 @@
     "home": "Home",
     "about": "About",
     "mainLabel": "Main navigation",
-    "players": "For players",
-    "gms": "For GMs",
+    "players": "Players",
+    "gms": "Game Masters",
     "tools": "Tools",
     "closeMenu": "Close menu",
-    "starOnGithub": "Star on GitHub"
+    "starOnGithub": "Star on GitHub",
+    "discordFeedback": "Give us feedback on Discord"
   },
   "footer": {
     "madeBy": "Made by Víctor Peláez",
@@ -50,9 +51,9 @@
     "progressClocks": { "name": "Progress clocks", "description": "Visual clocks for threats and projects." }
   },
   "categories": {
-    "live": { "name": "At the table", "description": "Fast utilities kept open during live sessions and combat." },
-    "prep": { "name": "Prep & worldbuilding", "description": "Plan encounters, journeys, shops and improvisation tables." },
-    "character": { "name": "Characters", "description": "Creation and progression calculators for players." }
+    "live": { "name": "At the table" },
+    "prep": { "name": "Prep & worldbuilding" },
+    "character": { "name": "Characters" }
   },
   "guide": {
     "label": "Guide"
@@ -98,12 +99,15 @@
     "toolbarLabel": "Saving and backups",
     "toolbarTip": "Your inputs are saved automatically in this browser. Export downloads a .json backup you can import again later or share."
   },
-  "audience": { "players": "Players", "gms": "GMs", "both": "Players & GMs" },
+  "audience": { "players": "Players", "gms": "Game Masters", "both": "Players and Game Masters" },
   "home": {
     "kicker": { "free": "Free", "open": "Open source", "any": "Any system" },
     "allTools": "All tools",
-    "filter": { "all": "All", "players": "Players", "gms": "GMs" },
+    "categoryFilter": "Filter by category",
+    "noTools": "No tools match these filters.",
+    "filter": { "all": "All", "players": "Players", "gms": "Game Masters" },
     "title": "Tools for the whole table, players and game masters.",
+    "metaTitle": "{brand} — Tools for your tabletop games",
     "lead": "Small, fast and ad-free utilities for tabletop role-playing games, built in the open and easy to extend with a JSON file.",
     "systems": "Supported systems",
     "missingSystem": "Missing your system? Add it with a JSON PR →"
@@ -277,7 +281,7 @@
     }
   },
   "dice": {
-    "formulaTitle": "Formula",
+    "rollCard": "Your roll",
     "hintQuick": "Tap each die you want to roll. Repeats are grouped, so two d6 become 2d6.",
     "hintFormula": "Check the formula or type your own, such as 2d6+3, then press Roll.",
     "stateLabel": "dice rolls",
@@ -288,9 +292,11 @@
     "clear": "Clear formula",
     "quickHint": "Each die is added to the formula; then press Roll. Advantage and disadvantage replace it.",
     "formulaNow": "Formula: {formula}",
-    "quick": "Quick dice",
+    "addDice": "Add dice",
     "advantage": "Advantage",
+    "advantageShort": "Adv",
     "disadvantage": "Disadvantage",
+    "disadvantageShort": "Dis",
     "detail": "Roll detail",
     "dropped": "dropped",
     "die": "d{sides}: {value}",
@@ -554,7 +560,9 @@
     "projectTitle": "The project",
     "projectBody": "This is a free, open source collection of tools for tabletop role-playing games. It works with any system: rules live in small JSON files that anyone can add or improve.",
     "authorTitle": "Who made it",
-    "authorInitials": "VP",
+    "portraitAlt": "Painted card of a grinning hooded figure with a green lens over one eye, dangling red dice on threads over an open book",
+
+    "portraitCredit": "Portrait by Pablo Torres",
     "authorName": "Víctor Peláez",
     "authorBio": "Frontend developer. Built with Nuxt, TypeScript and Tailwind.",
     "contributeTitle": "Contribute",
@@ -567,7 +575,7 @@
     "licensesTitle": "Licenses and attribution",
     "licenseCode": "Code: MIT License.",
     "licenseData": "Project data: CC-BY-4.0.",
-    "licenseIcons": "Icons: Lucide (ISC License) and the GitHub mark from Simple Icons (CC0).",
+    "licenseIcons": "Icons: Lucide (ISC License) and the GitHub and Discord marks from Simple Icons (CC0).",
     "licenseDice": "3D dice: {'@'}3d-dice/dice-box and its default theme (MIT License).",
     "licensePhysics": "Dice physics: ammo.js, a port of Bullet Physics (zlib License).",
     "licenseRenderer": "3D rendering: Babylon.js (Apache-2.0 License).",

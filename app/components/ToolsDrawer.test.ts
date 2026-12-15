@@ -37,13 +37,23 @@ describe('ToolsDrawer', () => {
     expect(panel.findAll('[data-filter]')).toHaveLength(3)
     expect(panel.findAll('li[data-tool]')).toHaveLength(9)
     expect(panel.find('a[href$="/about"]').exists()).toBe(true)
-    // About closes the drawer, after the list and below a top border
-    const links = [...drawer()!.querySelectorAll('a[href]')]
-    expect(links.at(-1)?.getAttribute('href')).toMatch(/\/about$/)
-    expect(links.at(-1)?.closest('nav')?.className).toContain('border-t')
+    // About comes after the list, below a top border
+    const about = panel.get('a[href$="/about"]').element
+    expect(about.closest('nav')?.className).toContain('border-t')
     expect(panel.find('[data-group="pinned"]').exists()).toBe(false)
     expect(panel.find('[hreflang]').exists()).toBe(false)
-    expect(panel.find('a[href*="github.com"]').exists()).toBe(false)
+  })
+
+  it('ends with the GitHub and Discord links that only phones show', async () => {
+    await openDrawer()
+    const links = [...drawer()!.querySelectorAll('a[href^="http"]')].map(link => new DOMWrapper(link))
+    expect(links.map(link => link.text())).toEqual(['Star on GitHub', 'Give us feedback on Discord'])
+    expect(drawer()!.querySelector('nav:last-of-type')!.lastElementChild).toBe(links[1]!.element)
+    for (const link of links) {
+      expect(link.classes()).toContain('min-[400px]:hidden')
+      expect(link.attributes('target')).toBe('_blank')
+      expect(link.attributes('rel')).toBe('noopener noreferrer')
+    }
   })
 
   it('moves focus inside, locks scroll and undoes both on Escape', async () => {
@@ -69,11 +79,18 @@ describe('ToolsDrawer', () => {
   it('keeps Tab inside the panel', async () => {
     await openDrawer()
     const close = body().get('[data-testid="drawer-close"]').element
-    const about = drawer()!.querySelector<HTMLElement>('a[href$="/about"]')!
+    const discord = drawer()!.querySelector<HTMLElement>('a[href*="discord.gg"]')!
     press('Tab', true)
-    expect(document.activeElement).toBe(about)
+    expect(document.activeElement).toBe(discord)
     press('Tab')
     expect(document.activeElement).toBe(close)
+  })
+
+  it('skips a hidden link when wrapping the focus', async () => {
+    await openDrawer()
+    for (const link of drawer()!.querySelectorAll<HTMLElement>('a[href^="http"]')) link.style.display = 'none'
+    press('Tab', true)
+    expect(document.activeElement).toBe(drawer()!.querySelector('a[href$="/about"]'))
   })
 
   it('closes on navigation', async () => {

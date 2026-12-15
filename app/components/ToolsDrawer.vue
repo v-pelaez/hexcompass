@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { externalLinkAttrs, headerLinks } from '~/utils/links'
+
 // Modal side panel with the tools menu. The parent renders it only while it is
 // open, so mounting means opening and unmounting means closing
 const props = defineProps<{ returnFocus?: HTMLElement | null }>()
@@ -27,7 +29,9 @@ function onKeydown(event: KeyboardEvent) {
     return
   }
   if (event.key !== 'Tab' || !panel.value) return
+  // The phone-only links are hidden on wider screens and cannot take the focus
   const focusable = [...panel.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')]
+    .filter(element => getComputedStyle(element).display !== 'none')
   const first = focusable[0]
   const last = focusable.at(-1)
   const active = document.activeElement
@@ -75,12 +79,22 @@ onBeforeUnmount(() => {
             <AppIcon name="x" />
           </button>
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-8">
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
           <ToolMenuList />
-          <nav :aria-label="t('nav.mainLabel')" class="mt-3 flex flex-col border-t border-line pt-2">
-            <NuxtLink :to="localePath('about')" class="flex min-h-11 items-center rounded-lg px-2 hover:bg-panel">{{ t('nav.about') }}</NuxtLink>
-          </nav>
         </div>
+        <nav :aria-label="t('nav.mainLabel')" class="flex shrink-0 flex-col border-t border-line px-3 pb-4 pt-2">
+          <NuxtLink :to="localePath('about')" class="flex min-h-11 items-center rounded-lg px-2 hover:bg-panel">{{ t('nav.about') }}</NuxtLink>
+          <a
+            v-for="link in headerLinks"
+            :key="link.href"
+            :href="link.href"
+            v-bind="externalLinkAttrs"
+            class="flex min-h-11 items-center gap-2 rounded-lg px-2 hover:bg-panel min-[400px]:hidden"
+          >
+            <AppIcon :name="link.icon" :size="18" />
+            {{ t(link.labelKey) }}
+          </a>
+        </nav>
       </div>
     </div>
   </Teleport>

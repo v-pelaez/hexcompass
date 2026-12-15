@@ -95,7 +95,7 @@ function onDrop(index: number) {
 
 <template>
   <div v-if="items.length > 0 || current" class="border-t border-line bg-panel" data-testid="hotbar" @keydown.esc="stopEditing">
-    <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-0.5">
+    <div class="flex items-center gap-2 px-4 py-0.5">
       <!-- The padding keeps the focus outline inside the scrolling area -->
       <nav v-if="items.length > 0" :aria-label="t('pins.hotbarLabel')" class="min-w-0 flex-1 overflow-x-auto p-1 [scrollbar-width:thin]">
         <ul ref="list" class="flex gap-1.5">
@@ -209,7 +209,7 @@ function onDrop(index: number) {
         </span>
       </button>
     </div>
-    <p role="status" class="mx-auto max-w-6xl px-4 text-sm text-danger" :class="limitReached ? 'pb-2' : ''" data-testid="pin-limit">
+    <p role="status" class="px-4 text-sm text-danger" :class="limitReached ? 'pb-2' : ''" data-testid="pin-limit">
       <template v-if="limitReached">{{ t('pins.limit', { max: MAX_PINNED_TOOLS }) }}</template>
     </p>
   </div>

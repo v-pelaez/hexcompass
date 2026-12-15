@@ -21,8 +21,16 @@ describe('ToolCard', () => {
     expect(wrapper.findAll('a')).toHaveLength(1)
     expect(wrapper.get('a').attributes('href')).toContain('/dice-roller')
     expect(wrapper.text()).toContain('Dice roller')
-    expect(wrapper.get('[data-audience="both"]').text()).toBe('Players & GMs')
+    expect(wrapper.get('[data-audience="both"]').text()).toBe('Players and Game Masters')
     expect(wrapper.find('[data-testid="soon-chip"]').exists()).toBe(false)
+  })
+
+  it('shows the category and keeps the full description in the title', async () => {
+    const wrapper = await mountSuspended(ToolCard, { props: { tool: dice } })
+    const description = wrapper.get('[data-testid="description"]')
+    expect(description.attributes('title')).toBe('Roll any dice and keep the history.')
+    expect(description.classes()).toContain('truncate')
+    expect(wrapper.get('[data-testid="category-tag"]').text()).toBe('At the table')
   })
 
   it('is not a link and shows Coming soon if unavailable', async () => {

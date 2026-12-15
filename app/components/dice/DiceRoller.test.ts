@@ -85,6 +85,40 @@ describe('DiceRoller', () => {
     }
   })
 
+  it('shortens advantage and disadvantage but keeps their full name', async () => {
+    const wrapper = await mountSuspended(DiceRoller)
+    for (const [testid, short, full] of [['advantage', 'Adv', 'Advantage'], ['disadvantage', 'Dis', 'Disadvantage']] as const) {
+      const button = wrapper.get(`[data-testid="${testid}"]`)
+      expect(button.text()).toBe(short)
+      expect(button.attributes('aria-label')).toBe(full)
+      expect(button.attributes('title')).toBe(full)
+    }
+  })
+
+  const press = (wrapper: Awaited<ReturnType<typeof mountSuspended>>, testid: string) => wrapper.get(`[data-testid="${testid}"]`).trigger('click')
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])('shows each quick press (reduced motion: %s, pops: %s)', async (reduced, pops) => {
+    const media = vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
+      matches: reduced && query.includes('reduce'),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaQueryList))
+    const wrapper = await mountSuspended(DiceRoller)
+    const field = wrapper.get('[data-testid="notation"]')
+    expect(field.classes()).not.toContain('formula-flash')
+    for (const testid of ['quick-d6', 'quick-d6', 'advantage']) {
+      await press(wrapper, testid)
+      expect(field.classes()).toContain('formula-flash')
+      expect(wrapper.get(`[data-testid="${testid}"]`).classes().includes('quick-pop')).toBe(pops)
+    }
+    expect(formula(wrapper)).toBe('2d20kh1')
+    expect(wrapper.find('[data-testid="history-list"]').exists()).toBe(false)
+    media.mockRestore()
+  })
+
   it('advantage rolls 2d20 and marks one dropped die', async () => {
     const wrapper = await mountSuspended(DiceRoller)
     await wrapper.get('[data-testid="advantage"]').trigger('click')
@@ -239,6 +273,36 @@ describe('DiceRoller 3D dice', () => {
     wrapper.unmount()
   })
 
+  const comesBefore = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+  it('has the switch in the formula row without a tray, and in the tray header with one', async () => {
+    const wrapper = await mount()
+    const inRow = () => wrapper.find('[data-testid="formula-row"] [data-testid="switch-3d"]').exists()
+    const inTray = () => wrapper.find('[data-testid="tray-3d"] [data-testid="switch-3d"]').exists()
+    const described = () => document.getElementById(wrapper.get('[data-testid="switch-3d"]').attributes('aria-describedby')!)!.textContent
+    expect([inRow(), inTray()]).toEqual([true, false])
+    expect(described()).toContain('Off by default')
+    ;(wrapper.get('[data-testid="switch-3d"]').element as HTMLButtonElement).focus()
+    await toggle(wrapper)
+    expect([inRow(), inTray()]).toEqual([false, true])
+    expect(described()).toContain('3D tray')
+    // Keyboard users stay on the switch although it moved
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="switch-3d"]').element)
+    expect(wrapper.findAll('[data-testid="switch-3d"]')).toHaveLength(1)
+    await toggle(wrapper)
+    expect([inRow(), inTray()]).toEqual([true, false])
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="switch-3d"]').element)
+    wrapper.unmount()
+  })
+
+  it('keeps the switch in the formula row when this device cannot show the tray', async () => {
+    reducedMotion = true
+    const wrapper = await mount()
+    await toggle(wrapper)
+    expect(wrapper.get('[data-testid="formula-row"] [data-testid="switch-3d"]').attributes('aria-checked')).toBe('true')
+    wrapper.unmount()
+  })
+
   it('puts the tray in the stage slot above the controls, and renders no stage without it', async () => {
     const off = await mount()
     expect(off.find('[data-testid="stage"]').exists()).toBe(false)
@@ -247,8 +311,8 @@ describe('DiceRoller 3D dice', () => {
     const on = await mount()
     const stage = on.get('[data-testid="stage"]')
     expect(stage.find('[data-testid="tray-3d"]').exists()).toBe(true)
-    const order = [stage.element, on.get('[data-testid="quick-d4"]').element, on.get('[data-testid="notation"]').element, on.get('[data-testid="roll"]').element]
-    for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const order = ['tray-3d', 'notation', 'roll', 'quick-d4', 'how-it-works'].map(id => on.get(`[data-testid="${id}"]`).element)
+    for (let i = 1; i < order.length; i++) expect(comesBefore(order[i - 1]!, order[i]!)).toBe(true)
     on.unmount()
   })
 

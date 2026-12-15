@@ -6,11 +6,12 @@
     "home": "Inicio",
     "about": "Acerca de",
     "mainLabel": "Navegación principal",
-    "players": "Para jugadores",
-    "gms": "Para DMs",
+    "players": "Jugadores",
+    "gms": "Directores",
     "tools": "Herramientas",
     "closeMenu": "Cerrar menú",
-    "starOnGithub": "Dale una estrella en GitHub"
+    "starOnGithub": "Dale una estrella en GitHub",
+    "discordFeedback": "Danos tu opinión en Discord"
   },
   "footer": {
     "madeBy": "Hecho por Víctor Peláez",
@@ -50,9 +51,9 @@
     "progressClocks": { "name": "Relojes de progreso", "description": "Relojes visuales para amenazas y proyectos." }
   },
   "categories": {
-    "live": { "name": "En partida", "description": "Utilidades rápidas para tener abiertas durante la sesión y el combate." },
-    "prep": { "name": "Preparación y mundo", "description": "Prepara encuentros, viajes, tiendas y tablas de improvisación." },
-    "character": { "name": "Personajes", "description": "Calculadoras de creación y progresión para jugadores." }
+    "live": { "name": "En partida" },
+    "prep": { "name": "Preparación y mundo" },
+    "character": { "name": "Personajes" }
   },
   "guide": {
     "label": "Guía"
@@ -98,12 +99,15 @@
     "toolbarLabel": "Guardado y copias de seguridad",
     "toolbarTip": "Lo que introduces se guarda automáticamente en este navegador. Exportar descarga una copia de seguridad .json que puedes volver a importar o compartir."
   },
-  "audience": { "players": "Jugadores", "gms": "DJ", "both": "Jugadores y DJ" },
+  "audience": { "players": "Jugadores", "gms": "Directores", "both": "Jugadores y Directores" },
   "home": {
     "kicker": { "free": "Gratis", "open": "Código abierto", "any": "Cualquier sistema" },
     "allTools": "Todas las herramientas",
-    "filter": { "all": "Todas", "players": "Jugadores", "gms": "DJ" },
+    "categoryFilter": "Filtrar por categoría",
+    "noTools": "Ninguna herramienta coincide con estos filtros.",
+    "filter": { "all": "Todas", "players": "Jugadores", "gms": "Directores" },
     "title": "Herramientas para toda la mesa, jugadores y directores de juego.",
+    "metaTitle": "{brand} — Herramientas para tu mesa de rol",
     "lead": "Utilidades pequeñas, rápidas y sin anuncios para juegos de rol de mesa, hechas en abierto y fáciles de ampliar con un archivo JSON.",
     "systems": "Sistemas compatibles",
     "missingSystem": "¿Falta tu sistema? Añádelo con un PR de JSON →"
@@ -277,7 +281,7 @@
     }
   },
   "dice": {
-    "formulaTitle": "Fórmula",
+    "rollCard": "Tu tirada",
     "hintQuick": "Toca cada dado que quieras tirar. Los repetidos se agrupan: dos d6 pasan a ser 2d6.",
     "hintFormula": "Revisa la fórmula o escribe la tuya, como 2d6+3, y pulsa Tirar.",
     "stateLabel": "tiradas de dados",
@@ -288,9 +292,11 @@
     "clear": "Borrar fórmula",
     "quickHint": "Cada dado se suma a la fórmula; después pulsa Tirar. Ventaja y desventaja la sustituyen.",
     "formulaNow": "Fórmula: {formula}",
-    "quick": "Dados rápidos",
+    "addDice": "Añadir dados",
     "advantage": "Ventaja",
+    "advantageShort": "Vent",
     "disadvantage": "Desventaja",
+    "disadvantageShort": "Desv",
     "detail": "Detalle de la tirada",
     "dropped": "descartado",
     "die": "d{sides}: {value}",
@@ -554,7 +560,9 @@
     "projectTitle": "El proyecto",
     "projectBody": "Es una colección gratuita y de código abierto de herramientas para juegos de rol de mesa. Funciona con cualquier sistema: las reglas viven en pequeños archivos JSON que cualquiera puede añadir o mejorar.",
     "authorTitle": "Quién lo hizo",
-    "authorInitials": "VP",
+    "portraitAlt": "Carta pintada de una figura encapuchada y sonriente, con una lente verde en un ojo, que sostiene con hilos unos dados rojos sobre un libro abierto",
+
+    "portraitCredit": "Retrato por Pablo Torres",
     "authorName": "Víctor Peláez",
     "authorBio": "Desarrollador frontend. Hecho con Nuxt, TypeScript y Tailwind.",
     "contributeTitle": "Contribuir",
@@ -567,7 +575,7 @@
     "licensesTitle": "Licencias y atribución",
     "licenseCode": "Código: licencia MIT.",
     "licenseData": "Datos del proyecto: CC-BY-4.0.",
-    "licenseIcons": "Iconos: Lucide (licencia ISC) y la marca de GitHub de Simple Icons (CC0).",
+    "licenseIcons": "Iconos: Lucide (licencia ISC) y las marcas de GitHub y Discord de Simple Icons (CC0).",
     "licenseDice": "Dados 3D: {'@'}3d-dice/dice-box y su tema por defecto (licencia MIT).",
     "licensePhysics": "Física de los dados: ammo.js, una adaptación de Bullet Physics (licencia zlib).",
     "licenseRenderer": "Renderizado 3D: Babylon.js (licencia Apache-2.0).",
