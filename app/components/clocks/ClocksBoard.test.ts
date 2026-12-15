@@ -254,3 +254,29 @@ describe('clocksStateSchema', () => {
     expect(parse({ note: 'a'.repeat(200) }).data?.clocks[0]?.note).toBe('a'.repeat(120))
   })
 })
+
+describe('ClocksBoard guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountSuspended(ClocksBoard)
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(1)
+    await wrapper.get('[data-testid="add-6"]').trigger('click')
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
+  })
+})

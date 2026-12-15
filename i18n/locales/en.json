@@ -270,6 +270,9 @@
     }
   },
   "dice": {
+    "formulaTitle": "Formula",
+    "hintQuick": "Tap each die you want to roll. Repeats are grouped, so two d6 become 2d6.",
+    "hintFormula": "Check the formula or type your own, such as 2d6+3, then press Roll.",
     "stateLabel": "dice rolls",
     "notation": "Dice notation",
     "placeholder": "2d6+3",
@@ -455,6 +458,8 @@
     "libraryTag": "Does not change the result"
   },
   "scaleConverter": {
+    "hintUnit": "Type a distance and pick its unit. The result shows it in the other units.",
+    "hintGrid": "Choose a preset or enter the size of one cell, then convert cells to distance or back.",
     "how": "The unit converter shows one distance in the other units as you type. The map grid converter works out how far a number of map cells (squares or hexes) reaches, and how many cells a distance covers, from the size of one cell.",
     "unitTitle": "Unit converter",
     "unitSubtitle": "One distance in feet, meters, kilometers or miles, shown in the other three.",
@@ -485,6 +490,8 @@
     }
   },
   "clocks": {
+    "hintAdd": "Pick a size or a ready-made template to add a clock. Each segment is one step.",
+    "hintClocks": "Click a segment, or use plus and minus, to fill a clock. Drag the handle to reorder.",
     "stateLabel": "progress clocks",
     "addClock": "Add a clock",
     "preset": "{segments} segments",
@@ -552,6 +559,8 @@
     "notAffiliated": "This project is not affiliated with, endorsed by or sponsored by Wizards of the Coast."
   },
   "initiative": {
+    "hintAdd": "Add each combatant with the initiative they rolled. Hit points are optional.",
+    "hintOrder": "Press Next turn to move on. On each row, track hit points and add conditions.",
     "how": "Add each player character and NPC with the initiative they rolled; the list runs from highest to lowest, and ties keep the order you added them. Next turn moves to the following combatant, starts a new round after the last one and counts down their timed conditions.",
     "addTitle": "Add combatant",
     "addHelp": "Who joins the fight: name, initiative and, if you track them, hit points.",

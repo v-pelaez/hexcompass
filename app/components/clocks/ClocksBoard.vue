@@ -121,6 +121,7 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
       </HowItWorks>
 
       <div class="space-y-3 rounded-xl border border-line bg-raised p-3" data-testid="adder">
+        <GuideHint>{{ t('clocks.hintAdd') }}</GuideHint>
         <fieldset class="flex flex-wrap items-end gap-2">
           <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="plus" :size="18" class="shrink-0 text-accent-ink" />{{ t('clocks.addClock') }}</legend>
           <button v-for="size in PRESETS" :key="size" type="button" :class="buttonClass" :data-testid="`add-${size}`" @click="add(size)"><AppIcon name="plus" :size="16" class="shrink-0" />
@@ -160,7 +161,9 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
         </button>
       </div>
     </div>
-    <ul v-else ref="listEl" class="grid gap-4">
+    <template v-else>
+    <GuideHint>{{ t('clocks.hintClocks') }}</GuideHint>
+    <ul ref="listEl" class="grid gap-4">
       <ClocksClock
         v-for="clock in shown"
         :key="clock.id"
@@ -172,6 +175,7 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
         @delete="data.clocks = deleteClock(data.clocks, clock.id)"
       />
     </ul>
+    </template>
     </template>
   </ToolPage>
 </template>

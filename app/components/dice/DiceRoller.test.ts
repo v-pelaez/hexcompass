@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
@@ -450,5 +451,31 @@ describe('DiceRoller 3D dice', () => {
     box.settle!()
     await flushPromises()
     expect(history()).toHaveLength(0)
+  })
+})
+
+describe('DiceRoller guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountSuspended(DiceRoller)
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="quick-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="formula-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })

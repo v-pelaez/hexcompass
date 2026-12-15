@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import ScaleConverterPanel from './ScaleConverterPanel.vue'
@@ -71,5 +72,31 @@ describe('ScaleConverterPanel', () => {
     const stored = JSON.parse(window.localStorage.getItem('tool-state:scaleConverter')!)
     expect(stored.data.value).toBe('42')
     expect(stored.data.gridUnit).toBe('m')
+  })
+})
+
+describe('ScaleConverterPanel guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountSuspended(ScaleConverterPanel)
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="unit-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="grid-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })
