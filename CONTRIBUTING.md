@@ -71,7 +71,7 @@ An entry can have optional `tags` (a list of strings) that tools can use as filt
 
 ## Add a pricing modifier
 
-Pricing modifiers for the price calculator live in `data/pricing/`. Open `standard.json` and add an option to a group’s `options` (`id`, `names`, and positive `buyMultiplier` and `sellMultiplier`), or add a whole group: `single` groups pick one option and must name a `default`, `toggle` groups have exactly one option that is on or off. Multipliers are applied by multiplying them, so 1 means no change. Keep both `en` and `es` names, and run `npm run validate -- --strict`.
+Pricing modifiers for the price calculator live in `data/pricing/`. Open `standard.json` and add an option to a group’s `options` (`id`, `names`, and positive `buyMultiplier` and `sellMultiplier`), or add a whole group: `single` groups pick one option and must name a `default`, `toggle` groups have exactly one option that is on or off. Multipliers are applied by multiplying them, so 1 means no change. A group may set an optional `icon` (a name from `app/utils/icons.ts`, such as `castle`); without one it shows the coin icon. Keep both `en` and `es` names, and run `npm run validate -- --strict`.
 
 ## Add a translation
 

@@ -62,6 +62,12 @@ import {
   Pin,
   PinOff,
   Compass,
+  Castle,
+  Package,
+  TrendingUp,
+  Handshake,
+  Swords as SwordsIcon,
+  Ban,
 } from '@lucide/vue'
 
 /**
@@ -134,6 +140,12 @@ export const lucideIcons = {
   pin: Pin,
   'pin-off': PinOff,
   compass: Compass,
+  castle: Castle,
+  package: Package,
+  'trending-up': TrendingUp,
+  handshake: Handshake,
+  swords: SwordsIcon,
+  ban: Ban,
 } as const satisfies Record<string, Component>
 
 export type IconName = keyof typeof lucideIcons | 'github'

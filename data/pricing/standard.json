@@ -8,6 +8,7 @@
   "groups": [
     {
       "id": "settlement-size",
+      "icon": "castle",
       "names": {
         "en": "Size of the place",
         "es": "Tamaño del lugar"
@@ -68,6 +69,7 @@
     },
     {
       "id": "scarcity",
+      "icon": "package",
       "names": {
         "en": "Scarcity",
         "es": "Escasez"
@@ -128,6 +130,7 @@
     },
     {
       "id": "demand",
+      "icon": "trending-up",
       "names": {
         "en": "Demand",
         "es": "Demanda"
@@ -170,6 +173,7 @@
     },
     {
       "id": "at-war",
+      "icon": "swords",
       "names": {
         "en": "At war",
         "es": "En guerra"
@@ -193,6 +197,7 @@
     },
     {
       "id": "trade-route-closed",
+      "icon": "ban",
       "names": {
         "en": "Trade route closed",
         "es": "Ruta comercial cortada"
@@ -216,6 +221,7 @@
     },
     {
       "id": "local-reputation",
+      "icon": "handshake",
       "names": {
         "en": "Local reputation",
         "es": "Reputación local"

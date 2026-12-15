@@ -15,6 +15,8 @@ export const pricingGroupSchema = z
     names: localizedTextSchema,
     // Short explanation of what the group represents and how it moves prices
     description: localizedTextSchema.optional(),
+    // Name from the app icon set (for example `castle`); groups without one show the coin icon
+    icon: idSchema.optional(),
     kind: z.enum(['single', 'toggle']),
     default: idSchema.optional(),
     options: z.array(pricingOptionSchema).min(1),

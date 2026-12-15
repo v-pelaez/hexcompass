@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { IconName } from '~/utils/icons'
 import { quote as computeQuote, type PricingSelection, type Quote } from '~~/core/pricing'
 import { cleanSelection, customGroups, MAX_CUSTOM, defaultPriceState, parseMultiplier, parseNumber, priceStateSchema, pricingFile, STEPS } from './priceState'
 
@@ -46,11 +47,11 @@ function addCustom() {
 function removeCustom(index: number) {
   data.value.custom.splice(index, 1)
 }
-const multiplierLabel = (option: { buyMultiplier: number, sellMultiplier: number }) => t('prices.multipliers', { buy: option.buyMultiplier, sell: option.sellMultiplier })
 const chosen = (groupId: string, fallback?: string) => (selection.value[groupId] as string | undefined) ?? fallback
 function setOption(groupId: string, value: string | boolean) {
   data.value.selection = { ...data.value.selection, [groupId]: value }
 }
+const choiceOptions = (group: { options: readonly { id: string, names: { en: string, es?: string } }[] }) => group.options.map(option => ({ value: option.id, label: name(option.names) }))
 const name = (names: { en: string, es?: string }) => names[lang.value] ?? names.en
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-line bg-raised px-3'
@@ -140,7 +141,7 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
         </template>
         <div class="space-y-4">
           <fieldset v-for="group in fileGroups" :key="group.id" class="space-y-2" :aria-describedby="group.description ? `price-help-${group.id}` : undefined">
-            <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="prices" :size="18" class="shrink-0 text-accent-ink" />{{ name(group.names) }}</legend>
+            <legend class="mb-1 font-semibold flex items-center gap-2"><AppIcon :name="(group.icon as IconName | undefined) ?? 'prices'" :size="18" class="shrink-0 text-accent-ink" />{{ name(group.names) }}</legend>
             <p v-if="group.description" :id="`price-help-${group.id}`" class="text-sm text-muted" :data-testid="`help-${group.id}`">{{ name(group.description) }}</p>
             <label v-if="group.kind === 'toggle'" :class="optionClass">
               <input
@@ -151,21 +152,14 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
                 @change="setOption(group.id, ($event.target as HTMLInputElement).checked)"
               >
               {{ name(group.options[0]!.names) }}
-              <span class="ml-auto text-sm text-muted">{{ multiplierLabel(group.options[0]!) }}</span>
             </label>
-            <div v-else class="flex flex-wrap gap-2">
-              <label v-for="option in group.options" :key="option.id" :class="optionClass">
-                <input
-                  type="radio"
-                  :name="`price-${group.id}`"
-                  :value="option.id"
-                  :checked="chosen(group.id, group.default) === option.id"
-                  :data-testid="`option-${group.id}-${option.id}`"
-                  @change="setOption(group.id, option.id)"
-                >
-                {{ name(option.names) }}
-                <span class="text-sm text-muted">{{ multiplierLabel(option) }}</span>
-              </label>
+            <div v-else :data-testid="`choice-${group.id}`">
+              <ChoiceGroup
+                :options="choiceOptions(group)"
+                :model-value="chosen(group.id, group.default) ?? ''"
+                :label="name(group.names)"
+                @update:model-value="setOption(group.id, $event)"
+              />
             </div>
           </fieldset>
         </div>

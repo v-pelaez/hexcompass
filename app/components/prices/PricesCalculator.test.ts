@@ -13,6 +13,11 @@ describe('parseNumber', () => {
   })
 })
 
+async function choose(wrapper: { get: (selector: string) => { findAll: (selector: string) => { text: () => string, trigger: (event: string) => Promise<void> }[] } }, groupId: string, label: string) {
+  const buttons = wrapper.get(`[data-testid="choice-${groupId}"]`).findAll('button[role="radio"]')
+  await buttons.find(b => b.text() === label)!.trigger('click')
+}
+
 describe('PricesCalculator', () => {
   beforeEach(() => window.localStorage.clear())
 
@@ -22,7 +27,7 @@ describe('PricesCalculator', () => {
     expect(wrapper.get('[data-testid="sell"]').text()).toContain('50')
     await wrapper.get('[data-testid="base"]').setValue('200')
     expect(wrapper.get('[data-testid="buy"]').text()).toContain('200')
-    await wrapper.get('[data-testid="option-settlement-size-hamlet"]').setValue(true)
+    await choose(wrapper, 'settlement-size', 'Hamlet')
     expect(wrapper.get('[data-testid="buy"]').text()).toContain('240')
     expect(wrapper.get('[data-testid="breakdown"]').text()).toContain('1.2')
     await wrapper.get('[data-testid="sell-ratio"]').setValue('0.25')
@@ -38,7 +43,7 @@ describe('PricesCalculator', () => {
     expect(sections.map(section => section.get('[data-testid="step"]').text())).toEqual(['1', '2', '3'])
     expect(sections.map(section => section.get('h2').text())).toEqual(['Base item & currency', 'Regional & condition modifiers', 'Custom modifiers'])
     expect(sections[0]!.find('[data-testid="base"]').exists()).toBe(true)
-    expect(sections[1]!.find('[data-testid="option-settlement-size-hamlet"]').exists()).toBe(true)
+    expect(sections[1]!.find('[data-testid="choice-settlement-size"]').exists()).toBe(true)
     expect(sections[2]!.find('[data-testid="add-custom"]').exists()).toBe(true)
   })
 
@@ -70,12 +75,14 @@ describe('PricesCalculator', () => {
 describe('PricesCalculator: explanations and custom modifiers', () => {
   beforeEach(() => window.localStorage.clear())
 
-  it('explains each group and shows the multipliers of each option', async () => {
+  it('explains each group and shows its options without multipliers', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     for (const id of ['settlement-size', 'scarcity', 'demand', 'at-war', 'trade-route-closed', 'local-reputation']) {
       expect(wrapper.get(`[data-testid="help-${id}"]`).text().length).toBeGreaterThan(20)
     }
-    expect(wrapper.get('[data-testid="option-settlement-size-hamlet"]').element.closest('label')!.textContent).toContain('×1.2')
+    const group = wrapper.get('[data-testid="choice-settlement-size"]')
+    expect(group.findAll('button[role="radio"]').map(b => b.text())).toEqual(['Hamlet', 'Village', 'Town', 'City', 'Metropolis'])
+    expect(group.text()).not.toContain('×')
     expect(wrapper.text()).not.toContain('Settlement size')
   })
 
@@ -116,5 +123,17 @@ describe('PricesCalculator: explanations and custom modifiers', () => {
   it('the breadcrumb says "Players & GMs", like the tool badge', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
     expect(wrapper.get('nav').text()).toContain('Players & GMs')
+  })
+})
+
+describe('PricesCalculator: group icons', () => {
+  beforeEach(() => window.localStorage.clear())
+
+  it('shows the icon from the data file for each group', async () => {
+    const wrapper = await mountSuspended(PricesCalculator)
+    const legend = (id: string) => wrapper.get(`[data-testid="choice-${id}"]`).element.closest('fieldset')!.querySelector('legend svg')!
+    const castle = legend('settlement-size').innerHTML
+    expect(castle).not.toBe(legend('scarcity').innerHTML)
+    expect(castle).not.toBe(legend('demand').innerHTML)
   })
 })
