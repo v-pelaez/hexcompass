@@ -456,6 +456,10 @@
     "removeCharacter": "Remove character {n}",
     "characterCount": "{n} of {max}",
     "tooManyForCharacters": "Characters mode holds up to {max} characters and your groups add up to {n}. Lower the numbers to switch.",
+    "partyFull": "The party is full: it holds up to {max} characters.",
+    "characterAdded": "{name} joined the party.",
+    "dropOnlyParty": "Characters can only join the party",
+    "dropOnlyEnemies": "Creatures can only join the enemies",
     "partyLoaded": "Loaded \"{name}\".",
     "partyLoadedGrouped": "Loaded \"{name}\", grouped by level. Switch to Characters to see names and classes.",
     "howEnemies": "Add enemies from your library, by challenge rating or with custom XP.",
@@ -466,8 +470,7 @@
     "multiplierTip": "Several enemies act more often than one, so this system multiplies their total XP according to how many there are. A very small party raises the multiplier one step and a very large one lowers it.",
     "adjustedXpTip": "Total XP times the group multiplier. It only measures difficulty: it is not the XP the characters earn.",
     "thresholdsTip": "The limits of every character in the party, by level, added together. The difficulty is the highest one the adjusted XP reaches.",
-    "budgetsTip": "The XP budgets of every character in the party, by level, added together. The difficulty is the highest one the total XP reaches.",
-    "libraryTag": "Does not change the result"
+    "budgetsTip": "The XP budgets of every character in the party, by level, added together. The difficulty is the highest one the total XP reaches."
   },
   "scaleConverter": {
     "hintUnit": "Type a distance and pick its unit. The result shows it in the other units.",
@@ -615,9 +618,10 @@
   },
   "encounterLibrary": {
     "counts": {
+      "characters": "{n} characters | {n} character | {n} characters",
       "creatures": "{n} creatures | {n} creature | {n} creatures",
       "parties": "{n} parties | {n} party | {n} parties",
-      "list": "{creatures}, {parties}"
+      "list": "{characters}, {creatures}, {parties}"
     },
     "results": {
       "merged": "Import finished. Added: {added}. Skipped: {skipped}.",
@@ -633,26 +637,37 @@
       "characterLimit": "A party can have up to {max} characters.",
       "invalidCreature": "That creature couldn't be saved. Check its fields.",
       "invalidParty": "That party couldn't be saved. Check its fields.",
+      "savedCharacterLimit": "The library is full: it holds up to {max} characters.",
+      "invalidSavedCharacter": "That character couldn't be saved. Check its fields.",
       "notFound": "That entry is no longer in the library."
     },
     "panel": {
       "title": "My library",
-      "hint": "Your own creatures and parties for this rules system, saved in this browser.",
+      "tabCharacters": "Characters",
+      "tabParties": "Parties",
+      "tabCreatures": "Creatures",
+      "addCharacter": "New character",
+      "searchCharacters": "Search characters",
+      "searchParties": "Search parties",
+      "searchCreatures": "Search creatures",
+      "noCharacters": "No characters yet. Save the players' characters to add them to any encounter.",
+      "noParties": "No parties yet. Save a party to load it into any encounter.",
+      "noCreatures": "No creatures yet. Save the creatures you use often to add them to any encounter.",
+      "noMatches": "Nothing matches your search.",
+      "metaParty": "{n} characters | {n} character | {n} characters",
+      "backupOptions": "Import options and delete all",
       "sections": "Library sections",
-      "myCreatures": "My creatures ({n})",
-      "myParties": "My parties ({n})",
-      "usage": "{n} of {max}",
       "addCreature": "New creature",
       "addParty": "New party",
-      "filter": "Filter by name or tag",
-      "noCreatures": "No creatures saved yet.",
-      "noMatches": "No creatures match the filter.",
-      "noParties": "No parties saved yet.",
       "tagList": "Tags",
       "metaCr": "CR {cr}",
       "metaCrXp": "CR {cr} · {xp} XP",
       "metaXp": "{xp} XP",
       "metaLevel": "level {level}",
+      "add": "Add",
+      "addToParty": "Add to party: {name}",
+      "addToEnemies": "Add to enemies: {name}",
+      "dragHandle": "Drag to the encounter",
       "editNamed": "Edit {name}",
       "deleteNamed": "Delete {name}",
       "save": "Save",
@@ -665,9 +680,16 @@
       "import": "Import library",
       "deleteAll": "Delete all",
       "replace": "Replace",
-      "clearPrompt": "Delete every creature and party in this library? This cannot be undone.",
+      "clearPrompt": "Delete every character, creature and party in this library? This cannot be undone.",
       "replacePrompt": "Replace your whole library with the contents of {file}? This cannot be undone.",
       "dismiss": "Dismiss message"
+    },
+    "characterForm": {
+      "newTitle": "New character",
+      "editTitle": "Edit character",
+      "name": "Character name",
+      "level": "Level",
+      "note": "Note (optional)"
     },
     "creatureForm": {
       "newTitle": "New creature",

@@ -1,18 +1,20 @@
 import { z } from 'zod'
 import {
-  emptyLibrary, libraryCreatureSchema, libraryPartySchema, librarySchema, mergeLibrary, replaceLibrary, LIBRARY_LIMITS,
-  type Library, type LibraryCreature, type LibraryParty, type ListCounts,
+  emptyLibrary, filterCharacters, libraryCreatureSchema, libraryPartySchema, librarySchema, mergeLibrary, replaceLibrary, savedCharacterSchema, LIBRARY_LIMITS,
+  type Library, type LibraryCreature, type LibraryParty, type ListCounts, type SavedCharacter,
 } from '~~/core/library'
 import { downloadJson, readStorage, writeStorage } from '~/composables/useToolState'
 import { encounterLibraryKey } from '~/utils/storageKeys'
 import { systems } from '~/utils/systems'
 
-const VERSION = 1
+// Version 2 added standalone characters; version 1 files have none and still load
+const VERSION = 2
 
 // Saved and exported format; the system id keeps libraries of different systems apart
-const envelopeSchema = z.object({ version: z.literal(VERSION), systemId: z.string().min(1), data: librarySchema })
+const envelopeSchema = z.object({ version: z.union([z.literal(1), z.literal(VERSION)]), systemId: z.string().min(1), data: librarySchema })
 
 export type CreatureInput = Omit<LibraryCreature, 'id'>
+export type SavedCharacterInput = Omit<SavedCharacter, 'id'>
 export type PartyInput = Omit<LibraryParty, 'id'>
 
 export type LibraryChangeResult =
@@ -37,7 +39,7 @@ function parseEnvelope(text: string): z.infer<typeof envelopeSchema> | undefined
 
 export type EncounterLibrary = ReturnType<typeof useEncounterLibrary>
 
-// Encounter library of one system: creatures and parties persisted in localStorage, exportable and importable
+// Encounter library of one system: creatures, parties and characters persisted in localStorage, exportable and importable
 export function useEncounterLibrary(systemId: string) {
   const { t, locale } = useNuxtApp().$i18n
   const key = encounterLibraryKey(systemId)
@@ -119,6 +121,35 @@ export function useEncounterLibrary(systemId: string) {
     return { ok: true, id: party.id }
   }
 
+  // Adds a standalone character, or replaces the one with `id`
+  function saveCharacter(input: SavedCharacterInput, id?: string): LibraryChangeResult {
+    hydrate()
+    const { characters } = state.value
+    if (id === undefined && characters.length >= LIBRARY_LIMITS.characters) {
+      return failure('limit', t('encounterLibrary.errors.savedCharacterLimit', { max: LIBRARY_LIMITS.characters }))
+    }
+    if (id !== undefined && !characters.some((item) => item.id === id)) {
+      return failure('notFound', t('encounterLibrary.errors.notFound'))
+    }
+    const parsed = savedCharacterSchema.safeParse({ ...input, id: id ?? crypto.randomUUID() })
+    if (!parsed.success) return failure('invalid', t('encounterLibrary.errors.invalidSavedCharacter'))
+    const character = parsed.data
+    commit({
+      ...state.value,
+      characters: id === undefined ? [...characters, character] : characters.map((item) => item.id === id ? character : item),
+    })
+    return { ok: true, id: character.id }
+  }
+
+  function removeCharacter(id: string): void {
+    hydrate()
+    commit({ ...state.value, characters: state.value.characters.filter((item) => item.id !== id) })
+  }
+
+  function searchCharacters(query: string): SavedCharacter[] {
+    return filterCharacters(state.value.characters, query)
+  }
+
   function removeCreature(id: string): void {
     hydrate()
     commit({ ...state.value, creatures: state.value.creatures.filter((item) => item.id !== id) })
@@ -149,6 +180,7 @@ export function useEncounterLibrary(systemId: string) {
 
   function describeCounts(counts: ListCounts): string {
     return t('encounterLibrary.counts.list', {
+      characters: t('encounterLibrary.counts.characters', counts.characters),
       creatures: t('encounterLibrary.counts.creatures', counts.creatures),
       parties: t('encounterLibrary.counts.parties', counts.parties),
     })
@@ -169,9 +201,10 @@ export function useEncounterLibrary(systemId: string) {
     hydrate()
     if (mode === 'replace') {
       commit(replaceLibrary(envelope.data))
-      const added = { creatures: envelope.data.creatures.length, parties: envelope.data.parties.length }
+      const { creatures, parties, characters } = envelope.data
+      const added = { creatures: creatures.length, parties: parties.length, characters: characters.length }
       const message = t('encounterLibrary.results.replaced', { total: describeCounts(added) })
-      return { ok: true, added, skipped: { creatures: 0, parties: 0 }, message }
+      return { ok: true, added, skipped: { creatures: 0, parties: 0, characters: 0 }, message }
     }
     const { library, added, skipped } = mergeLibrary(state.value, envelope.data)
     commit(library)
@@ -188,6 +221,10 @@ export function useEncounterLibrary(systemId: string) {
     addParty: (input: PartyInput) => saveParty(input),
     updateParty: (id: string, input: PartyInput) => saveParty(input, id),
     removeParty,
+    addCharacter: (input: SavedCharacterInput) => saveCharacter(input),
+    updateCharacter: (id: string, input: SavedCharacterInput) => saveCharacter(input, id),
+    removeCharacter,
+    searchCharacters,
     clear,
     exportJson,
     importJson,

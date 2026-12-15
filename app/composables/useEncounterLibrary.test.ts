@@ -2,7 +2,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LIBRARY_LIMITS, emptyLibrary, type Library } from '~~/core/library'
 import { systems } from '~/utils/systems'
-import { useEncounterLibrary, type CreatureInput, type PartyInput } from './useEncounterLibrary'
+import { useEncounterLibrary, type CreatureInput, type PartyInput, type SavedCharacterInput } from './useEncounterLibrary'
 
 const SYSTEM = 'system-a'
 const KEY = 'library:encounter:system-a'
@@ -14,8 +14,8 @@ function file(content: string): Blob {
   return new Blob([content], { type: 'application/json' })
 }
 
-function libraryFile(data: Library, systemId = SYSTEM): Blob {
-  return file(JSON.stringify({ version: 1, systemId, data }))
+function libraryFile(data: Partial<Library>, systemId = SYSTEM, version = 2): Blob {
+  return file(JSON.stringify({ version, systemId, data }))
 }
 
 function creature(id: string) {
@@ -45,7 +45,7 @@ describe('useEncounterLibrary', () => {
     const reloaded = useEncounterLibrary(SYSTEM).library.value
     expect(reloaded).toEqual(first.library.value)
     expect(reloaded.creatures.map((item) => item.name)).toEqual(['Goblin'])
-    expect(JSON.parse(window.localStorage.getItem(KEY) as string)).toMatchObject({ version: 1, systemId: SYSTEM })
+    expect(JSON.parse(window.localStorage.getItem(KEY) as string)).toMatchObject({ version: 2, systemId: SYSTEM })
   })
 
   it('hydrates on mount inside a component', async () => {
@@ -116,14 +116,26 @@ describe('useEncounterLibrary', () => {
   it('an export imported into an empty library restores it', async () => {
     const source = useEncounterLibrary(SYSTEM)
     source.addCreature(goblin)
+    source.addCharacter({ name: 'Aria', level: 4 })
     source.addParty(heroes)
     const exported = await download(source.exportJson)
     const saved = source.library.value
     expect(exported.name).toBe('library-system-a.json')
     source.clear()
     const target = useEncounterLibrary(SYSTEM)
-    expect(await target.importJson(file(exported.text), 'merge')).toMatchObject({ ok: true, added: { creatures: 1, parties: 1 } })
+    expect(await target.importJson(file(exported.text), 'merge')).toMatchObject({ ok: true, added: { creatures: 1, parties: 1, characters: 1 } })
     expect(target.library.value).toEqual(saved)
+  })
+
+  it('reports the characters added and skipped in the import message', async () => {
+    const store = useEncounterLibrary(SYSTEM)
+    const characters = [{ id: 'c1', name: 'Ana', level: 3 }, { id: 'c2', name: 'Bo', level: 1 }]
+    const first = await store.importJson(libraryFile({ creatures: [], parties: [], characters }), 'merge')
+    expect(first).toMatchObject({ ok: true, message: 'Import finished. Added: 2 characters, 0 creatures, 0 parties. Skipped: 0 characters, 0 creatures, 0 parties.' })
+    const again = await store.importJson(libraryFile({ creatures: [], parties: [], characters: [characters[0]!] }), 'merge')
+    expect(again).toMatchObject({ ok: true, message: 'Import finished. Added: 0 characters, 0 creatures, 0 parties. Skipped: 1 character, 0 creatures, 0 parties.' })
+    const replaced = await store.importJson(libraryFile({ creatures: [], parties: [], characters }), 'replace')
+    expect(replaced).toMatchObject({ ok: true, message: 'Library replaced. It now has: 2 characters, 0 creatures, 0 parties.' })
   })
 
   it('merge skips existing ids, adds new ones within limits and counts both', async () => {
@@ -134,9 +146,9 @@ describe('useEncounterLibrary', () => {
     const result = await store.importJson(libraryFile(incoming), 'merge')
     expect(result).toEqual({
       ok: true,
-      added: { creatures: 1, parties: 1 },
-      skipped: { creatures: 2, parties: 0 },
-      message: 'Import finished. Added: 1 creature, 1 party. Skipped: 2 creatures, 0 parties.',
+      added: { creatures: 1, parties: 1, characters: 0 },
+      skipped: { creatures: 2, parties: 0, characters: 0 },
+      message: 'Import finished. Added: 0 characters, 1 creature, 1 party. Skipped: 0 characters, 2 creatures, 0 parties.',
     })
     expect(store.library.value.creatures).toHaveLength(LIBRARY_LIMITS.creatures)
     expect(store.library.value.creatures[0]!.name).toBe('Goblin')
@@ -147,8 +159,8 @@ describe('useEncounterLibrary', () => {
     const store = useEncounterLibrary(SYSTEM)
     store.addCreature(goblin)
     store.addParty(heroes)
-    const incoming = { creatures: [creature('new')], parties: [] }
-    expect(await store.importJson(libraryFile(incoming), 'replace')).toMatchObject({ ok: true, added: { creatures: 1, parties: 0 } })
+    const incoming = { creatures: [creature('new')], parties: [], characters: [] }
+    expect(await store.importJson(libraryFile(incoming), 'replace')).toMatchObject({ ok: true, added: { creatures: 1, parties: 0, characters: 0 } })
     expect(store.library.value).toEqual(incoming)
     expect(useEncounterLibrary(SYSTEM).library.value).toEqual(incoming)
   })
@@ -157,11 +169,11 @@ describe('useEncounterLibrary', () => {
     const store = useEncounterLibrary(SYSTEM)
     store.addCreature(goblin)
     const before = window.localStorage.getItem(KEY)
-    const data = { creatures: [creature('new')], parties: [] }
+    const data = { creatures: [creature('new')], parties: [], characters: [] }
     const bad = [
       'not json',
       'null',
-      JSON.stringify({ version: 2, systemId: SYSTEM, data }),
+      JSON.stringify({ version: 3, systemId: SYSTEM, data }),
       JSON.stringify({ version: 1, data }),
       JSON.stringify({ version: 1, systemId: SYSTEM, data: { creatures: [creature('new'), { id: 'x' }], parties: [] } }),
     ]
@@ -175,6 +187,52 @@ describe('useEncounterLibrary', () => {
     }
     expect(window.localStorage.getItem(KEY)).toBe(before)
     expect(store.library.value.creatures).toHaveLength(1)
+  })
+
+  describe('characters', () => {
+    const aria: SavedCharacterInput = { name: 'Aria', level: 4, note: 'Elf ranger' }
+
+    it('creates, updates, deletes and searches', () => {
+      const store = useEncounterLibrary(SYSTEM)
+      const created = store.addCharacter(aria)
+      expect(created.ok).toBe(true)
+      const id = (created as { id: string }).id
+      store.addCharacter({ name: 'Borin', level: 2 })
+      expect(store.searchCharacters('RANGER').map((item) => item.name)).toEqual(['Aria'])
+      expect(store.searchCharacters('bor').map((item) => item.name)).toEqual(['Borin'])
+      expect(store.searchCharacters('  ')).toHaveLength(2)
+      expect(store.updateCharacter(id, { name: 'Aria II', level: 5 })).toEqual({ ok: true, id })
+      expect(store.library.value.characters[0]).toEqual({ id, name: 'Aria II', level: 5 })
+      expect(store.updateCharacter('missing', aria)).toMatchObject({ ok: false, reason: 'notFound' })
+      expect(useEncounterLibrary(SYSTEM).library.value.characters).toHaveLength(2)
+      store.removeCharacter(id)
+      expect(store.library.value.characters.map((item) => item.name)).toEqual(['Borin'])
+    })
+
+    it('rejects invalid input and enforces the limit', () => {
+      const store = useEncounterLibrary(SYSTEM)
+      for (const bad of [{ name: '  ', level: 3 }, { name: 'A', level: 0 }, { name: 'A', level: 31 }, { name: 'A', level: 1.5 }, { name: 'A', level: 1, note: 'x'.repeat(LIBRARY_LIMITS.noteLength + 1) }]) {
+        expect(store.addCharacter(bad)).toMatchObject({ ok: false, reason: 'invalid' })
+      }
+      for (let i = 0; i < LIBRARY_LIMITS.characters; i++) store.addCharacter({ name: `C${i}`, level: 1 })
+      expect(store.addCharacter(aria)).toMatchObject({ ok: false, reason: 'limit' })
+      expect(store.library.value.characters).toHaveLength(LIBRARY_LIMITS.characters)
+    })
+
+    it('exports characters and imports a file or stored library from before them', async () => {
+      const store = useEncounterLibrary(SYSTEM)
+      store.addCharacter(aria)
+      const exported = await download(store.exportJson)
+      expect(JSON.parse(exported.text).data.characters).toHaveLength(1)
+      const legacy = { creatures: [creature('a')], parties: [] }
+      window.localStorage.setItem(KEY, JSON.stringify({ version: 1, systemId: SYSTEM, data: legacy }))
+      expect(useEncounterLibrary(SYSTEM).library.value).toEqual({ ...legacy, characters: [] })
+      const target = useEncounterLibrary(SYSTEM)
+      target.addCharacter(aria)
+      expect(await target.importJson(libraryFile(legacy, SYSTEM, 1), 'merge')).toMatchObject({ ok: true, added: { creatures: 0, characters: 0 } })
+      expect(await target.importJson(libraryFile(legacy, SYSTEM, 1), 'replace')).toMatchObject({ ok: true, added: { creatures: 1, characters: 0 } })
+      expect(target.library.value.characters).toEqual([])
+    })
   })
 
   it('works when localStorage throws', () => {

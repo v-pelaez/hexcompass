@@ -456,6 +456,10 @@
     "removeCharacter": "Quitar personaje {n}",
     "characterCount": "{n} de {max}",
     "tooManyForCharacters": "El modo Personajes admite hasta {max} personajes y tus bloques suman {n}. Baja las cantidades para cambiar.",
+    "partyFull": "El grupo está completo: admite hasta {max} personajes.",
+    "characterAdded": "{name} se ha unido al grupo.",
+    "dropOnlyParty": "Los personajes solo pueden unirse al grupo",
+    "dropOnlyEnemies": "Las criaturas solo pueden unirse a los enemigos",
     "partyLoaded": "Se ha cargado \"{name}\".",
     "partyLoadedGrouped": "Se ha cargado \"{name}\", agrupado por nivel. Cambia a Personajes para ver nombres y clases.",
     "howEnemies": "Añade enemigos de tu biblioteca, por valor de desafío o con XP propia.",
@@ -466,8 +470,7 @@
     "multiplierTip": "Varios enemigos actúan más veces que uno solo, así que este sistema multiplica su XP total según cuántos sean. Un grupo muy pequeño sube el multiplicador un paso y uno muy grande lo baja.",
     "adjustedXpTip": "La XP total por el multiplicador de grupo. Solo mide la dificultad: no es la XP que ganan los personajes.",
     "thresholdsTip": "Los límites de cada personaje del grupo, según su nivel, sumados. La dificultad es la más alta que alcanza la XP ajustada.",
-    "budgetsTip": "Los presupuestos de XP de cada personaje del grupo, según su nivel, sumados. La dificultad es la más alta que alcanza la XP total.",
-    "libraryTag": "No cambia el resultado"
+    "budgetsTip": "Los presupuestos de XP de cada personaje del grupo, según su nivel, sumados. La dificultad es la más alta que alcanza la XP total."
   },
   "scaleConverter": {
     "hintUnit": "Escribe una distancia y elige su unidad. El resultado la muestra en las demás unidades.",
@@ -615,9 +618,10 @@
   },
   "encounterLibrary": {
     "counts": {
+      "characters": "{n} personajes | {n} personaje | {n} personajes",
       "creatures": "{n} criaturas | {n} criatura | {n} criaturas",
       "parties": "{n} grupos | {n} grupo | {n} grupos",
-      "list": "{creatures}, {parties}"
+      "list": "{characters}, {creatures}, {parties}"
     },
     "results": {
       "merged": "Importación terminada. Añadido: {added}. Omitido: {skipped}.",
@@ -633,26 +637,37 @@
       "characterLimit": "Un grupo puede tener hasta {max} personajes.",
       "invalidCreature": "No se pudo guardar esa criatura. Revisa sus campos.",
       "invalidParty": "No se pudo guardar ese grupo. Revisa sus campos.",
+      "savedCharacterLimit": "La biblioteca está llena: admite hasta {max} personajes.",
+      "invalidSavedCharacter": "No se pudo guardar ese personaje. Revisa sus campos.",
       "notFound": "Esa entrada ya no está en la biblioteca."
     },
     "panel": {
       "title": "Mi biblioteca",
-      "hint": "Tus criaturas y grupos para este sistema de reglas, guardados en este navegador.",
+      "tabCharacters": "Personajes",
+      "tabParties": "Grupos",
+      "tabCreatures": "Criaturas",
+      "addCharacter": "Nuevo personaje",
+      "searchCharacters": "Buscar personajes",
+      "searchParties": "Buscar grupos",
+      "searchCreatures": "Buscar criaturas",
+      "noCharacters": "Aún no hay personajes. Guarda los personajes de los jugadores para añadirlos a cualquier encuentro.",
+      "noParties": "Aún no hay grupos. Guarda un grupo para cargarlo en cualquier encuentro.",
+      "noCreatures": "Aún no hay criaturas. Guarda las criaturas que usas a menudo para añadirlas a cualquier encuentro.",
+      "noMatches": "Nada coincide con tu búsqueda.",
+      "metaParty": "{n} personajes | {n} personaje | {n} personajes",
+      "backupOptions": "Opciones de importación y borrar todo",
       "sections": "Secciones de la biblioteca",
-      "myCreatures": "Mis criaturas ({n})",
-      "myParties": "Mis grupos ({n})",
-      "usage": "{n} de {max}",
       "addCreature": "Nueva criatura",
       "addParty": "Nuevo grupo",
-      "filter": "Filtrar por nombre o etiqueta",
-      "noCreatures": "Aún no hay criaturas guardadas.",
-      "noMatches": "Ninguna criatura coincide con el filtro.",
-      "noParties": "Aún no hay grupos guardados.",
       "tagList": "Etiquetas",
       "metaCr": "VD {cr}",
       "metaCrXp": "VD {cr} · {xp} PX",
       "metaXp": "{xp} PX",
       "metaLevel": "nivel {level}",
+      "add": "Añadir",
+      "addToParty": "Añadir al grupo: {name}",
+      "addToEnemies": "Añadir a los enemigos: {name}",
+      "dragHandle": "Arrastrar al encuentro",
       "editNamed": "Editar {name}",
       "deleteNamed": "Borrar {name}",
       "save": "Guardar",
@@ -665,9 +680,16 @@
       "import": "Importar biblioteca",
       "deleteAll": "Borrar todo",
       "replace": "Reemplazar",
-      "clearPrompt": "¿Borrar todas las criaturas y grupos de esta biblioteca? No se puede deshacer.",
+      "clearPrompt": "¿Borrar todos los personajes, criaturas y grupos de esta biblioteca? No se puede deshacer.",
       "replacePrompt": "¿Reemplazar toda tu biblioteca con el contenido de {file}? No se puede deshacer.",
       "dismiss": "Descartar mensaje"
+    },
+    "characterForm": {
+      "newTitle": "Nuevo personaje",
+      "editTitle": "Editar personaje",
+      "name": "Nombre del personaje",
+      "level": "Nivel",
+      "note": "Nota (opcional)"
     },
     "creatureForm": {
       "newTitle": "Nueva criatura",
