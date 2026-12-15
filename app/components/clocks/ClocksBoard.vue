@@ -133,7 +133,7 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
           </form>
         </fieldset>
         <div role="group" aria-labelledby="clock-templates" class="flex flex-wrap items-center gap-2">
-          <span id="clock-templates" class="w-full text-sm font-semibold">{{ t('clocks.templatesTitle') }}</span>
+          <span id="clock-templates" class="w-full text-sm font-semibold lg:w-auto">{{ t('clocks.templatesTitle') }}</span>
           <button v-for="item in templates" :key="item.key" type="button" :class="chipClass" :data-testid="`template-${item.key}`" @click="add(item.segments, t(`clocks.templates.${item.key}`), item.tone)">
             <span class="size-2.5 shrink-0 rounded-full" :class="item.dot" aria-hidden="true" />{{ t('clocks.templateOption', { name: t(`clocks.templates.${item.key}`), segments: item.segments }) }}
           </button>
@@ -152,30 +152,33 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
       <p class="sr-only" role="status" aria-live="polite" data-testid="announcer">{{ announcement }}</p>
     </div>
 
-    <template #result>
-    <div v-if="data.clocks.length === 0" class="rounded-xl border border-dashed border-line bg-raised px-4 py-6 text-center" data-testid="empty">
-      <p class="mb-3 text-muted">{{ t('clocks.empty') }}</p>
-      <div class="flex flex-wrap justify-center gap-2">
-        <button v-for="item in templates" :key="item.key" type="button" :class="chipClass" :data-testid="`template-${item.key}`" @click="add(item.segments, t(`clocks.templates.${item.key}`), item.tone)">
-          <span class="size-2.5 shrink-0 rounded-full" :class="item.dot" aria-hidden="true" />{{ t('clocks.templateOption', { name: t(`clocks.templates.${item.key}`), segments: item.segments }) }}
-        </button>
+    <!-- Full width: in the narrow result column the clock cards had no room -->
+    <template #below>
+      <div class="mt-4 space-y-3" data-testid="clock-area">
+        <div v-if="data.clocks.length === 0" class="rounded-xl border border-dashed border-line bg-raised px-4 py-6 text-center" data-testid="empty">
+          <p class="mb-3 text-muted">{{ t('clocks.empty') }}</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button v-for="item in templates" :key="item.key" type="button" :class="chipClass" :data-testid="`template-${item.key}`" @click="add(item.segments, t(`clocks.templates.${item.key}`), item.tone)">
+              <span class="size-2.5 shrink-0 rounded-full" :class="item.dot" aria-hidden="true" />{{ t('clocks.templateOption', { name: t(`clocks.templates.${item.key}`), segments: item.segments }) }}
+            </button>
+          </div>
+        </div>
+        <template v-else>
+          <GuideHint>{{ t('clocks.hintClocks') }}</GuideHint>
+          <ul ref="listEl" class="grid gap-4 md:grid-cols-2" data-testid="clock-list">
+            <ClocksClock
+              v-for="clock in shown"
+              :key="clock.id"
+              :clock="clock"
+              :dragging="dragId === clock.id"
+              @update="update"
+              @nudge="nudge(clock, $event)"
+              @drag-start="dragStart(clock)"
+              @delete="data.clocks = deleteClock(data.clocks, clock.id)"
+            />
+          </ul>
+        </template>
       </div>
-    </div>
-    <template v-else>
-    <GuideHint>{{ t('clocks.hintClocks') }}</GuideHint>
-    <ul ref="listEl" class="grid gap-4">
-      <ClocksClock
-        v-for="clock in shown"
-        :key="clock.id"
-        :clock="clock"
-        :dragging="dragId === clock.id"
-        @update="update"
-        @nudge="nudge(clock, $event)"
-        @drag-start="dragStart(clock)"
-        @delete="data.clocks = deleteClock(data.clocks, clock.id)"
-      />
-    </ul>
-    </template>
     </template>
   </ToolPage>
 </template>
