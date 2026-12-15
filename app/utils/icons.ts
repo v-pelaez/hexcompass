@@ -1,6 +1,8 @@
 import type { Component } from 'vue'
 import {
   ChartColumn,
+  ArrowLeft,
+  Check,
   Dices,
   Ruler,
   Coins,
@@ -146,6 +148,8 @@ export const lucideIcons = {
   handshake: Handshake,
   swords: SwordsIcon,
   ban: Ban,
+  'arrow-left': ArrowLeft,
+  check: Check,
 } as const satisfies Record<string, Component>
 
 export type IconName = keyof typeof lucideIcons | 'github'
