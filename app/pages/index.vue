@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePinnedTools } from '~/composables/usePinnedTools'
 import { groupToolsByCategory } from '~/utils/plannedTools'
 
 const { t, locale } = useI18n()
@@ -17,7 +16,6 @@ const kicker = [
 const filter = ref<ToolFilterValue>('all')
 const groups = computed(() => groupToolsByCategory(toolsFor(filter.value)))
 const categoryIcons = { live: 'zap', prep: 'compass', character: 'players' } as const
-const { pinned } = usePinnedTools()
 const counts = { all: toolsFor('all').length, players: toolsFor('players').length, gms: toolsFor('gms').length }
 
 const systemName = (names: { en: string, es?: string }) => (locale.value === 'es' ? names.es : undefined) ?? names.en
@@ -35,8 +33,6 @@ const systemName = (names: { en: string, es?: string }) => (locale.value === 'es
       <h1 class="mt-3 max-w-3xl text-3xl font-bold leading-tight lg:text-5xl">{{ t('home.title') }}</h1>
       <p class="mt-3 max-w-2xl text-base text-muted lg:text-lg">{{ t('home.lead') }}</p>
     </section>
-
-    <PinnedTools v-if="pinned.length > 0" class="mt-8" />
 
     <section id="tools" class="mt-8">
       <div class="flex flex-wrap items-center justify-between gap-3">

@@ -27,9 +27,9 @@ describe('ToolsDrawer', () => {
     await useRouter().push('/')
   })
 
-  it.each(['tools-trigger', 'menu-trigger'])('opens from %s with chips, tools and About', async (trigger) => {
+  it('opens from the Tools button with chips, tools and About at the end', async () => {
     expect(drawer()).toBeNull()
-    const { button } = await openDrawer(trigger)
+    const { button } = await openDrawer()
     expect(button.attributes('aria-expanded')).toBe('true')
     const panel = new DOMWrapper(drawer()!)
     expect(panel.attributes('role')).toBe('dialog')
@@ -37,6 +37,11 @@ describe('ToolsDrawer', () => {
     expect(panel.findAll('[data-filter]')).toHaveLength(3)
     expect(panel.findAll('li[data-tool]')).toHaveLength(9)
     expect(panel.find('a[href$="/about"]').exists()).toBe(true)
+    // About closes the drawer, after the list and below a top border
+    const links = [...drawer()!.querySelectorAll('a[href]')]
+    expect(links.at(-1)?.getAttribute('href')).toMatch(/\/about$/)
+    expect(links.at(-1)?.closest('nav')?.className).toContain('border-t')
+    expect(panel.find('[data-group="pinned"]').exists()).toBe(false)
     expect(panel.find('[hreflang]').exists()).toBe(false)
     expect(panel.find('a[href*="github.com"]').exists()).toBe(false)
   })
