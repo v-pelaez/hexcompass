@@ -170,27 +170,30 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
         </button>
       </div>
 
-      <div v-if="data.clocks.length === 0" class="rounded-xl border border-dashed border-line bg-raised px-4 py-6 text-center" data-testid="empty">
-        <p class="mb-3 text-muted">{{ t('clocks.empty') }}</p>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button v-for="item in templates" :key="item.key" type="button" :class="chipClass" :data-testid="`template-${item.key}`" @click="add(item.segments, t(`clocks.templates.${item.key}`), item.tone)">
-            <span class="size-2.5 shrink-0 rounded-full" :class="item.dot" aria-hidden="true" />{{ t('clocks.templateOption', { name: t(`clocks.templates.${item.key}`), segments: item.segments }) }}
-          </button>
-        </div>
-      </div>
-      <ul v-else ref="listEl" class="grid gap-4 md:grid-cols-2">
-        <ClocksClock
-          v-for="clock in shown"
-          :key="clock.id"
-          :clock="clock"
-          :dragging="dragId === clock.id"
-          @update="update"
-          @nudge="nudge(clock, $event)"
-          @drag-start="dragStart(clock)"
-          @delete="data.clocks = deleteClock(data.clocks, clock.id)"
-        />
-      </ul>
       <p class="sr-only" role="status" aria-live="polite" data-testid="announcer">{{ announcement }}</p>
     </div>
+
+    <template #result>
+    <div v-if="data.clocks.length === 0" class="rounded-xl border border-dashed border-line bg-raised px-4 py-6 text-center" data-testid="empty">
+      <p class="mb-3 text-muted">{{ t('clocks.empty') }}</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button v-for="item in templates" :key="item.key" type="button" :class="chipClass" :data-testid="`template-${item.key}`" @click="add(item.segments, t(`clocks.templates.${item.key}`), item.tone)">
+          <span class="size-2.5 shrink-0 rounded-full" :class="item.dot" aria-hidden="true" />{{ t('clocks.templateOption', { name: t(`clocks.templates.${item.key}`), segments: item.segments }) }}
+        </button>
+      </div>
+    </div>
+    <ul v-else ref="listEl" class="grid gap-4">
+      <ClocksClock
+        v-for="clock in shown"
+        :key="clock.id"
+        :clock="clock"
+        :dragging="dragId === clock.id"
+        @update="update"
+        @nudge="nudge(clock, $event)"
+        @drag-start="dragStart(clock)"
+        @delete="data.clocks = deleteClock(data.clocks, clock.id)"
+      />
+    </ul>
+    </template>
   </ToolPage>
 </template>
