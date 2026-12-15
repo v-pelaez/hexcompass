@@ -7,6 +7,35 @@ import { clocksStateSchema } from './clocksState.ts'
 describe('ClocksBoard', () => {
   beforeEach(() => window.localStorage.clear())
 
+  // The layout itself is checked in a browser; here, that the clocks are not in the narrow side column
+  it('shows the empty state and the clocks across the page width, with no result column', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    expect(wrapper.find('[data-testid="result"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="clock-area"] [data-testid="empty"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    const list = wrapper.get('[data-testid="clock-area"] [data-testid="clock-list"]')
+    expect(list.findAll('[data-testid="clock"]')).toHaveLength(1)
+    expect(list.classes()).toContain('md:grid-cols-2')
+    expect(wrapper.find('[data-testid="result"]').exists()).toBe(false)
+  })
+
+  // Two cards per row: the column under the pointer decides the place
+  it('dragging picks the clock under the pointer in a two-column grid', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    for (let i = 0; i < 4; i++) await wrapper.get('[data-testid="add-4"]').trigger('click')
+    const names = () => wrapper.findAll('[data-testid="clock-name"]').map(input => (input.element as HTMLInputElement).value)
+    const [a, b, c, d] = names()
+    wrapper.findAll('[data-testid="clock"]').forEach((card, i) => {
+      const rect = new DOMRect((i % 2) * 110, Math.floor(i / 2) * 110, 100, 100)
+      card.element.getBoundingClientRect = () => rect
+    })
+    await wrapper.findAll('[data-testid="handle"]')[0]!.trigger('pointerdown', { button: 0, pointerType: 'mouse' })
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 150, clientY: 150 }))
+    window.dispatchEvent(new Event('pointerup'))
+    await nextTick()
+    expect(names()).toEqual([b, c, d, a])
+  })
+
   it('adds a clock, fills it with +/- and exposes the accessible label', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
     await wrapper.get('[data-testid="add-6"]').trigger('click')
