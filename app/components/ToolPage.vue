@@ -18,6 +18,10 @@ const props = defineProps<{
   importError?: string | null
   // Localized name of what gets reset, for the confirmation
   resetLabel?: string
+  // The history slot holds a taller panel with its own scroll instead of a short list
+  tallHistory?: boolean
+  // Accessible name of the history slot when it is not a history
+  historyLabel?: string
 }>()
 
 const emit = defineEmits<{
@@ -149,7 +153,7 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
         <aside v-if="slots.result" :aria-label="t('toolPage.result')" class="rounded-2xl border border-line bg-panel p-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:max-h-[calc(100vh-var(--header-height)-2rem)] lg:overflow-y-auto" data-testid="result">
           <slot name="result" />
         </aside>
-        <aside v-if="slots.history" :aria-label="t('toolPage.history')" class="max-h-[220px] overflow-y-auto rounded-2xl border border-line bg-panel p-4" data-testid="history">
+        <aside v-if="slots.history" :aria-label="historyLabel ?? t('toolPage.history')" class="overflow-y-auto rounded-2xl border border-line bg-panel p-4" :class="tallHistory ? 'max-h-[min(640px,calc(100vh-var(--header-height)-2rem))]' : 'max-h-[220px]'" data-testid="history">
           <slot name="history" />
         </aside>
       </div>

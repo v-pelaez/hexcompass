@@ -65,6 +65,7 @@ describe('EncounterCalculator with an empty library', () => {
 
   it('shows the picker as soon as the panel saves a creature', async () => {
     const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await click(wrapper, 'tab-creatures')
     await click(wrapper, 'new-creature')
     await wrapper.get('#lib-creature-name').setValue('Imp')
     await wrapper.get('[data-testid="creature-form"]').trigger('submit')
@@ -417,12 +418,15 @@ describe('EncounterCalculator layout and help', () => {
     expect(enemies.find('[data-testid="xp-source-help"]').exists()).toBe(true)
   })
 
-  it('keeps the library in its own block, outside the calculator', async () => {
+  it('puts the library in the side column, outside the calculator', async () => {
     const wrapper = await mountSuspended(EncounterCalculator, { props })
     expect(wrapper.find('[data-testid="inputs"] [data-testid="library-panel"]').exists()).toBe(false)
-    const block = wrapper.get('[data-testid="library-block"]')
-    expect(block.find('[data-testid="library-panel"]').exists()).toBe(true)
-    expect(block.get('[data-testid="library-tag"]').text()).toBe('Does not change the result')
+    const side = wrapper.get('[data-testid="history"]')
+    expect(side.find('[data-testid="library-panel"]').exists()).toBe(true)
+    expect(side.attributes('aria-label')).toBe('My library')
+    // After the result in the document, so it follows it on small screens
+    const order = wrapper.get('[data-testid="result"]').element.compareDocumentPosition(side.element)
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('explains the multiplier and adjusted XP only when the system uses them', async () => {

@@ -27,9 +27,11 @@ type OldLibrary = Omit<Library, 'characters'>
 const seed = (data: OldLibrary) => window.localStorage.setItem(KEY, JSON.stringify({ version: 1, systemId: SYSTEM, data }))
 const goblin = { id: 'g', name: 'Goblin', mode: 'cr' as const, cr: '1/4', tags: ['forest'] }
 const ogre = { id: 'o', name: 'Ogre', mode: 'xp' as const, xp: 450, tags: ['cave'] }
+const hero = { id: 'h', name: 'Ana', level: 3, note: 'Wizard of the north' }
 const heroes = { id: 'p', name: 'Heroes', characters: [{ id: 'c1', name: 'Ana', className: 'Wizard', level: 3 }] }
 const names = (wrapper: Wrapper, entry: string) => wrapper.findAll(`[data-testid="${entry}"] [data-testid="entry-name"]`).map(item => item.text())
 const click = (wrapper: Wrapper, id: string) => wrapper.get(`[data-testid="${id}"]`).trigger('click')
+const openTab = (wrapper: Wrapper, id: 'characters' | 'parties' | 'creatures') => click(wrapper, `tab-${id}`)
 const disabled = (wrapper: Wrapper, id: string) => wrapper.get(`[data-testid="${id}"]`).attributes('disabled') !== undefined
 
 async function importFile(wrapper: Wrapper, content: string) {
@@ -50,6 +52,7 @@ describe('LibraryPanel creatures', () => {
 
   it('creates a creature by CR with tags', async () => {
     const wrapper = await mount()
+    await openTab(wrapper, 'creatures')
     expect(wrapper.find('[data-testid="no-creatures"]').exists()).toBe(true)
     await click(wrapper, 'new-creature')
     expect(disabled(wrapper, 'creature-save')).toBe(true)
@@ -62,7 +65,6 @@ describe('LibraryPanel creatures', () => {
     expect(names(wrapper, 'creature-entry')).toEqual(['Goblin boss'])
     expect(wrapper.get('[data-testid="entry-meta"]').text()).toBe('CR 2 · 450 XP')
     expect(wrapper.findAll('[data-testid="entry-tag"]').map(item => item.text())).toEqual(['forest', 'boss'])
-    expect(wrapper.get('[data-testid="creature-usage"]').text()).toBe(`1 of ${LIBRARY_LIMITS.creatures}`)
     expect(stored().creatures[0]).toMatchObject({ name: 'Goblin boss', mode: 'cr', cr: '2', tags: ['forest', 'boss'] })
   })
 
@@ -75,6 +77,7 @@ describe('LibraryPanel creatures', () => {
   it('edits a creature, switching to XP without losing its CR', async () => {
     seed({ creatures: [goblin], parties: [] })
     const wrapper = await mount()
+    await openTab(wrapper, 'creatures')
     await click(wrapper, 'edit-creature')
     expect((wrapper.get('#lib-creature-name').element as HTMLInputElement).value).toBe('Goblin')
     await wrapper.get('#lib-creature-name').setValue('Chief')
@@ -90,6 +93,7 @@ describe('LibraryPanel creatures', () => {
   it('cancelling an edit changes nothing', async () => {
     seed({ creatures: [goblin], parties: [] })
     const wrapper = await mount()
+    await openTab(wrapper, 'creatures')
     await click(wrapper, 'edit-creature')
     await wrapper.get('#lib-creature-name').setValue('Other')
     await wrapper.get('[data-testid="creature-form"]').trigger('keydown', { key: 'Escape' })
@@ -99,6 +103,7 @@ describe('LibraryPanel creatures', () => {
 
   it('blocks saving with too many or too long tags', async () => {
     const wrapper = await mount()
+    await openTab(wrapper, 'creatures')
     await click(wrapper, 'new-creature')
     await wrapper.get('#lib-creature-name').setValue('Imp')
     await wrapper.get('#lib-creature-tags').setValue(Array.from({ length: LIBRARY_LIMITS.tags + 1 }, (_, i) => `t${i}`).join(','))
@@ -121,11 +126,11 @@ describe('LibraryPanel creatures', () => {
   it('filters by name or tag', async () => {
     seed({ creatures: [goblin, ogre], parties: [] })
     const wrapper = await mount()
-    await wrapper.get('#lib-filter').setValue('ogr')
+    await wrapper.get('#lib-search-creatures').setValue('ogr')
     expect(names(wrapper, 'creature-entry')).toEqual(['Ogre'])
-    await wrapper.get('#lib-filter').setValue('FOREST')
+    await wrapper.get('#lib-search-creatures').setValue('FOREST')
     expect(names(wrapper, 'creature-entry')).toEqual(['Goblin'])
-    await wrapper.get('#lib-filter').setValue('dragon')
+    await wrapper.get('#lib-search-creatures').setValue('dragon')
     expect(names(wrapper, 'creature-entry')).toEqual([])
     expect(wrapper.find('[data-testid="no-matches"]').exists()).toBe(true)
   })
@@ -133,6 +138,7 @@ describe('LibraryPanel creatures', () => {
   it('disables the add button when the library is full', async () => {
     seed({ creatures: Array.from({ length: LIBRARY_LIMITS.creatures }, (_, i) => ({ ...goblin, id: `id${i}` })), parties: [] })
     const wrapper = await mount()
+    await openTab(wrapper, 'creatures')
     expect(disabled(wrapper, 'new-creature')).toBe(true)
     expect(wrapper.get('[data-testid="creature-limit"]').text()).toContain(String(LIBRARY_LIMITS.creatures))
   })
@@ -143,7 +149,7 @@ describe('LibraryPanel parties', () => {
 
   it('creates a party with optional name and class, and shows the class note', async () => {
     const wrapper = await mount()
-    await click(wrapper, 'section-parties')
+    await click(wrapper, 'tab-parties')
     await click(wrapper, 'new-party')
     expect(wrapper.get('[data-testid="class-note"]').text()).toContain('only a label')
     await wrapper.get('#lib-party-name').setValue('Heroes')
@@ -154,13 +160,14 @@ describe('LibraryPanel parties', () => {
     await wrapper.get('#lib-char-level-0').setValue('4')
     await click(wrapper, 'add-character')
     await wrapper.get('[data-testid="party-form"]').trigger('submit')
-    expect(wrapper.findAll('[data-testid="entry-character"]').map(item => item.text())).toEqual(['Ana · Wizard · level 4', 'Character 2 · level 4'])
+    expect(wrapper.get('[data-testid="party-entry"] [data-testid="entry-meta"]').text()).toBe('2 characters · level 4')
     expect(stored().parties[0]!.characters.map(({ id: _id, ...rest }) => rest)).toEqual([{ name: 'Ana', className: 'Wizard', level: 4 }, { level: 4 }])
   })
 
   it('edits a party, removing a character, and deletes it', async () => {
     seed({ creatures: [], parties: [{ ...heroes, characters: [...heroes.characters, { id: 'c2', level: 5 }] }] })
     const wrapper = await mount()
+    await openTab(wrapper, 'parties')
     await click(wrapper, 'edit-party')
     await wrapper.get('#lib-party-name').setValue('Villains')
     await wrapper.findAll('[data-testid="remove-character"]')[1]!.trigger('click')
@@ -175,6 +182,7 @@ describe('LibraryPanel parties', () => {
 
   it('stops at the character and party limits', async () => {
     const wrapper = await mount()
+    await openTab(wrapper, 'parties')
     await click(wrapper, 'new-party')
     for (let i = 1; i < LIBRARY_LIMITS.partyCharacters; i++) await click(wrapper, 'add-character')
     expect(wrapper.findAll('[data-testid="character"]')).toHaveLength(LIBRARY_LIMITS.partyCharacters)
@@ -183,8 +191,137 @@ describe('LibraryPanel parties', () => {
     wrapper.unmount()
     seed({ creatures: [], parties: Array.from({ length: LIBRARY_LIMITS.parties }, (_, i) => ({ ...heroes, id: `p${i}` })) })
     const full = await mount()
+    await openTab(full, 'parties')
     expect(disabled(full, 'new-party')).toBe(true)
     expect(full.find('[data-testid="party-limit"]').exists()).toBe(true)
+  })
+})
+
+describe('LibraryPanel tabs', () => {
+  beforeEach(() => window.localStorage.clear())
+
+  it('shows three icon tabs without counts, on characters first', async () => {
+    seed({ creatures: [goblin, ogre], parties: [heroes] })
+    const wrapper = await mount()
+    const tabs = wrapper.findAll('[role="tab"]')
+    expect(tabs.map(tab => tab.text())).toEqual(['Characters', 'Parties', 'Creatures'])
+    for (const tab of tabs) expect(tab.find('svg').exists()).toBe(true)
+    expect(tabs.map(tab => tab.attributes('aria-selected'))).toEqual(['true', 'false', 'false'])
+    expect(wrapper.get('[data-testid="library-characters"]').attributes('style') ?? '').not.toContain('display: none')
+    expect(wrapper.get('[data-testid="library-creatures"]').attributes('style')).toContain('display: none')
+    await openTab(wrapper, 'creatures')
+    expect(wrapper.get('[data-testid="tab-creatures"]').attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('[data-testid="library-creatures"]').attributes('style') ?? '').not.toContain('display: none')
+    expect(wrapper.find('[data-testid="new-character"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="new-creature"]').text()).toBe('New creature')
+  })
+
+  it('moves between tabs with the arrow keys', async () => {
+    const wrapper = await mount()
+    await wrapper.get('[data-testid="tab-characters"]').trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.get('[data-testid="tab-parties"]').attributes('aria-selected')).toBe('true')
+    await wrapper.get('[data-testid="tab-parties"]').trigger('keydown', { key: 'ArrowLeft' })
+    await wrapper.get('[data-testid="tab-characters"]').trigger('keydown', { key: 'ArrowLeft' })
+    expect(wrapper.get('[data-testid="tab-creatures"]').attributes('aria-selected')).toBe('true')
+  })
+
+  it('shows an empty state with the create button on every tab', async () => {
+    const wrapper = await mount()
+    expect(wrapper.get('[data-testid="no-characters"]').text()).toContain('No characters yet')
+    expect(wrapper.find('[data-testid="new-character"]').exists()).toBe(true)
+    await openTab(wrapper, 'parties')
+    expect(wrapper.get('[data-testid="no-parties"]').text()).toContain('No parties yet')
+    expect(wrapper.find('[data-testid="new-party"]').exists()).toBe(true)
+    await openTab(wrapper, 'creatures')
+    expect(wrapper.get('[data-testid="no-creatures"]').text()).toContain('No creatures yet')
+    expect(wrapper.find('[data-testid="new-creature"]').exists()).toBe(true)
+  })
+
+  it('searches parties by name or character', async () => {
+    seed({ creatures: [], parties: [heroes, { id: 'q', name: 'Villains', characters: [{ id: 'c9', name: 'Zed', level: 7 }] }] })
+    const wrapper = await mount()
+    await openTab(wrapper, 'parties')
+    expect(wrapper.findAll('[data-testid="party-entry"] [data-testid="entry-meta"]').map(item => item.text())).toEqual(['1 character · level 3', '1 character · level 7'])
+    await wrapper.get('#lib-search-parties').setValue('zed')
+    expect(names(wrapper, 'party-entry')).toEqual(['Villains'])
+    await wrapper.get('#lib-search-parties').setValue('hero')
+    expect(names(wrapper, 'party-entry')).toEqual(['Heroes'])
+  })
+
+  it('has icon buttons to export and import with names and tooltips', async () => {
+    const wrapper = await mount()
+    for (const id of ['library-export', 'library-import']) {
+      const button = wrapper.get(`[data-testid="${id}"]`)
+      expect(button.attributes('aria-label')).toBeTruthy()
+      expect(button.attributes('title')).toBe(button.attributes('aria-label'))
+    }
+  })
+})
+
+describe('LibraryPanel characters', () => {
+  const seedCharacters = (characters: unknown[]) => window.localStorage.setItem(KEY, JSON.stringify({ version: 2, systemId: SYSTEM, data: { creatures: [], parties: [], characters } }))
+  beforeEach(() => window.localStorage.clear())
+
+  it('creates a character with a level and a note', async () => {
+    const wrapper = await mount()
+    await click(wrapper, 'new-character')
+    expect(disabled(wrapper, 'character-save')).toBe(true)
+    await wrapper.get('#lib-saved-char-name').setValue('  Ana ')
+    await wrapper.get('#lib-saved-char-level').setValue('99')
+    expect((wrapper.get('#lib-saved-char-level').element as HTMLInputElement).value).toBe(String(LIBRARY_LIMITS.maxLevel))
+    await wrapper.get('#lib-saved-char-level').setValue('4')
+    await wrapper.get('#lib-saved-char-note').setValue('Wizard')
+    await wrapper.get('[data-testid="character-form"]').trigger('submit')
+    expect(wrapper.find('[data-testid="character-form"]').exists()).toBe(false)
+    expect(names(wrapper, 'character-entry')).toEqual(['Ana'])
+    expect(wrapper.get('[data-testid="character-entry"] [data-testid="entry-meta"]').text()).toBe('level 4 · Wizard')
+    expect(stored().characters).toEqual([expect.objectContaining({ name: 'Ana', level: 4, note: 'Wizard' })])
+  })
+
+  it('saves a character without a note', async () => {
+    const wrapper = await mount()
+    await click(wrapper, 'new-character')
+    await wrapper.get('#lib-saved-char-name').setValue('Bo')
+    await wrapper.get('[data-testid="character-form"]').trigger('submit')
+    expect(stored().characters[0]).not.toHaveProperty('note')
+    expect(wrapper.get('[data-testid="entry-meta"]').text()).toBe('level 1')
+  })
+
+  it('edits a character and cancelling changes nothing', async () => {
+    seedCharacters([hero])
+    const wrapper = await mount()
+    await click(wrapper, 'edit-character')
+    expect((wrapper.get('#lib-saved-char-name').element as HTMLInputElement).value).toBe('Ana')
+    await wrapper.get('#lib-saved-char-name').setValue('Other')
+    await wrapper.get('[data-testid="character-form"]').trigger('keydown', { key: 'Escape' })
+    expect(stored().characters).toEqual([hero])
+    await click(wrapper, 'edit-character')
+    await wrapper.get('#lib-saved-char-name').setValue('Ana the Wise')
+    await wrapper.get('#lib-saved-char-level').setValue('5')
+    await wrapper.get('#lib-saved-char-note').setValue('')
+    await wrapper.get('[data-testid="character-form"]').trigger('submit')
+    expect(stored().characters).toEqual([{ id: 'h', name: 'Ana the Wise', level: 5 }])
+  })
+
+  it('searches by name or note and deletes', async () => {
+    seedCharacters([hero, { id: 'k', name: 'Kor', level: 2, note: 'Barbarian' }])
+    const wrapper = await mount()
+    expect(wrapper.get('[data-testid="delete-character"]').attributes('aria-label')).toBe('Delete Ana')
+    await wrapper.get('#lib-search-characters').setValue('barb')
+    expect(names(wrapper, 'character-entry')).toEqual(['Kor'])
+    await wrapper.get('#lib-search-characters').setValue('nobody')
+    expect(wrapper.find('[data-testid="no-matches"]').exists()).toBe(true)
+    await wrapper.get('#lib-search-characters').setValue('')
+    await click(wrapper, 'delete-character')
+    expect(names(wrapper, 'character-entry')).toEqual(['Kor'])
+    expect(stored().characters).toEqual([{ id: 'k', name: 'Kor', level: 2, note: 'Barbarian' }])
+  })
+
+  it('disables the create button when the characters are full', async () => {
+    seedCharacters(Array.from({ length: LIBRARY_LIMITS.characters }, (_, i) => ({ ...hero, id: `h${i}` })))
+    const wrapper = await mount()
+    expect(disabled(wrapper, 'new-character')).toBe(true)
+    expect(wrapper.get('[data-testid="character-limit"]').text()).toContain(String(LIBRARY_LIMITS.characters))
   })
 })
 

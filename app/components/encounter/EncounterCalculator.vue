@@ -136,6 +136,8 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
     :system-id="systemId"
     :import-error="state.importError.value"
     :reset-label="t('encounter.stateLabel')"
+    tall-history
+    :history-label="t('encounterLibrary.panel.title')"
     @update:system-id="emit('update:systemId', $event)"
     @export="state.exportJson"
     @import="state.importJson"
@@ -146,6 +148,10 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
       <div aria-live="polite" data-testid="result-card">
         <EncounterResult :result="result" :labels="labels" />
       </div>
+    </template>
+
+    <template #history>
+      <LibraryPanel :key="systemId" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" />
     </template>
 
     <HowItWorks tool-id="encounterDifficulty">
@@ -260,11 +266,5 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
       </div>
       <button type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addEnemy') }}</button>
     </ToolSection>
-
-    <template #below>
-      <div class="mt-9 rounded-2xl border-2 border-dashed border-line p-3 sm:p-4" data-testid="library-block">
-        <LibraryPanel :key="systemId" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" />
-      </div>
-    </template>
   </ToolPage>
 </template>
