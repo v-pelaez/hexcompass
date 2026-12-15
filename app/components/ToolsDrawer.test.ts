@@ -27,7 +27,7 @@ describe('ToolsDrawer', () => {
     await useRouter().push('/')
   })
 
-  it('opens from the Tools button with chips, tools and About at the end', async () => {
+  it('opens from the Tools button with chips and tools, without About', async () => {
     expect(drawer()).toBeNull()
     const { button } = await openDrawer()
     expect(button.attributes('aria-expanded')).toBe('true')
@@ -36,10 +36,7 @@ describe('ToolsDrawer', () => {
     expect(panel.attributes('aria-modal')).toBe('true')
     expect(panel.findAll('[data-filter]')).toHaveLength(3)
     expect(panel.findAll('li[data-tool]')).toHaveLength(9)
-    expect(panel.find('a[href$="/about"]').exists()).toBe(true)
-    // About comes after the list, below a top border
-    const about = panel.get('a[href$="/about"]').element
-    expect(about.closest('nav')?.className).toContain('border-t')
+    expect(panel.find('a[href$="/about"]').exists()).toBe(false)
     expect(panel.find('[data-group="pinned"]').exists()).toBe(false)
     expect(panel.find('[hreflang]').exists()).toBe(false)
   })
@@ -49,6 +46,8 @@ describe('ToolsDrawer', () => {
     const links = [...drawer()!.querySelectorAll('a[href^="http"]')].map(link => new DOMWrapper(link))
     expect(links.map(link => link.text())).toEqual(['Star on GitHub', 'Give us feedback on Discord'])
     expect(drawer()!.querySelector('nav:last-of-type')!.lastElementChild).toBe(links[1]!.element)
+    // The foot goes away with them, so no empty strip is left on wider screens
+    expect(drawer()!.querySelector('nav:last-of-type')!.classList).toContain('min-[400px]:hidden')
     for (const link of links) {
       expect(link.classes()).toContain('min-[400px]:hidden')
       expect(link.attributes('target')).toBe('_blank')
@@ -90,7 +89,8 @@ describe('ToolsDrawer', () => {
     await openDrawer()
     for (const link of drawer()!.querySelectorAll<HTMLElement>('a[href^="http"]')) link.style.display = 'none'
     press('Tab', true)
-    expect(document.activeElement).toBe(drawer()!.querySelector('a[href$="/about"]'))
+    const tools = drawer()!.querySelectorAll('li[data-tool]')
+    expect(tools[tools.length - 1]!.contains(document.activeElement)).toBe(true)
   })
 
   it('closes on navigation', async () => {
@@ -101,9 +101,12 @@ describe('ToolsDrawer', () => {
   })
 
   it('closes on a link to the current page', async () => {
-    await useRouter().push('/about')
     await openDrawer()
-    await body().get('[data-testid="tools-drawer"] a[href$="/about"]').trigger('click')
+    const href = drawer()!.querySelector('li[data-tool] a[href]')!.getAttribute('href')!
+    press('Escape')
+    await useRouter().push(href)
+    await openDrawer()
+    await body().get(`[data-testid="tools-drawer"] a[href="${href}"]`).trigger('click')
     await flushPromises()
     expect(drawer()).toBeNull()
   })

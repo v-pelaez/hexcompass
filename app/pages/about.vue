@@ -44,8 +44,8 @@ const notices = computed(() =>
       <section id="author">
         <h2 class="text-2xl font-semibold">{{ t('about.authorTitle') }}</h2>
         <div class="mt-4 flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-panel p-6">
-          <figure class="mx-auto w-40 max-w-full sm:mx-0">
-            <img :src="portraitUrl" :alt="t('about.portraitAlt')" width="480" height="717" class="h-auto w-full rounded-xl" data-testid="author-portrait">
+          <figure class="mx-auto flex flex-col items-center sm:mx-0">
+            <img :src="portraitUrl" :alt="t('about.portraitAlt')" width="256" height="382" class="size-28 rounded-full object-cover object-[50%_25%]" data-testid="author-portrait">
             <figcaption class="text-sm">
               <a href="https://www.instagram.com/pablotosart/" v-bind="externalLinkAttrs" class="flex min-h-11 items-center text-muted underline hover:text-accent-ink">{{ t('about.portraitCredit') }}</a>
             </figcaption>
