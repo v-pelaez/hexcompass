@@ -277,7 +277,7 @@
     }
   },
   "dice": {
-    "formulaTitle": "Formula",
+    "rollCard": "Your roll",
     "hintQuick": "Tap each die you want to roll. Repeats are grouped, so two d6 become 2d6.",
     "hintFormula": "Check the formula or type your own, such as 2d6+3, then press Roll.",
     "stateLabel": "dice rolls",
@@ -288,9 +288,11 @@
     "clear": "Clear formula",
     "quickHint": "Each die is added to the formula; then press Roll. Advantage and disadvantage replace it.",
     "formulaNow": "Formula: {formula}",
-    "quick": "Quick dice",
+    "addDice": "Add dice",
     "advantage": "Advantage",
+    "advantageShort": "Adv",
     "disadvantage": "Disadvantage",
+    "disadvantageShort": "Dis",
     "detail": "Roll detail",
     "dropped": "dropped",
     "die": "d{sides}: {value}",
