@@ -48,13 +48,37 @@ const redirectSources = new Set(redirects.map((redirect) => redirect.from))
 
 let routes: string[] = []
 
-describe('SEO of the generated site', () => {
-  beforeAll(() => {
-    // Always generates, so as not to test stale output; works the same locally and in CI
-    execSync('npm run generate', { cwd: root, stdio: 'pipe' })
-    routes = generatedRoutes().filter((route) => !redirectSources.has(route)).sort()
-  }, 600_000)
+// Always generates, so as not to test stale output; works the same locally and in CI
+beforeAll(() => {
+  execSync('npm run generate', { cwd: root, stdio: 'pipe' })
+  routes = generatedRoutes().filter((route) => !redirectSources.has(route)).sort()
+}, 600_000)
 
+// Checked here because this file already generates the site: a second generation running in
+// parallel would write over the same output folder
+describe('3D dice assets of the generated site', () => {
+  it.each([
+    'ammo/ammo.wasm.wasm',
+    'themes/default/default.json',
+    'themes/default/theme.config.json',
+    'themes/default/diffuse-dark.png',
+    'themes/default/diffuse-light.png',
+    'themes/default/normal.png',
+    'themes/default/specular.jpg',
+    'LICENSE',
+  ])('includes dice-box/%s', (file) => {
+    expect(existsSync(join(publicDir, 'dice-box', file))).toBe(true)
+  })
+
+  // The package's own install script is an interactive prompt that, left unanswered,
+  // copies the same files into public/assets/
+  it('keeps the dice-box install script denied', () => {
+    const manifest: { allowScripts?: Record<string, boolean> } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+    expect(manifest.allowScripts?.['@3d-dice/dice-box']).toBe(false)
+  })
+})
+
+describe('SEO of the generated site', () => {
   it('generates the expected pages', () => {
     expect(routes).toEqual(expectedRoutes)
   })

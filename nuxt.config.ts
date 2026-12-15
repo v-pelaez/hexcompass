@@ -1,5 +1,6 @@
-import { writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { siteConfig } from './site.config'
 import { buildLegacyToolRedirects, buildPrerenderRoutes, buildSitemapEntries, publishedLocales } from './scripts/site-routes'
@@ -9,6 +10,15 @@ const legacyRedirects = buildLegacyToolRedirects()
 // Absolute site root without a trailing slash
 const siteRoot = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
 const absolute = (path: string) => `${siteRoot}${path === '/' ? '' : path}`
+
+// The runtime files of the 3D dice (physics binary and default theme) are served straight from the
+// package, so they do not depend on an install script, which `ignore-scripts=true` would skip
+const diceBoxDir = fileURLToPath(new URL('./node_modules/@3d-dice/dice-box/', import.meta.url))
+// The MIT license asks for its notice to travel with every copy. Public assets are whole folders,
+// so it gets one of its own rather than exposing the package root
+const diceBoxLicenseDir = fileURLToPath(new URL('./node_modules/.cache/dice-box-license/', import.meta.url))
+mkdirSync(diceBoxLicenseDir, { recursive: true })
+copyFileSync(join(diceBoxDir, 'LICENSE'), join(diceBoxLicenseDir, 'LICENSE'))
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -33,6 +43,12 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // Both hang from app.baseURL
+    publicAssets: [
+      // fallthrough lets a file that is not in this folder be looked up in the next one (dev server)
+      { baseURL: '/dice-box', dir: join(diceBoxDir, 'dist/assets'), fallthrough: true },
+      { baseURL: '/dice-box', dir: diceBoxLicenseDir },
+    ],
     // Fixed pages, tool routes and the redirects from former paths; the sitemap only lists the pages
     prerender: { routes: [...prerenderRoutes, ...legacyRedirects.map((redirect) => redirect.from)], crawlLinks: false },
   },
