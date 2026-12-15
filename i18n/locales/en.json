@@ -51,9 +51,9 @@
     "progressClocks": { "name": "Progress clocks", "description": "Visual clocks for threats and projects." }
   },
   "categories": {
-    "live": { "name": "At the table", "description": "Fast utilities kept open during live sessions and combat." },
-    "prep": { "name": "Prep & worldbuilding", "description": "Plan encounters, journeys, shops and improvisation tables." },
-    "character": { "name": "Characters", "description": "Creation and progression calculators for players." }
+    "live": { "name": "At the table" },
+    "prep": { "name": "Prep & worldbuilding" },
+    "character": { "name": "Characters" }
   },
   "guide": {
     "label": "Guide"
@@ -103,6 +103,8 @@
   "home": {
     "kicker": { "free": "Free", "open": "Open source", "any": "Any system" },
     "allTools": "All tools",
+    "categoryFilter": "Filter by category",
+    "noTools": "No tools match these filters.",
     "filter": { "all": "All", "players": "Players", "gms": "Game Masters" },
     "title": "Tools for the whole table, players and game masters.",
     "lead": "Small, fast and ad-free utilities for tabletop role-playing games, built in the open and easy to extend with a JSON file.",

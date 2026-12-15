@@ -62,6 +62,8 @@ Code under the MIT License, see [LICENSE](LICENSE). Project data under CC-BY-4.0
 
 ## Roadmap
 
+The home page lists every tool in one compact grid, ordered by category, that can be filtered by audience and by category.
+
 Built so far, all available in English and Spanish:
 
 - Point buy calculator (per system profile)
