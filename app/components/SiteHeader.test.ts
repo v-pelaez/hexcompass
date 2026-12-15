@@ -40,12 +40,26 @@ describe('SiteHeader', () => {
     const wrapper = await mountSuspended(SiteHeader)
     const about = wrapper.get('[data-testid="header-about"]')
     const controls = wrapper.get('[data-testid="header-controls"]').element
-    expect(controls.firstElementChild).toBe(about.element)
+    expect(controls.firstElementChild?.firstElementChild).toBe(about.element)
     expect(about.attributes('href')).toMatch(/\/about$/)
     expect(about.attributes('target')).toBeUndefined()
     // Nothing is left next to the logo
     expect(wrapper.findAll('a[href$="/about"]')).toHaveLength(1)
-    expect(wrapper.find('header nav a[href$="/about"]').exists()).toBe(false)
+  })
+
+  it('keeps a named navigation landmark around About', async () => {
+    const wrapper = await mountSuspended(SiteHeader)
+    const nav = wrapper.get('[data-testid="header-controls"] > nav')
+    expect(nav.attributes('aria-label')).toBe('Main navigation')
+    expect(nav.find('[data-testid="header-about"]').exists()).toBe(true)
+  })
+
+  it('narrows the controls below 360px so the brand is not cut, keeping their height', async () => {
+    const wrapper = await mountSuspended(SiteHeader)
+    const controls = wrapper.get('[data-testid="header-controls"]')
+    expect(controls.classes()).toEqual(expect.arrayContaining(['max-[360px]:[&>a]:w-9', 'max-[360px]:[&>button]:w-9']))
+    const about = wrapper.get('[data-testid="header-about"]')
+    expect(about.classes()).toEqual(expect.arrayContaining(['size-11', 'max-[360px]:w-9']))
   })
 
   it('shows About as a named icon below lg and as text from lg up', async () => {

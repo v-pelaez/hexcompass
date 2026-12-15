@@ -40,8 +40,9 @@ onBeforeUnmount(() => {
 <template>
   <header ref="header" class="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
     <!-- Phones need a tighter row, or the brand name is cut. From 400px, where the two icon
-         links appear, up to 448px gaps are not enough: those links and the theme button narrow -->
-    <div class="flex h-16 items-center gap-2 px-2 min-[400px]:max-[448px]:gap-1 min-[400px]:max-[448px]:px-1 sm:px-4">
+         links appear, up to 448px gaps are not enough: those links and the theme button narrow.
+         Below 360px every right-hand control narrows too. Heights stay at 44px -->
+    <div class="flex h-16 items-center gap-2 px-2 max-[360px]:gap-1 max-[360px]:px-1 min-[400px]:max-[448px]:gap-1 min-[400px]:max-[448px]:px-1 sm:px-4">
       <button
         type="button"
         class="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-panel"
@@ -60,18 +61,20 @@ onBeforeUnmount(() => {
         <span class="truncate">{{ siteConfig.brandName }}</span>
       </NuxtLink>
 
-      <div data-testid="header-controls" class="ml-auto flex shrink-0 items-center gap-1 min-[400px]:max-[448px]:gap-0 min-[400px]:max-[448px]:[&>button]:w-9 min-[448px]:max-sm:gap-0.5 md:gap-2">
+      <div data-testid="header-controls" class="ml-auto flex shrink-0 items-center gap-1 max-[360px]:gap-0 max-[360px]:[&>a]:w-9 max-[360px]:[&>button]:w-9 min-[400px]:max-[448px]:gap-0 min-[400px]:max-[448px]:[&>button]:w-9 min-[448px]:max-sm:gap-0.5 md:gap-2">
         <!-- An icon on phones and tablets, the word from lg up -->
-        <NuxtLink
-          :to="localePath('about')"
-          :aria-label="t('nav.about')"
-          :title="t('nav.about')"
-          class="flex size-11 items-center justify-center rounded-lg hover:bg-panel lg:size-auto lg:px-3 lg:py-2"
-          data-testid="header-about"
-        >
-          <AppIcon name="info" :size="18" class="lg:hidden" />
-          <span class="hidden lg:inline">{{ t('nav.about') }}</span>
-        </NuxtLink>
+        <nav :aria-label="t('nav.mainLabel')" class="flex">
+          <NuxtLink
+            :to="localePath('about')"
+            :aria-label="t('nav.about')"
+            :title="t('nav.about')"
+            class="flex size-11 items-center justify-center rounded-lg hover:bg-panel max-[360px]:w-9 lg:size-auto lg:px-3 lg:py-2"
+            data-testid="header-about"
+          >
+            <AppIcon name="info" :size="18" class="lg:hidden" />
+            <span class="hidden lg:inline">{{ t('nav.about') }}</span>
+          </NuxtLink>
+        </nav>
         <LanguageSwitch class="hidden lg:flex" />
         <LanguageSwitch compact class="lg:hidden" />
         <a
