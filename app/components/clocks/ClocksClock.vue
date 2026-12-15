@@ -152,7 +152,7 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-bg px-3'
           <AppIcon name="circle-check" :size="14" class="shrink-0" />{{ t('clocks.completed') }}
         </span>
       </div>
-      <div class="min-w-0 flex-[1_1_12rem] space-y-2">
+      <div class="min-w-0 flex-[1_1_10rem] space-y-2">
         <div>
           <label :for="`clock-name-${clock.id}`" class="block text-xs text-muted">{{ t('clocks.name') }}</label>
           <input
