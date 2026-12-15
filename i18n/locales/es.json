@@ -109,6 +109,8 @@
     "missingSystem": "¿Falta tu sistema? Añádelo con un PR de JSON →"
   },
   "pointBuy": {
+    "hintRules": "Define el presupuesto, los límites, las características y los costes, y gasta los puntos en el siguiente paso.",
+    "hintScores": "Usa más y menos en cada característica. Los puntos restantes se actualizan al momento.",
     "stateLabel": "puntuaciones de point buy",
     "how": "Cada característica empieza en el valor mínimo. Súbela o bájala con + y −: solo puedes subir mientras los puntos que te quedan cubran el coste extra. El modificador y los puntos se actualizan al momento.",
     "scoresHelp": "El valor de cada característica, con su modificador y lo que cuesta.",
@@ -156,6 +158,9 @@
     }
   },
   "prices": {
+    "hintBase": "Pon nombre al objeto e indica su precio base. Todo lo demás se ajusta a partir de ahí.",
+    "hintModifiers": "Marca los modificadores que apliquen, que encajen con tu mercado. El resultado se actualiza al momento.",
+    "hintCustom": "¿Necesitas algo más? Añade tu propio modificador con un nombre y un multiplicador de compra y de venta.",
     "how": "Introduce el precio base de un objeto, elige las condiciones locales y añade tus propios modificadores. Compra es lo que paga el grupo y venta lo que recibe.",
     "sellRatioTip": "Fracción del precio base que paga un mercader cuando compra a los jugadores, antes de los modificadores (0,5 = 50 %). Solo cambia el precio de venta.",
     "stepTip": "Los precios finales de compra y venta se redondean cada uno al múltiplo más cercano de este valor: con 0,5, 8,75 pasa a 9. Un precio pequeño puede quedarse en 0.",
@@ -195,6 +200,8 @@
     }
   },
   "generators": {
+    "hintChoose": "Elige una receta para un resultado completo, o una sola lista, y pulsa Tirar.",
+    "hintTags": "Marca etiquetas para limitar los resultados a las entradas que coincidan.",
     "stateLabel": "resultados de generadores",
     "result": "Resultado",
     "empty": "Tira para ver un resultado aquí.",
@@ -330,6 +337,9 @@
     }
   },
   "travel": {
+    "hintLegs": "Añade cada tramo de tu ruta con su distancia y su terreno.",
+    "hintParty": "Elige el ritmo, las horas al día y el tamaño del grupo para ver los días y las provisiones necesarios.",
+    "hintRules": "Ajusta las distancias diarias y las provisiones si tu mesa usa otras.",
     "stateLabel": "plan de viaje",
     "how": "Divide tu ruta en tramos según el terreno y la distancia, y luego indica quién viaja y a qué ritmo. El planificador calcula los días de viaje, redondeados a días enteros, las provisiones que necesita el grupo para ellos y lo que recorre cada día.",
     "legsHelp": "Tu ruta, dividida en tramos según el terreno y la distancia.",
@@ -378,6 +388,8 @@
     }
   },
   "encounter": {
+    "hintParty": "Indica cuántos personajes hay y su nivel, o elige un grupo guardado.",
+    "hintEnemies": "Añade criaturas de tu biblioteca o una propia, y indica cuántas hay de cada una.",
     "stateLabel": "encuentro",
     "party": "Grupo",
     "partyGroup": "grupo de personajes {n}",

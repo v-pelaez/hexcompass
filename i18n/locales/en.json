@@ -109,6 +109,8 @@
     "missingSystem": "Missing your system? Add it with a JSON PR →"
   },
   "pointBuy": {
+    "hintRules": "Set the budget, score limits, abilities and costs, then spend points in the next step.",
+    "hintScores": "Use plus and minus on each ability. The remaining points update as you go.",
     "stateLabel": "point buy scores",
     "how": "Each ability starts at the minimum score. Raise or lower it with + and −: you can only go up while the points you have left cover the extra cost. The modifier and the points update as you go.",
     "scoresHelp": "The score of each ability, with its modifier and what it costs.",
@@ -156,6 +158,9 @@
     }
   },
   "prices": {
+    "hintBase": "Name the item and enter its base price. Everything else adjusts from there.",
+    "hintModifiers": "Tick the modifiers that apply, that fit your market. The result updates as you go.",
+    "hintCustom": "Need something else? Add your own modifier with a name and a buy and sell multiplier.",
     "how": "Enter an item's base price, then pick the local conditions and add your own modifiers. Buy is what the party pays and sell is what it receives.",
     "sellRatioTip": "Fraction of the base price a merchant pays when buying from the players, before modifiers (0.5 = 50%). It only changes the sell price.",
     "stepTip": "The final buy and sell prices are each rounded to the nearest multiple of this value: with 0.5, 8.75 becomes 9. A small price can round down to 0.",
@@ -195,6 +200,8 @@
     }
   },
   "generators": {
+    "hintChoose": "Pick a recipe for a complete result, or a single list, then press Roll.",
+    "hintTags": "Tick tags to limit the results to matching entries.",
     "stateLabel": "generator results",
     "result": "Result",
     "empty": "Roll to see a result here.",
@@ -330,6 +337,9 @@
     }
   },
   "travel": {
+    "hintLegs": "Add each stretch of your route with its distance and terrain.",
+    "hintParty": "Choose the pace, hours per day and party size to see the days and supplies needed.",
+    "hintRules": "Adjust the daily distances and supplies if your table uses different ones.",
     "stateLabel": "travel plan",
     "how": "Split your route into legs by terrain and distance, then set who is travelling and how fast. The planner works out the travel days, rounded up to whole days, the supplies the party needs for them and what is covered each day.",
     "legsHelp": "Your route, split into stretches by terrain and distance.",
@@ -378,6 +388,8 @@
     }
   },
   "encounter": {
+    "hintParty": "Enter how many characters there are and their level, or pick a saved party.",
+    "hintEnemies": "Add creatures from your library or a custom one, then set how many of each.",
     "stateLabel": "encounter",
     "party": "Party",
     "partyGroup": "party group {n}",
