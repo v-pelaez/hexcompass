@@ -49,7 +49,7 @@ export default defineNuxtConfig({
       { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
     ],
     langDir: 'locales',
-    // Never redirect based on the browser language
+    // Never use the browser language; the remembered choice is applied only at the site root by plugins/remember-locale.client.ts
     detectBrowserLanguage: false,
     customRoutes: 'meta',
     vueI18n: './i18n.config.ts',
