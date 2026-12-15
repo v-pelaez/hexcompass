@@ -6,7 +6,9 @@ const props = withDefaults(defineProps<{
   text?: string
   // Edge of the trigger the popover lines up with, before clamping to the viewport
   align?: 'start' | 'end'
-}>(), { text: undefined, align: 'end' })
+  // Toolbar variant: a 36 px square button like the icon buttons next to it
+  square?: boolean
+}>(), { text: undefined, align: 'end', square: false })
 
 const { t } = useI18n()
 const id = useId()
@@ -100,7 +102,8 @@ onBeforeUnmount(() => {
     <button
       ref="trigger"
       type="button"
-      class="group -my-2 flex size-11 shrink-0 items-center justify-center rounded-full"
+      class="group flex shrink-0 items-center justify-center"
+      :class="props.square ? 'size-9 rounded-lg border border-line bg-raised hover:bg-panel' : '-my-2 size-11 rounded-full'"
       :aria-label="t('help.buttonLabel', { label: props.label })"
       :aria-expanded="open"
       :aria-controls="id"
@@ -108,7 +111,9 @@ onBeforeUnmount(() => {
       @focus="show"
       @click="onClick"
     >
+      <AppIcon v-if="props.square" name="circle-help" :size="18" />
       <span
+        v-else
         class="flex size-7 items-center justify-center rounded-full border"
         :class="open ? 'border-accent bg-soft text-accent-ink' : 'border-line bg-raised text-muted group-hover:border-accent group-hover:text-accent-ink'"
       >

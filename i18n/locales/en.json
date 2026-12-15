@@ -84,6 +84,7 @@
     "defaultWhat": "values",
     "systemLabel": "Rules system",
     "result": "Result",
+    "history": "History",
     "attribution": "Attribution"
   },
   "help": {

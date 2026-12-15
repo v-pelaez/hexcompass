@@ -10,14 +10,14 @@ const systems = [
 const props = { title: 'Dice', lead: 'Roll them.', audienceKey: 'nav.players', toolId: 'diceRoller' }
 
 describe('ToolPage', () => {
-  it('shows header and toolbar, and places the result before the inputs', async () => {
+  it('shows header and toolbar, and places the inputs before the result', async () => {
     const wrapper = await mountSuspended(ToolPage, { props, slots: { default: 'INPUTS', result: 'RESULT' } })
     expect(wrapper.get('h1').text()).toBe('Dice')
     expect(wrapper.get('[data-testid="toolbar"]').findAll('button:not([aria-expanded])')).toHaveLength(3)
     expect(wrapper.find('[data-testid="system-picker"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="attribution"]').exists()).toBe(false)
     const html = wrapper.html()
-    expect(html.indexOf('RESULT')).toBeLessThan(html.indexOf('INPUTS'))
+    expect(html.indexOf('INPUTS')).toBeLessThan(html.indexOf('RESULT'))
   })
 
   it('shows the tool icon, the Home link and the audience', async () => {
@@ -26,6 +26,48 @@ describe('ToolPage', () => {
     expect(wrapper.find('[data-testid="home-link"] svg').exists()).toBe(true)
     expect(wrapper.get('[data-audience]').attributes('data-audience')).toBe('both')
     for (const id of ['export', 'import', 'reset']) expect(wrapper.get(`[data-testid="${id}"] svg`).attributes('aria-hidden')).toBe('true')
+  })
+
+  it('has icon buttons with an accessible name and a tooltip, and a one-line description', async () => {
+    const wrapper = await mountSuspended(ToolPage, { props })
+    for (const [id, name] of [['export', 'Export'], ['import', 'Import'], ['reset', 'Reset']] as const) {
+      const button = wrapper.get(`[data-testid="${id}"]`)
+      expect(button.attributes('aria-label')).toBe(name)
+      expect(button.attributes('title')).toBe(name)
+      expect(button.text()).toBe('')
+    }
+    expect(wrapper.get('[data-testid="lead"]').classes()).toContain('truncate')
+  })
+
+  it('does not draw the breadcrumb but keeps it for assistive technology', async () => {
+    const wrapper = await mountSuspended(ToolPage, { props })
+    expect(wrapper.get('nav').classes()).toContain('sr-only')
+  })
+
+  it('renders the stage and history slots, and nothing when they are empty', async () => {
+    const empty = await mountSuspended(ToolPage, { props, slots: { default: 'INPUTS' } })
+    expect(empty.find('[data-testid="stage"]').exists()).toBe(false)
+    expect(empty.find('[data-testid="history"]').exists()).toBe(false)
+    expect(empty.get('[data-testid="inputs"]').element.parentElement!.className).toContain('lg:col-span-2')
+    const full = await mountSuspended(ToolPage, { props, slots: { default: 'INPUTS', stage: 'STAGE', result: 'RESULT', history: 'HISTORY' } })
+    const html = full.html()
+    expect(html.indexOf('STAGE')).toBeLessThan(html.indexOf('INPUTS'))
+    expect(html.indexOf('INPUTS')).toBeLessThan(html.indexOf('RESULT'))
+    expect(html.indexOf('RESULT')).toBeLessThan(html.indexOf('HISTORY'))
+    expect(full.get('[data-testid="history"]').classes()).toEqual(expect.arrayContaining(['max-h-[220px]', 'overflow-y-auto']))
+    expect(full.get('[data-testid="history"]').classes()).not.toContain('lg:sticky')
+    expect(full.get('[data-testid="result"]').classes()).toContain('lg:sticky')
+  })
+
+  it('uses a dropdown for more than 3 systems below 1024 px', async () => {
+    const original = window.matchMedia
+    window.matchMedia = (() => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
+    const many = [...systems, { id: 'd', names: { en: 'Delta' } }]
+    const wrapper = await mountSuspended(ToolPage, { props: { ...props, systems: many, systemId: 'a' } })
+    const picker = wrapper.get('[data-testid="system-picker"]')
+    await picker.get('[data-testid="choice-select"]').setValue('d')
+    expect(wrapper.emitted('update:systemId')?.[0]).toEqual(['d'])
+    window.matchMedia = original
   })
 
   it('explains saving and backups in the toolbar', async () => {
