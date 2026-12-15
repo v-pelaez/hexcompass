@@ -14,7 +14,7 @@ describe('DiceRoller', () => {
     await wrapper.get('form').trigger('submit')
     expect(wrapper.get('[data-testid="error"]').text()).not.toBe('')
     expect(wrapper.get('[data-testid="notation"]').attributes('aria-invalid')).toBe('true')
-    expect(wrapper.find('[data-testid="history"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="history-list"]').exists()).toBe(false)
   })
 
   it('rolls, saves to a history of at most 20 and persists', async () => {
@@ -23,7 +23,7 @@ describe('DiceRoller', () => {
     await wrapper.get('form').trigger('submit')
     expect(wrapper.get('[data-testid="total"]').text()).toMatch(/^\d+$/)
     for (let i = 0; i < 25; i++) await wrapper.get('form').trigger('submit')
-    expect(wrapper.findAll('[data-testid="history"] li')).toHaveLength(20)
+    expect(wrapper.findAll('[data-testid="history-list"] li')).toHaveLength(20)
     const stored = JSON.parse(window.localStorage.getItem('tool-state:diceRoller')!)
     expect(stored.data.history).toHaveLength(20)
   })
@@ -39,7 +39,7 @@ describe('DiceRoller', () => {
     await press('quick-d8')
     expect(formula(wrapper)).toBe('2d6+1d8')
     expect(wrapper.get('[data-testid="formula-status"]').text()).toBe('Formula: 2d6+1d8')
-    expect(wrapper.find('[data-testid="history"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="history-list"]').exists()).toBe(false)
     await wrapper.get('form').trigger('submit')
     expect(wrapper.findAll('[data-testid="die"]')).toHaveLength(3)
   })
@@ -50,7 +50,7 @@ describe('DiceRoller', () => {
     expect(formula(wrapper)).toBe('2d20kl1')
     await wrapper.get('[data-testid="advantage"]').trigger('click')
     expect(formula(wrapper)).toBe('2d20kh1')
-    expect(wrapper.find('[data-testid="history"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="history-list"]').exists()).toBe(false)
     await wrapper.get('[data-testid="clear"]').trigger('click')
     expect(formula(wrapper)).toBe('')
   })
@@ -120,7 +120,7 @@ describe('DiceRoller', () => {
       expect((wrapper.get('[data-testid="notation"]').element as HTMLInputElement).value).toBe(example.text())
       expect(wrapper.find('[data-testid="error"]').exists()).toBe(false)
     }
-    expect(wrapper.findAll('[data-testid="history"] li')).toHaveLength(examples.length)
+    expect(wrapper.findAll('[data-testid="history-list"] li')).toHaveLength(examples.length)
   })
 
   it('re-creates the result on an identical roll, inside the same live region', async () => {
@@ -235,6 +235,28 @@ describe('DiceRoller 3D dice', () => {
     expect(wrapper.find('[data-testid="tray-3d"]').exists()).toBe(false)
     expect(history()).toHaveLength(1)
     expect(box.imported).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('puts the tray in the stage slot above the controls, and renders no stage without it', async () => {
+    const off = await mount()
+    expect(off.find('[data-testid="stage"]').exists()).toBe(false)
+    off.unmount()
+    window.localStorage.setItem('dice-3d-enabled', 'true')
+    const on = await mount()
+    const stage = on.get('[data-testid="stage"]')
+    expect(stage.find('[data-testid="tray-3d"]').exists()).toBe(true)
+    const order = [stage.element, on.get('[data-testid="quick-d4"]').element, on.get('[data-testid="notation"]').element, on.get('[data-testid="roll"]').element]
+    for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    on.unmount()
+  })
+
+  it('shows the history in the history slot, after the result', async () => {
+    const wrapper = await mount()
+    await rollNotation(wrapper, '1d6')
+    const history = wrapper.get('[data-testid="history"]')
+    expect(history.find('[data-testid="history-list"] li').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="result"]').element.compareDocumentPosition(history.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     wrapper.unmount()
   })
 
