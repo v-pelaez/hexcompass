@@ -76,4 +76,4 @@ Built so far, all available in English and Spanish:
 - Progress clocks
 - Scale converter
 
-The site stays unindexed (`siteConfig.indexable` is `false`) until launch.
+The site is open to search engines (`siteConfig.indexable` is `true`). Its sitemap is at [/hexcompass/sitemap.xml](https://vpelaez.com/hexcompass/sitemap.xml); since search engines only read `robots.txt` at the root of a domain, the `robots.txt` of `vpelaez.com` is the one that has to announce it.

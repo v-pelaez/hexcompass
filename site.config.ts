@@ -6,5 +6,5 @@ export const siteConfig = {
   repoUrl: 'https://github.com/v-pelaez/hexcompass',
   discordUrl: 'https://discord.gg/VvvW5kneNz',
   portfolioUrl: 'https://vpelaez.com',
-  indexable: false,
+  indexable: true,
 } as const

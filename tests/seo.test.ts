@@ -102,6 +102,9 @@ describe('SEO of the generated site', () => {
       )
       expect(Object.keys(alternates).sort(), route).toEqual(expectedHreflang)
       expect(alternates['x-default'], route).toBe(alternates.en)
+      // Every alternate points to a generated page, written exactly as its own canonical
+      for (const href of Object.values(alternates)) expect(routes.map(absolute), route).toContain(href)
+      expect(tagAttr(page, /<meta property="og:url"[^>]*>/, 'content'), route).toBe(absolute(route))
       expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content'), route).toBeTruthy()
       expect(tagAttr(page, /<meta property="og:image"[^>]*>/, 'content'), route).toMatch(new RegExp(`^${siteRoot}/`))
       expect(tagAttr(page, /<meta name="twitter:card"[^>]*>/, 'content'), route).toBe('summary_large_image')
@@ -162,12 +165,14 @@ describe('SEO of the generated site', () => {
     }
   })
 
-  it.skipIf(siteConfig.indexable)('with indexable false every page has noindex and robots disallows everything', () => {
+  it('is open to search engines: no page has noindex and robots allows everything', () => {
     for (const route of routes) {
-      expect(html(route), route).toContain('<meta name="robots" content="noindex, nofollow">')
+      // Only the meta: the module's configuration, embedded in every page, also names "noindex"
+      expect(tagAttr(html(route), /<meta name="robots"[^>]*>/, 'content'), route).toMatch(/^index, follow/)
     }
     const robots = readFileSync(join(publicDir, 'robots.txt'), 'utf8')
-    expect(robots).toContain('Disallow: /')
-    expect(robots).not.toMatch(/^Allow:/m)
+    expect(robots).toMatch(/^Allow: \/$/m)
+    expect(robots).not.toMatch(/^Disallow:/m)
+    expect(robots).toContain(`Sitemap: ${siteRoot}/sitemap.xml`)
   })
 })
