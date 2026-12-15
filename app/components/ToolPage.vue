@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { SystemSummary } from '~/utils/systems'
 import { plannedTools } from '~/utils/plannedTools'
+import { siteConfig } from '~~/site.config'
 
 const props = defineProps<{
   title: string
   // Tool id in plannedTools: the icon and the audience come from there
   toolId: string
   lead: string
-  // i18n key of the audience for the breadcrumb ("nav.players" | "nav.gms")
+  // i18n key of the audience (tag next to the title and breadcrumb data) ("nav.players" | "nav.gms")
   audienceKey: string
   // System selector (profile tools only) and attribution of the active system
   systems?: readonly SystemSummary[]
@@ -32,13 +33,13 @@ const confirmingReset = ref(false)
 const fileInput = ref<HTMLInputElement | null>(null)
 const slots = useSlots()
 
+const hasSide = computed(() => Boolean(slots.result || slots.history))
 const planned = computed(() => plannedTools.find(item => item.id === props.toolId))
 const activeSystem = computed(() => props.systems?.find(item => item.id === props.systemId))
 const attribution = computed(() => {
   const info = activeSystem.value?.attribution
   return info ? { ...info, text: (locale.value === 'es' ? info.text?.es : undefined) ?? info.text?.en } : undefined
 })
-const separator = '›'
 // Project profiles have no notice text: the line is just the source and the license
 const attributionLine = computed(() => {
   if (!attribution.value) return ''
@@ -60,75 +61,68 @@ function confirmReset() {
   emit('reset')
 }
 
-function onSelect(event: Event) {
-  emit('update:systemId', (event.target as HTMLSelectElement).value)
-}
+const systemOptions = computed(() => (props.systems ?? []).map(item => ({ value: item.id, label: systemName(item) })))
 
+// The breadcrumb is not drawn (the title row says where you are) but search engines still get it
+const route = useRoute()
+const siteRoot = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
+useHead({
+  script: [{
+    type: 'application/ld+json',
+    key: 'breadcrumb',
+    innerHTML: () => JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t('toolPage.home'), item: siteRoot },
+        { '@type': 'ListItem', position: 2, name: t(props.audienceKey) },
+        { '@type': 'ListItem', position: 3, name: props.title, item: `${siteRoot}${route.path}` },
+      ],
+    }),
+  }],
+})
+
+const iconButtonClass = 'flex size-9 items-center justify-center rounded-lg border border-line bg-raised text-fg hover:bg-panel'
 const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-line bg-raised px-4 text-sm font-medium hover:bg-panel'
 </script>
 
 <template>
-  <main class="mx-auto max-w-6xl px-4 py-8 lg:py-12">
+  <main class="mx-auto max-w-6xl px-4 py-6 lg:py-8">
     <header>
-      <nav :aria-label="t('toolPage.breadcrumb')" class="text-sm text-muted">
-        <ol class="flex flex-wrap items-center gap-1">
-          <li>
-            <NuxtLink :to="localePath('index')" class="inline-flex items-center gap-1 underline" data-testid="home-link">
-              <AppIcon name="house" :size="14" />{{ t('toolPage.home') }}
-            </NuxtLink>
-          </li>
-          <li aria-hidden="true">{{ separator }}</li>
+      <!-- Kept for assistive technology; the title row replaces it visually -->
+      <nav :aria-label="t('toolPage.breadcrumb')" class="sr-only">
+        <ol>
+          <li><NuxtLink :to="localePath('index')" data-testid="home-link"><AppIcon name="house" :size="14" />{{ t('toolPage.home') }}</NuxtLink></li>
           <li>{{ t(audienceKey) }}</li>
-          <li aria-hidden="true">{{ separator }}</li>
           <li aria-current="page">{{ title }}</li>
         </ol>
       </nav>
-      <div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div class="flex max-w-2xl items-start gap-4">
-          <span v-if="planned" class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line bg-soft text-accent" data-testid="tool-icon">
-            <AppIcon :name="planned.icon" :size="24" />
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <span v-if="planned" class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-soft text-accent" data-testid="tool-icon">
+            <AppIcon :name="planned.icon" :size="22" />
           </span>
-          <div>
-            <h1 class="text-3xl font-bold leading-tight lg:text-4xl">{{ title }}</h1>
-            <p class="mt-2 text-muted">{{ lead }}</p>
-            <AudienceBadge v-if="planned" :audience="planned.audience" class="mt-3" />
-          </div>
+          <h1 class="text-2xl font-bold leading-tight">{{ title }}</h1>
+          <AudienceBadge v-if="planned" :audience="planned.audience" class="shrink-0" />
         </div>
         <div class="flex flex-wrap items-center gap-2" data-testid="toolbar">
-          <button type="button" :class="buttonClass" data-testid="export" @click="emit('export')">
-            <AppIcon name="download" :size="16" />
-            {{ t('toolPage.export') }}
+          <div v-if="systems && systems.length > 1" class="min-w-40" data-testid="system-picker">
+            <ChoiceGroup :model-value="systemId ?? ''" :options="systemOptions" :label="t('toolPage.systemLabel')" @update:model-value="emit('update:systemId', $event)" />
+          </div>
+          <button type="button" :class="iconButtonClass" :aria-label="t('toolPage.export')" :title="t('toolPage.export')" data-testid="export" @click="emit('export')">
+            <AppIcon name="download" :size="18" />
           </button>
-          <button type="button" :class="buttonClass" data-testid="import" @click="fileInput?.click()">
-            <AppIcon name="upload" :size="16" />
-            {{ t('toolPage.import') }}
+          <button type="button" :class="iconButtonClass" :aria-label="t('toolPage.import')" :title="t('toolPage.import')" data-testid="import" @click="fileInput?.click()">
+            <AppIcon name="upload" :size="18" />
           </button>
           <input ref="fileInput" type="file" accept="application/json,.json" class="hidden" data-testid="import-input" @change="onFile">
-          <button type="button" :class="buttonClass" data-testid="reset" @click="confirmingReset = true">
-            <AppIcon name="rotate-ccw" :size="16" />
-            {{ t('toolPage.reset') }}
+          <button type="button" :class="iconButtonClass" :aria-label="t('toolPage.reset')" :title="t('toolPage.reset')" data-testid="reset" @click="confirmingReset = true">
+            <AppIcon name="rotate-ccw" :size="18" />
           </button>
-          <HelpTip :label="t('help.toolbarLabel')" :text="t('help.toolbarTip')" />
+          <HelpTip :label="t('help.toolbarLabel')" :text="t('help.toolbarTip')" square />
         </div>
       </div>
-
-      <div v-if="systems && systems.length > 1" class="mt-4" data-testid="system-picker">
-        <label class="mb-1 block text-sm text-muted min-[752px]:hidden" for="system-select">{{ t('toolPage.systemLabel') }}</label>
-        <select id="system-select" :value="systemId" class="min-h-11 w-full rounded-lg border border-line bg-raised px-3 min-[752px]:hidden" @change="onSelect">
-          <option v-for="item in systems" :key="item.id" :value="item.id">{{ systemName(item) }}</option>
-        </select>
-        <div class="hidden flex-wrap gap-2 min-[752px]:flex" role="group" :aria-label="t('toolPage.systemLabel')">
-          <button
-            v-for="item in systems"
-            :key="item.id"
-            type="button"
-            :aria-pressed="item.id === systemId"
-            class="min-h-11 rounded-full border px-4 text-sm"
-            :class="item.id === systemId ? 'border-accent bg-accent text-on-accent' : 'border-line bg-raised hover:bg-panel'"
-            @click="emit('update:systemId', item.id)"
-          >{{ systemName(item) }}</button>
-        </div>
-      </div>
+      <p class="mt-1 truncate text-sm text-muted" :title="lead" data-testid="lead">{{ lead }}</p>
 
       <div v-if="importError" role="alert" class="mt-4 flex items-start justify-between gap-3 rounded-2xl border border-danger bg-panel p-4 text-danger" data-testid="import-error">
         <p class="flex items-start gap-2">
@@ -148,13 +142,21 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
       <slot name="notice" />
     </header>
 
-    <div class="mt-6 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-      <aside v-if="slots.result" :aria-label="t('toolPage.result')" class="rounded-2xl border border-line bg-panel p-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:col-start-2 lg:row-start-1" data-testid="result">
-        <slot name="result" />
-      </aside>
-      <section class="rounded-2xl border border-line bg-panel p-4 lg:col-start-1 lg:row-start-1" :class="{ 'lg:col-span-2': !slots.result }" data-testid="inputs">
-        <slot />
-      </section>
+    <div class="mt-4 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+      <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1" :class="{ 'lg:col-span-2': !hasSide }">
+        <div v-if="slots.stage" data-testid="stage"><slot name="stage" /></div>
+        <section class="rounded-2xl border border-line bg-panel p-4" data-testid="inputs">
+          <slot />
+        </section>
+      </div>
+      <div v-if="hasSide" class="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1 lg:self-stretch">
+        <aside v-if="slots.result" :aria-label="t('toolPage.result')" class="rounded-2xl border border-line bg-panel p-4 lg:sticky lg:top-[calc(var(--header-height)+1rem)] lg:max-h-[calc(100vh-var(--header-height)-2rem)] lg:overflow-y-auto" data-testid="result">
+          <slot name="result" />
+        </aside>
+        <aside v-if="slots.history" :aria-label="t('toolPage.history')" class="max-h-[220px] overflow-y-auto rounded-2xl border border-line bg-panel p-4" data-testid="history">
+          <slot name="history" />
+        </aside>
+      </div>
     </div>
 
     <!-- Full width, apart from the calculator: for content that does not feed the result -->
