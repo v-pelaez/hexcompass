@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { siteConfig } from '~~/site.config'
+import portraitUrl from '~/assets/images/author-portrait.webp'
+import { contributingUrl, externalLinkAttrs } from '~/utils/links'
 
 definePageMeta({
   i18n: { paths: { es: '/acerca-de' } },
@@ -24,7 +26,7 @@ const notices = computed(() =>
 <template>
   <main class="mx-auto grid max-w-6xl gap-12 px-4 py-12 lg:grid-cols-[14rem_1fr]">
     <!-- Sticky table of contents on desktop only -->
-    <nav :aria-label="t('about.toc')" class="sticky top-24 hidden self-start lg:block">
+    <nav :aria-label="t('about.toc')" class="sticky top-[calc(var(--header-height)+2rem)] hidden self-start lg:block">
       <p class="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{{ t('about.toc') }}</p>
       <ul class="space-y-2 text-sm">
         <li v-for="section in sections" :key="section"><a :href="`#${section}`" class="hover:text-accent-ink">{{ t(`about.${section}Title`) }}</a></li>
@@ -42,12 +44,17 @@ const notices = computed(() =>
       <section id="author">
         <h2 class="text-2xl font-semibold">{{ t('about.authorTitle') }}</h2>
         <div class="mt-4 flex flex-wrap items-center gap-5 rounded-2xl border border-line bg-panel p-6">
-          <div class="flex size-16 items-center justify-center rounded-full bg-accent text-xl font-bold text-on-accent" aria-hidden="true">{{ t('about.authorInitials') }}</div>
-          <div class="flex-1">
+          <figure class="mx-auto flex flex-col items-center sm:mx-0">
+            <img :src="portraitUrl" :alt="t('about.portraitAlt')" width="256" height="382" class="size-28 rounded-full object-cover object-[50%_25%]" data-testid="author-portrait">
+            <figcaption class="text-sm">
+              <a href="https://www.instagram.com/pablotosart/" v-bind="externalLinkAttrs" class="flex min-h-11 items-center text-muted underline hover:text-accent-ink">{{ t('about.portraitCredit') }}</a>
+            </figcaption>
+          </figure>
+          <div class="min-w-48 flex-1">
             <p class="text-lg font-semibold">{{ t('about.authorName') }}</p>
             <p class="text-muted">{{ t('about.authorBio') }}</p>
           </div>
-          <a :href="siteConfig.portfolioUrl" rel="noopener" class="flex min-h-11 items-center rounded-lg border border-line bg-raised px-5 font-medium">{{ t('footer.portfolio') }}</a>
+          <a :href="siteConfig.portfolioUrl" v-bind="externalLinkAttrs" class="flex min-h-11 items-center rounded-lg border border-line bg-raised px-5 font-medium">{{ t('footer.portfolio') }}</a>
         </div>
       </section>
 
@@ -59,7 +66,10 @@ const notices = computed(() =>
             <p class="mt-1 font-medium">{{ t(`about.step.${step}`) }}</p>
           </li>
         </ol>
-        <a :href="contributingUrl" rel="noopener" class="mt-5 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent">{{ t('about.contributeButton') }}</a>
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <a :href="contributingUrl" v-bind="externalLinkAttrs" class="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-medium text-on-accent">{{ t('about.contributeButton') }}</a>
+          <a :href="siteConfig.discordUrl" v-bind="externalLinkAttrs" class="inline-flex min-h-11 items-center gap-2 text-accent-ink underline"><AppIcon name="discord" :size="18" />{{ t('nav.discordFeedback') }}</a>
+        </div>
       </section>
 
       <section id="licenses">
@@ -68,6 +78,9 @@ const notices = computed(() =>
           <li>{{ t('about.licenseCode') }}</li>
           <li>{{ t('about.licenseData') }}</li>
           <li>{{ t('about.licenseIcons') }}</li>
+          <li>{{ t('about.licenseDice') }}</li>
+          <li>{{ t('about.licensePhysics') }}</li>
+          <li>{{ t('about.licenseRenderer') }}</li>
         </ul>
         <div class="mt-5 space-y-4">
           <blockquote v-for="system in notices" :key="system.id" class="border-l-4 border-accent pl-4 text-sm text-muted">

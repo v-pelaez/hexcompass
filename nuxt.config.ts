@@ -1,5 +1,6 @@
-import { writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { siteConfig } from './site.config'
 import { buildLegacyToolRedirects, buildPrerenderRoutes, buildSitemapEntries, publishedLocales } from './scripts/site-routes'
@@ -9,6 +10,15 @@ const legacyRedirects = buildLegacyToolRedirects()
 // Absolute site root without a trailing slash
 const siteRoot = `${siteConfig.siteUrl}${siteConfig.basePath}`.replace(/\/$/, '')
 const absolute = (path: string) => `${siteRoot}${path === '/' ? '' : path}`
+
+// The runtime files of the 3D dice (physics binary and default theme) are served straight from the
+// package, so they do not depend on an install script, which `ignore-scripts=true` would skip
+const diceBoxDir = fileURLToPath(new URL('./node_modules/@3d-dice/dice-box/', import.meta.url))
+// The MIT license asks for its notice to travel with every copy. Public assets are whole folders,
+// so it gets one of its own rather than exposing the package root
+const diceBoxLicenseDir = fileURLToPath(new URL('./node_modules/.cache/dice-box-license/', import.meta.url))
+mkdirSync(diceBoxLicenseDir, { recursive: true })
+copyFileSync(join(diceBoxDir, 'LICENSE'), join(diceBoxLicenseDir, 'LICENSE'))
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -33,6 +43,12 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // Both hang from app.baseURL
+    publicAssets: [
+      // fallthrough lets a file that is not in this folder be looked up in the next one (dev server)
+      { baseURL: '/dice-box', dir: join(diceBoxDir, 'dist/assets'), fallthrough: true },
+      { baseURL: '/dice-box', dir: diceBoxLicenseDir },
+    ],
     // Fixed pages, tool routes and the redirects from former paths; the sitemap only lists the pages
     prerender: { routes: [...prerenderRoutes, ...legacyRedirects.map((redirect) => redirect.from)], crawlLinks: false },
   },
@@ -49,7 +65,7 @@ export default defineNuxtConfig({
       { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
     ],
     langDir: 'locales',
-    // Never redirect based on the browser language
+    // Never use the browser language; the remembered choice is applied only at the site root by plugins/remember-locale.client.ts
     detectBrowserLanguage: false,
     customRoutes: 'meta',
     vueI18n: './i18n.config.ts',
@@ -89,6 +105,13 @@ export default defineNuxtConfig({
   // still emits the per-page robots meta according to `site.indexable`.
   robots: { robotsTxt: false },
   hooks: {
+    // Dynamic imports get a prefetch hint by default, which would download the 3D dice engine for
+    // everyone. It is only for players who switch 3D dice on
+    'build:manifest': (manifest) => {
+      for (const chunk of Object.values(manifest)) {
+        chunk.dynamicImports = chunk.dynamicImports?.filter(key => !key.includes('@3d-dice/dice-box'))
+      }
+    },
     'nitro:build:public-assets': (nitro) => {
       const lines = siteConfig.indexable
         ? ['User-agent: *', 'Allow: /', `Sitemap: ${siteConfig.siteUrl}${siteConfig.basePath}sitemap.xml`]

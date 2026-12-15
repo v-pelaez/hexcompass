@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import AppIcon from './AppIcon.vue'
 
-const names = [...Object.keys(lucideIcons), 'github'] as IconName[]
+const names = [...Object.keys(lucideIcons), 'github', 'discord'] as IconName[]
 
 describe('AppIcon', () => {
   it.each(names)('%s renders as an aria-hidden svg', async (name) => {
@@ -12,8 +12,8 @@ describe('AppIcon', () => {
     expect(svg.attributes('width')).toBe('20')
   })
 
-  it('github renders the filled mark', async () => {
-    const wrapper = await mountSuspended(AppIcon, { props: { name: 'github' } })
+  it.each(['github', 'discord'] as const)('%s renders the filled mark', async (name) => {
+    const wrapper = await mountSuspended(AppIcon, { props: { name } })
     expect(wrapper.get('svg').attributes('fill')).toBe('currentColor')
     expect(wrapper.find('path').exists()).toBe(true)
   })

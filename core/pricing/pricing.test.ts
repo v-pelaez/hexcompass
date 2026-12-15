@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { pricingSchema, type PricingGroup } from '../validation/schemas/pricing.ts'
+import { lucideIcons } from '../../app/utils/icons.ts'
 import { quote } from './index.ts'
 
 const file = pricingSchema.parse(JSON.parse(readFileSync(new URL('../../data/pricing/standard.json', import.meta.url), 'utf8')))
@@ -64,8 +65,21 @@ describe('pricing schema', () => {
     expect(bad({ default: 'zzz' }).success).toBe(false)
   })
 
+  it('accepts an optional icon name and rejects a malformed one', () => {
+    expect(bad({ default: 'a', icon: 'castle' }).success).toBe(true)
+    expect(bad({ default: 'a', icon: 'Not An Icon' }).success).toBe(false)
+  })
+
   it('rejects non-positive multipliers', () => {
     const options = [{ id: 'a', names: { en: 'A' }, buyMultiplier: 0, sellMultiplier: 1 }]
     expect(bad({ default: 'a', options }).success).toBe(false)
+  })
+})
+
+describe('standard pricing data', () => {
+  it('uses only icons that exist in the app icon set', () => {
+    for (const group of file.groups) {
+      if (group.icon !== undefined) expect(Object.keys(lucideIcons), group.id).toContain(group.icon)
+    }
   })
 })

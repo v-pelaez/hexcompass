@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  clampSegments, clickSegment, createClock, deleteClock, isComplete, moveClock, renameClock, resizeClock, stepAll, stepClock,
+  clampSegments, clickSegment, createClock, deleteClock, isComplete, moveClock, renameClock, resizeClock, setNote, setTone, stepAll, stepClock,
+  CLOCK_TONES, MAX_NOTE_LENGTH,
 } from './index.ts'
 
 const clock = (segments = 6, filled = 0) => ({ ...createClock('a', 'Doom', segments), filled })
@@ -13,6 +14,24 @@ describe('segment limits', () => {
     expect(clampSegments(13)).toBe(12)
     expect(clampSegments(Number.NaN)).toBe(2)
     expect(createClock('x', 'n', 99).segments).toBe(12)
+  })
+})
+
+describe('tone and note', () => {
+  it('defaults to neutral with an empty note', () => {
+    expect(createClock('x', 'n', 4)).toMatchObject({ tone: 'neutral', note: '' })
+    expect(CLOCK_TONES).toEqual(['neutral', 'threat', 'project'])
+  })
+  it('accepts options and truncates a long note', () => {
+    expect(createClock('x', 'n', 4, { tone: 'threat', note: 'Raid' })).toMatchObject({ tone: 'threat', note: 'Raid' })
+    expect(createClock('x', 'n', 4, { note: 'a'.repeat(200) }).note).toHaveLength(MAX_NOTE_LENGTH)
+  })
+  it('sets tone and note without mutating', () => {
+    const original = clock()
+    expect(setTone(original, 'project')).toEqual({ ...original, tone: 'project' })
+    expect(setNote(original, 'Flood')).toEqual({ ...original, note: 'Flood' })
+    expect(setNote(original, 'a'.repeat(200)).note).toBe('a'.repeat(120))
+    expect(original).toMatchObject({ tone: 'neutral', note: '' })
   })
 })
 

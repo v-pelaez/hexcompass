@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { DOMWrapper } from '@vue/test-utils'
@@ -64,6 +65,7 @@ describe('EncounterCalculator with an empty library', () => {
 
   it('shows the picker as soon as the panel saves a creature', async () => {
     const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await click(wrapper, 'tab-creatures')
     await click(wrapper, 'new-creature')
     await wrapper.get('#lib-creature-name').setValue('Imp')
     await wrapper.get('[data-testid="creature-form"]').trigger('submit')
@@ -314,7 +316,7 @@ describe('EncounterCalculator saved parties', () => {
     await click(wrapper, 'use-party')
     expect(partyValues(wrapper)).toEqual([['3', '1'], ['5', '2']])
     expect(stored().party).toEqual([{ level: 3, count: 1 }, { level: 5, count: 2 }])
-    expect(wrapper.find('[data-testid="party-notice"]').exists()).toBe(false)
+    expect(text(wrapper, 'party-notice')).toBe('Loaded "Heroes".')
 
     await wrapper.get('#enc-saved-party').setValue('b')
     await click(wrapper, 'use-party')
@@ -353,6 +355,93 @@ describe('EncounterCalculator saved parties', () => {
   })
 })
 
+describe('EncounterCalculator party by character', () => {
+  const named = { id: 'a', name: 'Thursday', characters: [{ id: 'a-0', name: 'Mira', className: 'Rogue', level: 4 }, { id: 'a-1', level: 5 }] }
+  const value = (wrapper: Wrapper, id: string) => (wrapper.get(id).element as HTMLInputElement).value
+
+  beforeEach(() => window.localStorage.clear())
+
+  it('keeps the difficulty when switching, and adds and removes characters', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await click(wrapper, 'add-enemy')
+    const before = text(wrapper, 'result-card')
+    await click(wrapper, 'party-mode-individuals')
+    expect(wrapper.findAll('[data-testid="characters"] li')).toHaveLength(4)
+    expect(text(wrapper, 'result-card')).toBe(before)
+    await click(wrapper, 'add-character')
+    expect(text(wrapper, 'character-count')).toBe('5 of 12')
+    await click(wrapper, 'remove-character')
+    await wrapper.get('#enc-char-name-0').setValue('Mira')
+    await wrapper.get('#enc-char-class-0').setValue('Rogue')
+    expect(stored().characters[0]).toEqual({ name: 'Mira', className: 'Rogue', level: 1 })
+  })
+
+  it('loads a saved party with names, hides them in groups and saves them', async () => {
+    seedLibrary({ parties: [named] })
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await wrapper.get('#enc-saved-party').setValue('a')
+    await click(wrapper, 'use-party')
+    expect(text(wrapper, 'party-notice')).toContain('Switch to Characters')
+    await click(wrapper, 'party-mode-individuals')
+    expect(value(wrapper, '#enc-char-name-0')).toBe('Mira')
+    expect(value(wrapper, '#enc-char-class-0')).toBe('Rogue')
+    await click(wrapper, 'save-party')
+    expect(storedLibrary().parties[1]!.characters).toMatchObject([{ name: 'Mira', className: 'Rogue', level: 4 }, { level: 5 }])
+    await click(wrapper, 'party-mode-groups')
+    expect(partyValues(wrapper)).toEqual([['4', '1'], ['5', '1']])
+  })
+
+  it('stays in groups when the party does not fit one by one', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await wrapper.get('#enc-pcount-0').setValue(15)
+    await click(wrapper, 'party-mode-individuals')
+    expect(text(wrapper, 'party-notice')).toContain('add up to 15')
+    expect(partyValues(wrapper)).toEqual([['1', '15']])
+  })
+})
+
+describe('EncounterCalculator layout and help', () => {
+  beforeEach(async () => {
+    window.localStorage.clear()
+    await useNuxtApp().$i18n.setLocale('en')
+  })
+
+  it('splits party and enemies into numbered steps, after the guide', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(wrapper.get('[data-testid="inputs"] details summary').text()).toContain('How it works')
+    const party = wrapper.get('[data-testid="party-section"]')
+    expect(party.get('[data-testid="step"]').text()).toBe('1')
+    expect(party.find('[data-testid="party"]').exists()).toBe(true)
+    const enemies = wrapper.get('[data-testid="enemies-section"]')
+    expect(enemies.get('[data-testid="step"]').text()).toBe('2')
+    expect(enemies.find('[data-testid="enemies"]').exists()).toBe(true)
+    expect(enemies.find('[data-testid="xp-source-help"]').exists()).toBe(true)
+  })
+
+  it('puts the library in the side column, outside the calculator', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    expect(wrapper.find('[data-testid="inputs"] [data-testid="library-panel"]').exists()).toBe(false)
+    const side = wrapper.get('[data-testid="history"]')
+    expect(side.find('[data-testid="library-panel"]').exists()).toBe(true)
+    expect(side.attributes('aria-label')).toBe('My library')
+    // After the result in the document, so it follows it on small screens
+    const order = wrapper.get('[data-testid="result"]').element.compareDocumentPosition(side.element)
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('explains the multiplier and adjusted XP only when the system uses them', async () => {
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    for (const id of ['multiplier-help', 'adjusted-xp-help', 'thresholds-help']) expect(wrapper.find(`[data-testid="${id}"]`).exists()).toBe(true)
+    expect(text(wrapper, 'thresholds-help')).toContain('adjusted XP')
+    wrapper.unmount()
+
+    const other = await mountSuspended(EncounterCalculator, { props: { ...props, systemId: '5e-2024', rules: profile2024.encounter as EncounterRules } })
+    expect(other.find('[data-testid="multiplier-help"]').exists()).toBe(false)
+    expect(other.find('[data-testid="adjusted-xp-help"]').exists()).toBe(false)
+    expect(text(other, 'thresholds-help')).toContain('XP budgets')
+  })
+})
+
 describe('EncounterResult in 2024', () => {
   // The Spanish route of the previous test leaves the language changed: switch back to English
   beforeEach(async () => {
@@ -371,5 +460,118 @@ describe('EncounterResult in 2024', () => {
     expect(band.text()).toBe('High')
     expect(band.find('[data-testid="band-icon"]').exists()).toBe(true)
     expect(band.classes()).toContain('text-band-3')
+  })
+})
+
+describe('EncounterCalculator guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountSuspended(EncounterCalculator, { props })
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="party-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="enemies-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
+  })
+})
+
+describe('EncounterCalculator library entries', () => {
+  beforeEach(async () => {
+    window.localStorage.clear()
+    await useNuxtApp().$i18n.setLocale('en')
+  })
+  const ana = { id: 'ana', name: 'Ana', level: 5 }
+  const heroes = { id: 'heroes', name: 'Heroes', characters: [{ id: 'h1', level: 3 }, { id: 'h2', level: 4 }] }
+  const mountLibrary = () => {
+    seedLibrary({ characters: [ana], parties: [heroes], creatures })
+    return mountSuspended(EncounterCalculator, { props })
+  }
+  const add = (wrapper: Wrapper, label: string) => wrapper.get(`[aria-label="${label}"]`).trigger('click')
+  const characterNames = (wrapper: Wrapper) => wrapper.findAll('[data-field="character-name"]').map((item: DOMWrapper<Element>) => (item.element as HTMLInputElement).value)
+
+  it('adds a character from the library, switching from blocks to characters and back', async () => {
+    seedState({ party: [{ level: 1, count: 2 }], enemies: [] })
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to party: Ana')
+    expect(stored().partyMode).toBe('individuals')
+    expect(stored().party).toEqual([{ level: 1, count: 2 }])
+    expect(characterNames(wrapper)).toEqual(['', '', 'Ana'])
+    expect(text(wrapper, 'party-notice')).toBe('Ana joined the party.')
+    await click(wrapper, 'party-mode-groups')
+    expect(partyValues(wrapper)).toEqual([['1', '2'], ['5', '1']])
+  })
+
+  it('updates the difficulty after each add', async () => {
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to enemies: Goblin')
+    const before = text(wrapper, 'total-xp')
+    await add(wrapper, 'Add to enemies: Wolf')
+    expect(text(wrapper, 'total-xp')).not.toBe(before)
+    // A party of two is smaller than the default one, which raises the multiplier
+    const multiplier = text(wrapper, 'multiplier')
+    await add(wrapper, 'Add to party: Heroes')
+    expect(text(wrapper, 'multiplier')).not.toBe(multiplier)
+  })
+
+  it('loads the characters of a library party', async () => {
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to party: Heroes')
+    expect(stored().party).toEqual([{ level: 3, count: 1 }, { level: 4, count: 1 }])
+  })
+
+  it('adds a creature to the enemies, bumping the same one', async () => {
+    const wrapper = await mountLibrary()
+    await add(wrapper, 'Add to enemies: Goblin')
+    await add(wrapper, 'Add to enemies: Goblin')
+    expect(rowTexts(wrapper, 'count')).toEqual(['2'])
+  })
+
+  it('marks the valid section and refuses the other while dragging', async () => {
+    const wrapper = await mountLibrary()
+    await wrapper.get('[data-testid="character-row"]').trigger('dragstart')
+    expect(wrapper.get('[data-testid="party-section"]').attributes('data-drop')).toBe('valid')
+    expect(wrapper.get('[data-testid="enemies-section"]').attributes('data-drop')).toBe('refused')
+    expect(text(wrapper, 'drop-refused')).toBe('Characters can only join the party')
+    await wrapper.get('[data-testid="character-row"]').trigger('dragend')
+    expect(wrapper.find('[data-testid="drop-refused"]').exists()).toBe(false)
+
+    await click(wrapper, 'tab-creatures')
+    await wrapper.get('[data-testid="creature-row"]').trigger('dragstart')
+    expect(wrapper.get('[data-testid="enemies-section"]').attributes('data-drop')).toBe('valid')
+    expect(text(wrapper, 'drop-refused')).toBe('Creatures can only join the enemies')
+  })
+
+  it('adds an entry dropped on its section and ignores a drop on the other one', async () => {
+    const wrapper = await mountLibrary()
+    await wrapper.get('[data-testid="character-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="enemies-section"]').trigger('drop')
+    expect(wrapper.findAll('[data-testid="enemy-row"]')).toHaveLength(0)
+    expect(wrapper.find('[data-testid="characters"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="character-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="party-section"]').trigger('drop')
+    expect(stored().characters.at(-1)).toEqual({ name: 'Ana', level: 5 })
+
+    await click(wrapper, 'tab-creatures')
+    await wrapper.get('[data-testid="creature-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="party-section"]').trigger('drop')
+    expect(stored().enemies).toEqual([])
+    await wrapper.get('[data-testid="creature-row"]').trigger('dragstart')
+    await wrapper.get('[data-testid="enemies-section"]').trigger('drop')
+    expect(rowTexts(wrapper, 'row-name')).toEqual(['Goblin'])
   })
 })

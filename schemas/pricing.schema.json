@@ -67,6 +67,10 @@
               "en"
             ]
           },
+          "icon": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
           "kind": {
             "type": "string",
             "enum": [

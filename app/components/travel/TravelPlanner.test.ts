@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import TravelPlanner from './TravelPlanner.vue'
@@ -6,6 +7,24 @@ const mountFor = (systemId: string) => mountSuspended(TravelPlanner, { props: { 
 
 describe('TravelPlanner', () => {
   beforeEach(() => window.localStorage.clear())
+
+  it('explains the tool and each section', async () => {
+    const wrapper = await mountFor('5e-2014')
+    expect(wrapper.get('details').text()).toContain('How it works')
+    const sections = wrapper.findAll('.tool-section')
+    expect(sections.map(section => section.get('h2').text())).toEqual(['Journey legs', 'Party and pace', 'Day by day'])
+    for (const section of sections) expect(section.get('h2 + p, div > p').text()).not.toBe('')
+    expect(wrapper.find('[data-testid="leg-pace-help"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="hours-help"] [role="tooltip"]').text()).toContain('8 hours')
+    expect(wrapper.find('[data-testid="terrain-help"]').exists()).toBe(false)
+  })
+
+  it('the editable profile adds a rules section that explains the terrain multiplier', async () => {
+    const wrapper = await mountFor('agnostic')
+    expect(wrapper.findAll('.tool-section')).toHaveLength(4)
+    expect(wrapper.get('[data-testid="rules"] h2').text()).toBe('Rules')
+    expect(wrapper.findAll('[data-testid="terrain-help"]')).toHaveLength(1)
+  })
 
   it('calculates days, rations and water in an SRD profile', async () => {
     const wrapper = await mountFor('5e-2014')
@@ -80,5 +99,31 @@ describe('TravelPlanner', () => {
     const wrapper = await mountFor('agnostic')
     await wrapper.get('[data-testid="hours"]').setValue('30')
     expect(wrapper.find('[data-testid="result-error"]').exists()).toBe(true)
+  })
+})
+
+describe('TravelPlanner guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountFor('5e-2014')
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="legs-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="party-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNotation, parseNotation, roll, seededRng, type DiceNotation } from './index.ts'
+import { addDie, formatNotation, parseNotation, roll, rollWithValues, seededRng, supports3d, type DiceNotation } from './index.ts'
 
 function ok(text: string): DiceNotation {
   const result = parseNotation(text)
@@ -110,5 +110,80 @@ describe('roll', () => {
     let i = 0
     const result = roll(ok('10-2d6kh1'), () => values[i++]!)
     expect(result.total).toBe(4)
+  })
+})
+
+describe('rollWithValues', () => {
+  it.each(['4d6kh3', '2d20kl1', '2d8+1d6-3', 'd%', '10-3d6kl2+4d6kh1'])('matches roll() for %s', (text) => {
+    const notation = ok(text)
+    for (let seed = 0; seed < 50; seed++) {
+      const expected = roll(notation, seededRng(seed))
+      const values = expected.terms.flatMap(term => term.dice.map(die => die.value))
+      expect(rollWithValues(notation, values)).toEqual(expected)
+    }
+  })
+
+  it('truncates and clamps values to the die faces', () => {
+    const result = rollWithValues(ok('6d6'), [0, -4, 7, 3.9, Infinity, Number.NaN])
+    expect(result.terms[0]!.dice.map(die => die.value)).toEqual([1, 1, 6, 3, 6, 1])
+    expect(result.total).toBe(18)
+  })
+
+  it('ignores surplus values', () => {
+    expect(rollWithValues(ok('1d6+1'), [4, 5]).total).toBe(5)
+  })
+
+  it('uses the fallback rng when values run out', () => {
+    const result = rollWithValues(ok('2d6+1d8'), [2], () => 0.99)
+    expect(result.terms.map(term => term.dice.map(die => die.value))).toEqual([[2, 6], [8]])
+    expect(result.total).toBe(16)
+  })
+
+  it('throws when values run out and there is no fallback', () => {
+    expect(() => rollWithValues(ok('2d6'), [3])).toThrow('only 1 values given')
+  })
+})
+
+describe('supports3d', () => {
+  it('accepts every standard die, up to 20 dice', () => {
+    expect(supports3d(ok('1d4+1d6+1d8+1d10+1d12+1d20+d%+3'))).toEqual({ supported: true })
+    expect(supports3d(ok('10d6+10d20'), { reducedMotion: false, webgl: true })).toEqual({ supported: true })
+  })
+
+  it.each([
+    ['sides', '1d20+1d7', {}],
+    ['tooManyDice', '11d6+10d4', {}],
+    ['reducedMotion', '1d20', { reducedMotion: true }],
+    ['webglUnavailable', '1d20', { webgl: false }],
+  ] as const)('reports %s', (reason, text, environment) => {
+    expect(supports3d(ok(text), environment)).toEqual({ supported: false, reason })
+  })
+})
+
+describe('addDie', () => {
+  it.each([
+    ['', 6, '1d6'],
+    ['  ', 100, '1d100'],
+    ['1d6', 6, '2d6'],
+    ['2d6', 8, '2d6+1d8'],
+    ['2d6+3', 6, '3d6+3'],
+    ['2d6+3', 8, '2d6+1d8+3'],
+    ['5-2', 4, '1d4+5-2'],
+    ['4d6kh3', 6, '4d6kh3+1d6'],
+    ['-1d6', 6, '-1d6+1d6'],
+    ['d%', 100, '2d100'],
+    ['2d6 + ', 8, '2d6+1d8'],
+    ['2d6-', 4, '2d6-1d4'],
+  ] as const)('adds to "%s" a d%i: %s', (text, sides, expected) => {
+    expect(addDie(text, sides)).toEqual({ ok: true, text: expected })
+  })
+
+  it('reports an invalid notation instead of replacing it', () => {
+    expect(addDie('2x', 6)).toMatchObject({ ok: false, error: { code: 'expectedOperator' } })
+  })
+
+  it('never goes past the dice limit', () => {
+    expect(addDie('99d6', 8)).toEqual({ ok: true, text: '99d6+1d8' })
+    expect(addDie('99d6+1d8', 8)).toMatchObject({ ok: false, error: { code: 'formulaFull' } })
   })
 })

@@ -66,16 +66,29 @@ const progress = computed(() => {
         <dd data-testid="total-xp">{{ n(result.totalXp) }}</dd>
       </div>
       <div v-if="result.model === 'xp-thresholds-multiplier'" class="flex justify-between gap-3">
-        <dt class="text-muted">{{ t('encounter.multiplier') }}</dt>
+        <dt class="flex items-center gap-1.5 text-muted">
+          {{ t('encounter.multiplier') }}
+          <HelpTip :label="t('encounter.multiplier')" :text="t('encounter.multiplierTip')" data-testid="multiplier-help" />
+        </dt>
         <dd data-testid="multiplier">{{ `×${result.multiplier}` }}</dd>
       </div>
       <div v-if="result.model === 'xp-thresholds-multiplier'" class="flex justify-between gap-3">
-        <dt class="text-muted">{{ t('encounter.adjustedXp') }}</dt>
+        <dt class="flex items-center gap-1.5 text-muted">
+          {{ t('encounter.adjustedXp') }}
+          <HelpTip :label="t('encounter.adjustedXp')" :text="t('encounter.adjustedXpTip')" data-testid="adjusted-xp-help" />
+        </dt>
         <dd data-testid="adjusted-xp">{{ n(result.adjustedXp) }}</dd>
       </div>
     </dl>
 
-    <h3 class="mt-4 text-sm font-semibold flex items-center gap-2"><AppIcon name="gauge" :size="18" class="shrink-0 text-accent-ink" />{{ result.model === 'xp-thresholds-multiplier' ? t('encounter.thresholds') : t('encounter.budgets') }}</h3>
+    <div class="mt-4 flex items-center gap-1.5">
+      <h3 class="text-sm font-semibold flex items-center gap-2"><AppIcon name="gauge" :size="18" class="shrink-0 text-accent-ink" />{{ result.model === 'xp-thresholds-multiplier' ? t('encounter.thresholds') : t('encounter.budgets') }}</h3>
+      <HelpTip
+        :label="result.model === 'xp-thresholds-multiplier' ? t('encounter.thresholds') : t('encounter.budgets')"
+        :text="result.model === 'xp-thresholds-multiplier' ? t('encounter.thresholdsTip') : t('encounter.budgetsTip')"
+        data-testid="thresholds-help"
+      />
+    </div>
     <ul class="mt-1 space-y-1 text-sm" data-testid="thresholds">
       <li v-for="item in result.thresholds" :key="item.id" class="flex items-center gap-2" :class="{ 'font-semibold': item.id === result.band }">
         <AppIcon v-if="style(item.id)" :name="style(item.id)!.icon" :size="14" class="shrink-0" :class="style(item.id)!.text" />

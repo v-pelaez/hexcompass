@@ -1,12 +1,20 @@
 // Progress clocks: pure logic, without Vue or storage
 export const MIN_SEGMENTS = 2
 export const MAX_SEGMENTS = 12
+export const MAX_NOTE_LENGTH = 120
+
+// What the clock tracks, so the UI can tell dangers from the party's own efforts
+export type ClockTone = 'neutral' | 'threat' | 'project'
+export const CLOCK_TONES = ['neutral', 'threat', 'project'] as const satisfies readonly ClockTone[]
 
 export interface Clock {
   id: string
   name: string
   segments: number
   filled: number
+  tone: ClockTone
+  // Optional consequence of the clock completing; empty when there is none
+  note: string
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -18,12 +26,25 @@ export function clampSegments(segments: number): number {
   return clamp(Number.isFinite(segments) ? Math.trunc(segments) : MIN_SEGMENTS, MIN_SEGMENTS, MAX_SEGMENTS)
 }
 
-export function createClock(id: string, name: string, segments: number): Clock {
-  return { id, name, segments: clampSegments(segments), filled: 0 }
+export function truncateNote(note: string): string {
+  return note.slice(0, MAX_NOTE_LENGTH)
+}
+
+export function createClock(id: string, name: string, segments: number, options: { tone?: ClockTone, note?: string } = {}): Clock {
+  const { tone = 'neutral', note = '' } = options
+  return { id, name, segments: clampSegments(segments), filled: 0, tone, note: truncateNote(note) }
 }
 
 export function renameClock(clock: Clock, name: string): Clock {
   return { ...clock, name }
+}
+
+export function setTone(clock: Clock, tone: ClockTone): Clock {
+  return { ...clock, tone }
+}
+
+export function setNote(clock: Clock, note: string): Clock {
+  return { ...clock, note: truncateNote(note) }
 }
 
 // Clicking segment n (1..segments) fills up to n; clicking the last filled one empties it

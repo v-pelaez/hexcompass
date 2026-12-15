@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import InitiativeTracker from './InitiativeTracker.vue'
@@ -22,6 +23,28 @@ describe('InitiativeTracker', () => {
     await wrapper.get('[data-testid="hp-input"]').setValue(hp)
     await wrapper.get('form').trigger('submit')
   }
+
+  it('explains the tool and splits the form from the turn order', async () => {
+    const wrapper = await mountSuspended(InitiativeTracker)
+    expect(wrapper.find('[data-testid="how-it-works"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="add-section"] h2').text()).toBe('Add combatant')
+    expect(wrapper.find('[data-testid="add-section"] form').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="order-section"] h2').text()).toBe('Turn order & conditions')
+    expect(wrapper.find('[data-testid="order-section"] [data-testid="empty"]').exists()).toBe(true)
+  })
+
+  it('shows one help tip per list for hit points and condition rounds', async () => {
+    const wrapper = await mountSuspended(InitiativeTracker)
+    await addOne(wrapper, 'Elf', '18')
+    await addOne(wrapper, 'Goblin', '8', '10')
+    await addOne(wrapper, 'Orc', '5', '15')
+
+    expect(wrapper.findAll('[data-testid="hp-help"]')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="combatant-c2"] [data-testid="hp-help"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid="hp-help"] [role="tooltip"]').text()).toContain('below 0')
+    expect(wrapper.findAll('[data-testid="rounds-help"]')).toHaveLength(1)
+    expect(wrapper.get('[data-testid="rounds-help"] [role="tooltip"]').text()).toContain('clears at 0')
+  })
 
   it('sorts, advances turns, applies damage and conditions, and persists', async () => {
     const wrapper = await mountSuspended(InitiativeTracker)
@@ -55,5 +78,31 @@ describe('InitiativeTracker', () => {
     const stored = JSON.parse(window.localStorage.getItem(toolStateKey('initiativeConditions', undefined))!)
     expect(stored.data.combatants).toHaveLength(2)
     expect(stored.data.round).toBe(2)
+  })
+})
+
+describe('InitiativeTracker guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountSuspended(InitiativeTracker)
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+    expect(wrapper.find('[data-testid="add-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="order-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })

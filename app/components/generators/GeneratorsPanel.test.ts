@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import GeneratorsPanel from './GeneratorsPanel.vue'
@@ -112,10 +113,10 @@ describe('GeneratorsPanel', () => {
     expect(wrapper.get('[data-testid="single-value"]').text()).not.toBe('')
   })
 
-  it('the help panel is open by default and explains the three steps', async () => {
+  it('the help panel is collapsed by default and explains the three steps', async () => {
     const wrapper = await mountPanel()
     const help = wrapper.get('[data-testid="how-it-works"]')
-    expect(help.attributes('open')).toBeDefined()
+    expect(help.attributes('open')).toBeUndefined()
     expect(help.findAll('li')).toHaveLength(3)
   })
 
@@ -143,12 +144,24 @@ describe('GeneratorsPanel', () => {
     expect(wrapper.get('#gen-list-help').text().length).toBeGreaterThan(10)
   })
 
-  it('each padlock has a tooltip and the screen uses no emojis', async () => {
+  it('locking is explained by a help button that opens on tap, and the screen uses no emojis', async () => {
     const wrapper = await mountPanel()
+    expect(wrapper.find('[data-testid="lock-help"]').exists()).toBe(false)
     await wrapper.get('[data-testid="roll"]').trigger('click')
-    expect(wrapper.findAll('[data-testid="lock-tip"]').length).toBeGreaterThan(0)
-    expect(wrapper.get('[data-testid="lock-tip"]').text()).toBe('Keep this when re-rolling')
+    const help = wrapper.get('[data-testid="lock-help"]')
+    const button = help.get('button')
+    expect(button.attributes('aria-label')).toBe('Help: locking parts')
+    expect(button.attributes('aria-expanded')).toBe('false')
+    await button.trigger('click')
+    expect(button.attributes('aria-expanded')).toBe('true')
+    expect(help.get('[role="tooltip"]').text()).toBe('Tap a padlock to keep that part when you roll again.')
     expect(wrapper.text()).not.toMatch(/\p{Extended_Pictographic}/u)
+  })
+
+  it('the selection and the tag filter are separate named sections', async () => {
+    const wrapper = await mountPanel()
+    const titles = wrapper.findAll('section.tool-section h2').map(item => item.text())
+    expect(titles).toEqual(['What to roll', 'Tags'])
   })
 
   it('the "One list" tab offers every list even if a category was chosen', async () => {
@@ -156,5 +169,29 @@ describe('GeneratorsPanel', () => {
     await wrapper.get('[data-testid="category"]').setValue('tavern')
     await wrapper.get('[data-testid="tab-list"]').trigger('click')
     expect(wrapper.findAll('[data-testid="list"] option')).toHaveLength(generators.length)
+  })
+})
+
+describe('GeneratorsPanel guide hints', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['guide-enabled', 'guide-ready'])
+  })
+
+  const hints = async (enabled: boolean) => {
+    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+    const wrapper = await mountPanel()
+    await nextTick()
+    return wrapper
+  }
+
+  it('shows a hint under each main section when the guide is on', async () => {
+    const wrapper = await hints(true)
+    expect(wrapper.find('[data-testid="choose-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+  })
+
+  it('shows no hints when the guide is off', async () => {
+    const wrapper = await hints(false)
+    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })

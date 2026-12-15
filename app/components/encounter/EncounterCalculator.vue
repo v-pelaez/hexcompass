@@ -4,11 +4,12 @@ import { LIBRARY_LIMITS, type LibraryCreature } from '~~/core/library'
 import type { SystemSummary } from '~/utils/systems'
 import EncounterParty from './EncounterParty.vue'
 import LibraryPanel from './library/LibraryPanel.vue'
+import { dropSide, type EntryRef } from './library/entryRef'
 import { buttonClass } from './library/styles'
 import { numberInputClass, setNumber } from './numberInput'
 import {
   addCustom, addFromLibrary, decrement, defaultEncounterState, encounterStateSchema, increment, linkRow,
-  newEnemy, refreshSnapshots, resolveRows, type EnemyRow,
+  newEnemy, partyGroups, refreshSnapshots, resolveRows, type EnemyRow,
 } from './encounterState'
 
 const props = defineProps<{
@@ -40,7 +41,7 @@ watch([creaturesById, () => state.data.value], () => {
 
 const result = computed(() => evaluateEncounter(
   props.rules,
-  state.data.value.party,
+  partyGroups(state.data.value),
   rows.value.map(row => row.mode === 'xp' ? { xp: row.xp, count: row.count } : { cr: row.cr, count: row.count }),
 ))
 const labels = computed(() => Object.fromEntries(props.rules.difficulties.map(item => [item.id, (locale.value === 'es' ? item.label.es : undefined) ?? item.label.en])))
@@ -80,6 +81,38 @@ function pickCreature(id: string) {
   const creature = creaturesById.value.get(id)
   if (creature) state.data.value = addFromLibrary(state.data.value, creature)
 }
+const partySection = ref<InstanceType<typeof EncounterParty>>()
+
+// Library entries are added with their button or dropped on the section they belong to
+function addEntry({ kind, id }: EntryRef) {
+  if (kind === 'creature') return pickCreature(id)
+  if (kind === 'character') {
+    const character = library.library.value.characters.find(item => item.id === id)
+    if (character) partySection.value?.addSavedCharacter(character)
+    return
+  }
+  const party = library.library.value.parties.find(item => item.id === id)
+  if (party) partySection.value?.loadParty(party)
+}
+
+const dragged = ref<EntryRef | null>(null)
+const dragKind = computed(() => dragged.value?.kind ?? null)
+const enemiesDrop = computed(() => dragged.value === null ? null : dropSide(dragged.value.kind) === 'enemies' ? 'valid' : 'refused')
+function onDragOver(event: DragEvent, side: 'party' | 'enemies') {
+  if (!dragged.value) return
+  const accepted = dropSide(dragged.value.kind) === side
+  // Cancelling the event is what allows the drop
+  if (accepted) event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = accepted ? 'copy' : 'none'
+}
+function onDrop(event: DragEvent, side: 'party' | 'enemies') {
+  const entry = dragged.value
+  if (!entry) return
+  event.preventDefault()
+  dragged.value = null
+  if (dropSide(entry.kind) === side) addEntry(entry)
+}
+
 const stepUp = (index: number) => { state.data.value = increment(state.data.value, index) }
 const stepDown = (index: number) => { state.data.value = decrement(state.data.value, index) }
 
@@ -136,6 +169,8 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
     :system-id="systemId"
     :import-error="state.importError.value"
     :reset-label="t('encounter.stateLabel')"
+    tall-history
+    :history-label="t('encounterLibrary.panel.title')"
     @update:system-id="emit('update:systemId', $event)"
     @export="state.exportJson"
     @import="state.importJson"
@@ -148,10 +183,35 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
       </div>
     </template>
 
-    <EncounterParty v-model="state.data.value" :store="library" :max-level="maxLevel" />
+    <template #history>
+      <LibraryPanel :key="systemId" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" @add="addEntry" @drag="dragged = $event" />
+    </template>
 
-    <section class="mt-6" aria-labelledby="enc-enemies-title">
-      <h2 id="enc-enemies-title" class="mb-2 font-semibold flex items-center gap-2"><AppIcon name="encounter" :size="18" class="shrink-0 text-accent-ink" />{{ t('encounter.enemies') }}</h2>
+    <HowItWorks tool-id="encounterDifficulty">
+      <ol>
+        <li>{{ t('encounter.howParty') }}</li>
+        <li>{{ t('encounter.howEnemies') }}</li>
+        <li>{{ t('encounter.howResult') }}</li>
+      </ol>
+    </HowItWorks>
+
+    <EncounterParty ref="partySection" v-model="state.data.value" :store="library" :max-level="maxLevel" :drag-kind="dragKind" @dragover="onDragOver($event, 'party')" @drop="onDrop($event, 'party')" />
+
+    <ToolSection
+      :title="t('encounter.enemies')"
+      :step="2"
+      data-testid="enemies-section"
+      :data-drop="enemiesDrop ?? undefined"
+      :class="enemiesDrop === 'valid' ? 'bg-soft! outline-2 -outline-offset-2 outline-accent outline-dashed' : enemiesDrop === 'refused' ? 'opacity-60 outline-2 -outline-offset-2 outline-danger outline-dashed' : ''"
+      @dragover="onDragOver($event, 'enemies')"
+      @drop="onDrop($event, 'enemies')"
+    >
+      <p v-if="enemiesDrop === 'refused'" class="mb-2 text-sm font-medium text-danger" data-testid="drop-refused">{{ t('encounter.dropOnlyParty') }}</p>
+      <template #help>
+        <span class="ml-auto text-right text-sm text-muted">{{ t('encounter.enemiesHint') }}</span>
+        <HelpTip :label="t('encounter.xpSourceTipLabel')" :text="t('encounter.xpSourceTip')" data-testid="xp-source-help" />
+      </template>
+      <GuideHint>{{ t('encounter.hintEnemies') }}</GuideHint>
       <div class="mb-3 flex flex-wrap items-end gap-2">
         <SearchSelect
           v-if="creatures.length"
@@ -247,8 +307,6 @@ const removeEnemy = (index: number) => state.data.value.enemies.splice(index, 1)
         </p>
       </div>
       <button type="button" :class="[buttonClass, 'mt-2']" data-testid="add-enemy" @click="addEnemy"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('encounter.addEnemy') }}</button>
-    </section>
-
-    <LibraryPanel :key="systemId" class="mt-6 border-t border-line pt-4" :store="library" :cr-options="crOptions" :xp-by-cr="rules.xpByCr" />
+    </ToolSection>
   </ToolPage>
 </template>

@@ -39,7 +39,9 @@ const stepClass = 'flex size-11 items-center justify-center rounded-lg border bo
         <th scope="col" class="py-1 font-normal">{{ t('pointBuy.attribute') }}</th>
         <th scope="col" class="py-1 text-center font-normal">{{ t('pointBuy.score') }}</th>
         <th scope="col" class="py-1 text-right font-normal">{{ t('pointBuy.modifier') }}</th>
-        <th scope="col" class="py-1 text-right font-normal">{{ t('pointBuy.cost') }}</th>
+        <th scope="col" class="py-1 text-right font-normal">
+          <span class="inline-flex items-center gap-1">{{ t('pointBuy.cost') }}<HelpTip :label="t('pointBuy.cost')" :text="t('pointBuy.costTip')" data-testid="cost-help" /></span>
+        </th>
       </tr>
     </thead>
     <tbody>

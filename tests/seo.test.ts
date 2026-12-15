@@ -48,13 +48,37 @@ const redirectSources = new Set(redirects.map((redirect) => redirect.from))
 
 let routes: string[] = []
 
-describe('SEO of the generated site', () => {
-  beforeAll(() => {
-    // Always generates, so as not to test stale output; works the same locally and in CI
-    execSync('npm run generate', { cwd: root, stdio: 'pipe' })
-    routes = generatedRoutes().filter((route) => !redirectSources.has(route)).sort()
-  }, 600_000)
+// Always generates, so as not to test stale output; works the same locally and in CI
+beforeAll(() => {
+  execSync('npm run generate', { cwd: root, stdio: 'pipe' })
+  routes = generatedRoutes().filter((route) => !redirectSources.has(route)).sort()
+}, 600_000)
 
+// Checked here because this file already generates the site: a second generation running in
+// parallel would write over the same output folder
+describe('3D dice assets of the generated site', () => {
+  it.each([
+    'ammo/ammo.wasm.wasm',
+    'themes/default/default.json',
+    'themes/default/theme.config.json',
+    'themes/default/diffuse-dark.png',
+    'themes/default/diffuse-light.png',
+    'themes/default/normal.png',
+    'themes/default/specular.jpg',
+    'LICENSE',
+  ])('includes dice-box/%s', (file) => {
+    expect(existsSync(join(publicDir, 'dice-box', file))).toBe(true)
+  })
+
+  // The package's own install script is an interactive prompt that, left unanswered,
+  // copies the same files into public/assets/
+  it('keeps the dice-box install script denied', () => {
+    const manifest: { allowScripts?: Record<string, boolean> } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+    expect(manifest.allowScripts?.['@3d-dice/dice-box']).toBe(false)
+  })
+})
+
+describe('SEO of the generated site', () => {
   it('generates the expected pages', () => {
     expect(routes).toEqual(expectedRoutes)
   })
@@ -78,6 +102,9 @@ describe('SEO of the generated site', () => {
       )
       expect(Object.keys(alternates).sort(), route).toEqual(expectedHreflang)
       expect(alternates['x-default'], route).toBe(alternates.en)
+      // Every alternate points to a generated page, written exactly as its own canonical
+      for (const href of Object.values(alternates)) expect(routes.map(absolute), route).toContain(href)
+      expect(tagAttr(page, /<meta property="og:url"[^>]*>/, 'content'), route).toBe(absolute(route))
       expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content'), route).toBeTruthy()
       expect(tagAttr(page, /<meta property="og:image"[^>]*>/, 'content'), route).toMatch(new RegExp(`^${siteRoot}/`))
       expect(tagAttr(page, /<meta name="twitter:card"[^>]*>/, 'content'), route).toBe('summary_large_image')
@@ -102,6 +129,20 @@ describe('SEO of the generated site', () => {
     for (const icon of expected) expect(existsSync(join(publicDir, icon.file)), icon.file).toBe(true)
   })
 
+  it.each([
+    ['/', `${siteConfig.brandName} — Tools for your tabletop games`],
+    ['/es', `${siteConfig.brandName} — Herramientas para tu mesa de rol`],
+    ['/dice-roller', `Dice roller · ${siteConfig.brandName}`],
+    ['/es/tirador-de-dados', `Lanzador de dados · ${siteConfig.brandName}`],
+    ['/about', `About · ${siteConfig.brandName}`],
+    ['/es/acerca-de', `Acerca de · ${siteConfig.brandName}`],
+  ].filter(([route]) => expectedRoutes.includes(route!)))('%s has the branded title in the tab and social tags', (route, title) => {
+    const page = html(route!)
+    expect(/<title>([^<]*)<\/title>/.exec(page)?.[1]).toBe(title)
+    expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content')).toBe(title)
+    expect(tagAttr(page, /<meta name="twitter:title"[^>]*>/, 'content')).toBe(title)
+  })
+
   it('the home page includes WebSite JSON-LD with the brand name', () => {
     const page = html('/')
     expect(page).toContain('"@type":"WebSite"')
@@ -124,12 +165,14 @@ describe('SEO of the generated site', () => {
     }
   })
 
-  it.skipIf(siteConfig.indexable)('with indexable false every page has noindex and robots disallows everything', () => {
+  it('is open to search engines: no page has noindex and robots allows everything', () => {
     for (const route of routes) {
-      expect(html(route), route).toContain('<meta name="robots" content="noindex, nofollow">')
+      // Only the meta: the module's configuration, embedded in every page, also names "noindex"
+      expect(tagAttr(html(route), /<meta name="robots"[^>]*>/, 'content'), route).toMatch(/^index, follow/)
     }
     const robots = readFileSync(join(publicDir, 'robots.txt'), 'utf8')
-    expect(robots).toContain('Disallow: /')
-    expect(robots).not.toMatch(/^Allow:/m)
+    expect(robots).toMatch(/^Allow: \/$/m)
+    expect(robots).not.toMatch(/^Disallow:/m)
+    expect(robots).toContain(`Sitemap: ${siteRoot}/sitemap.xml`)
   })
 })

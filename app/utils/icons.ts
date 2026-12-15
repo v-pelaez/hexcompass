@@ -1,6 +1,8 @@
 import type { Component } from 'vue'
 import {
   ChartColumn,
+  ArrowLeft,
+  Check,
   Dices,
   Ruler,
   Coins,
@@ -35,6 +37,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   CircleAlert,
+  CircleHelp,
   Lock,
   LockOpen,
   GripVertical,
@@ -56,16 +59,29 @@ import {
   TriangleAlert,
   Flame,
   Skull,
+  Box,
+  Info,
+  Pin,
+  PinOff,
+  Compass,
+  Castle,
+  Package,
+  TrendingUp,
+  Handshake,
+  Swords as SwordsIcon,
+  Ban,
 } from '@lucide/vue'
 
 /**
  * Map from the app's icon names to Lucide components. They are imported by name
  * so that only the icons in use are bundled.
- * `github` is not here: Lucide has no brand icons (see AppIcon.vue).
+ * `github` and `discord` are not here: Lucide has no brand icons (see AppIcon.vue).
  */
 export const lucideIcons = {
   pointBuy: ChartColumn,
   dice: Dices,
+  box: Box,
+  info: Info,
   scale: Ruler,
   prices: Coins,
   encounter: Swords,
@@ -99,6 +115,7 @@ export const lucideIcons = {
   'sliders-horizontal': SlidersHorizontal,
   sparkles: Sparkles,
   'circle-alert': CircleAlert,
+  'circle-help': CircleHelp,
   lock: Lock,
   'lock-open': LockOpen,
   'grip-vertical': GripVertical,
@@ -106,6 +123,7 @@ export const lucideIcons = {
   'chevrons-down': ChevronsDown,
   tags: Tags,
   list: List,
+  user: User,
   users: Users,
   gauge: Gauge,
   map: Map,
@@ -122,6 +140,17 @@ export const lucideIcons = {
   'triangle-alert': TriangleAlert,
   flame: Flame,
   skull: Skull,
+  pin: Pin,
+  'pin-off': PinOff,
+  compass: Compass,
+  castle: Castle,
+  package: Package,
+  'trending-up': TrendingUp,
+  handshake: Handshake,
+  swords: SwordsIcon,
+  ban: Ban,
+  'arrow-left': ArrowLeft,
+  check: Check,
 } as const satisfies Record<string, Component>
 
-export type IconName = keyof typeof lucideIcons | 'github'
+export type IconName = keyof typeof lucideIcons | 'github' | 'discord'
