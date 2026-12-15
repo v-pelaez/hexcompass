@@ -67,6 +67,11 @@
     "pinned": "Fijada",
     "reorder": "Reordenar {name}",
     "moved": "{name} movida a la posición {position} de {total}",
+    "edit": "Editar herramientas fijadas",
+    "done": "Hecho",
+    "editShort": "Editar",
+    "moveLeft": "Mover {name} a la izquierda",
+    "moveRight": "Mover {name} a la derecha",
     "hotbarLabel": "Herramientas fijadas",
     "empty": "Todavía no has fijado ninguna herramienta.",
     "limit": "Puedes fijar hasta {max} herramientas. Desfija una para añadir otra."

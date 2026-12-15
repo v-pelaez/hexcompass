@@ -122,6 +122,19 @@ describe('usePinnedTools', () => {
     expect(first.pinned.value).toEqual(['diceRoller', 'prices'])
   })
 
+  it('keeps the existing order, then persists a move and an unpin across a reload', async () => {
+    window.localStorage.setItem(KEY, envelope(['prices', 'diceRoller', 'pointBuy']))
+    const first = (await mountStore()).store
+    expect(first.pinned.value).toEqual(['prices', 'diceRoller', 'pointBuy'])
+    first.move(2, 1)
+    first.toggle('prices')
+    expect(window.localStorage.getItem(KEY)).toBe(envelope(['pointBuy', 'diceRoller']))
+    wrappers.splice(0).forEach(wrapper => wrapper.unmount())
+    clearNuxtState(['pinned-tools', 'pinned-tools-stored'])
+    const reloaded = (await mountStore()).store
+    expect(reloaded.pinned.value).toEqual(['pointBuy', 'diceRoller'])
+  })
+
   it('stays in sync with other tabs while any component is mounted', async () => {
     const first = await mountStore()
     const second = await mountStore()

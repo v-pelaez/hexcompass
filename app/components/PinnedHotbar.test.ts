@@ -17,7 +17,8 @@ describe('PinnedHotbar', () => {
   })
 
   async function mount(route: string) {
-    const wrapper = await mountSuspended(PinnedHotbar, { route })
+    // Attached to the document so that focus can be checked
+    const wrapper = await mountSuspended(PinnedHotbar, { route, attachTo: document.body })
     await nextTick()
     return wrapper
   }
@@ -33,7 +34,7 @@ describe('PinnedHotbar', () => {
     expect(wrapper.get('nav').attributes('aria-label')).toBe('Pinned tools')
     expect(wrapper.findAll('a').map(link => link.attributes('href'))).toEqual([expect.stringMatching(/\/dice-roller$/), expect.stringMatching(/\/5e-2024\/point-buy-calculator$/)])
     expect(wrapper.find('[aria-current]').exists()).toBe(false)
-    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="pin-current"]').exists()).toBe(false)
   })
 
   it('marks the active tool, also under another system', async () => {
@@ -58,5 +59,70 @@ describe('PinnedHotbar', () => {
     await button.trigger('click')
     expect(button.attributes('aria-pressed')).toBe('false')
     expect(wrapper.find('[data-hotbar-id]').exists()).toBe(false)
+  })
+
+  describe('edit mode', () => {
+    const order = (wrapper: Awaited<ReturnType<typeof mount>>) =>
+      wrapper.findAll('[data-edit-index]').map(item => item.find('[data-move="1"]').attributes('aria-label'))
+    const stored = () => JSON.parse(window.localStorage.getItem(PINNED_TOOLS_KEY) ?? '{}').data.pinned
+
+    it('has no Edit button without pins', async () => {
+      const wrapper = await mount('/dice-roller')
+      expect(wrapper.find('[data-testid="edit-pins"]').exists()).toBe(false)
+    })
+
+    it('shows move and unpin controls with the ends disabled, and hides the pin toggle', async () => {
+      pin('diceRoller', 'pointBuy', 'prices')
+      const wrapper = await mount('/dice-roller')
+      const edit = wrapper.get('[data-testid="edit-pins"]')
+      expect(edit.attributes('aria-label')).toBe('Edit pinned tools')
+      await edit.trigger('click')
+      expect(edit.attributes('aria-label')).toBe('Done')
+      expect(wrapper.find('[data-testid="pin-current"]').exists()).toBe(false)
+      const lefts = wrapper.findAll('[data-move="-1"]')
+      const rights = wrapper.findAll('[data-move="1"]')
+      expect(lefts.map(b => b.attributes('disabled') !== undefined)).toEqual([true, false, false])
+      expect(rights.map(b => b.attributes('disabled') !== undefined)).toEqual([false, false, true])
+      expect(lefts[1]!.attributes('aria-label')).toMatch(/^Move .+ left$/)
+      expect(wrapper.findAll('[data-unpin]')[0]!.attributes('aria-label')).toMatch(/^Unpin /)
+    })
+
+    it('moves and unpins, persisting the order', async () => {
+      pin('diceRoller', 'pointBuy', 'prices')
+      const wrapper = await mount('/about')
+      await wrapper.get('[data-testid="edit-pins"]').trigger('click')
+      await wrapper.findAll('[data-move="1"]')[0]!.trigger('click')
+      expect(stored()).toEqual(['pointBuy', 'diceRoller', 'prices'])
+      await wrapper.findAll('[data-move="-1"]')[2]!.trigger('click')
+      expect(stored()).toEqual(['pointBuy', 'prices', 'diceRoller'])
+      await wrapper.findAll('[data-unpin]')[0]!.trigger('click')
+      expect(stored()).toEqual(['prices', 'diceRoller'])
+      expect(order(wrapper)).toHaveLength(2)
+    })
+
+    it('reorders by drag and drop', async () => {
+      pin('diceRoller', 'pointBuy', 'prices')
+      const wrapper = await mount('/about')
+      await wrapper.get('[data-testid="edit-pins"]').trigger('click')
+      const items = wrapper.findAll('[data-edit-index]')
+      await items[0]!.trigger('dragstart')
+      await items[2]!.trigger('drop')
+      expect(stored()).toEqual(['pointBuy', 'prices', 'diceRoller'])
+    })
+
+    it('leaves edit mode with Done or Escape and focuses the Edit button', async () => {
+      pin('diceRoller', 'pointBuy')
+      const wrapper = await mount('/about')
+      const edit = wrapper.get('[data-testid="edit-pins"]')
+      for (const leave of [() => edit.trigger('click'), () => wrapper.get('[data-testid="hotbar"]').trigger('keydown', { key: 'Escape' })]) {
+        await edit.trigger('click')
+        expect(wrapper.find('[data-move]').exists()).toBe(true)
+        await leave()
+        await nextTick()
+        expect(wrapper.find('[data-move]').exists()).toBe(false)
+        expect(edit.attributes('aria-label')).toBe('Edit pinned tools')
+        expect(document.activeElement).toBe(edit.element)
+      }
+    })
   })
 })

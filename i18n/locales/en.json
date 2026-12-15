@@ -67,6 +67,11 @@
     "pinned": "Pinned",
     "reorder": "Reorder {name}",
     "moved": "{name} moved to position {position} of {total}",
+    "edit": "Edit pinned tools",
+    "done": "Done",
+    "editShort": "Edit",
+    "moveLeft": "Move {name} left",
+    "moveRight": "Move {name} right",
     "hotbarLabel": "Pinned tools",
     "empty": "No pinned tools yet.",
     "limit": "You can pin up to {max} tools. Unpin one to add another."
