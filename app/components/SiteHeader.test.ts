@@ -36,6 +36,30 @@ describe('SiteHeader', () => {
     expect(wrapper.find('[data-testid="menu-trigger"]').exists()).toBe(false)
   })
 
+  it('puts About first in the right-hand controls, before the language switch', async () => {
+    const wrapper = await mountSuspended(SiteHeader)
+    const about = wrapper.get('[data-testid="header-about"]')
+    const controls = wrapper.get('[data-testid="header-controls"]').element
+    expect(controls.firstElementChild).toBe(about.element)
+    expect(about.attributes('href')).toMatch(/\/about$/)
+    expect(about.attributes('target')).toBeUndefined()
+    // Nothing is left next to the logo
+    expect(wrapper.findAll('a[href$="/about"]')).toHaveLength(1)
+    expect(wrapper.find('header nav a[href$="/about"]').exists()).toBe(false)
+  })
+
+  it('shows About as a named icon below lg and as text from lg up', async () => {
+    const wrapper = await mountSuspended(SiteHeader)
+    const about = wrapper.get('[data-testid="header-about"]')
+    expect(about.attributes('aria-label')).toBe('About')
+    expect(about.attributes('title')).toBe('About')
+    expect(about.classes()).toContain('size-11')
+    expect(about.classes()).not.toContain('border')
+    expect(about.get('svg').classes()).toContain('lg:hidden')
+    expect(about.get('span').text()).toBe('About')
+    expect(about.get('span').classes()).toEqual(expect.arrayContaining(['hidden', 'lg:inline']))
+  })
+
   it('shows the GitHub link as an icon with an accessible name and a tooltip', async () => {
     const wrapper = await mountSuspended(SiteHeader)
     const link = wrapper.get('a[href*="github.com"]')

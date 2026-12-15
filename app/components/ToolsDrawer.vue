@@ -7,7 +7,6 @@ const props = defineProps<{ returnFocus?: HTMLElement | null }>()
 const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
-const localePath = useLocalePath()
 const route = useRoute()
 
 const panel = ref<HTMLElement | null>(null)
@@ -82,8 +81,9 @@ onBeforeUnmount(() => {
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
           <ToolMenuList />
         </div>
-        <nav :aria-label="t('nav.mainLabel')" class="flex shrink-0 flex-col border-t border-line px-3 pb-4 pt-2">
-          <NuxtLink :to="localePath('about')" class="flex min-h-11 items-center rounded-lg px-2 hover:bg-panel">{{ t('nav.about') }}</NuxtLink>
+        <!-- Phones only: hidden as a whole on wider screens, so no empty bordered foot is left.
+             Each link is hidden too: that is what keeps them out of the focus trap -->
+        <nav :aria-label="t('nav.mainLabel')" class="flex shrink-0 flex-col border-t border-line px-3 pb-4 pt-2 min-[400px]:hidden">
           <a
             v-for="link in headerLinks"
             :key="link.href"

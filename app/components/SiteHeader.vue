@@ -39,8 +39,9 @@ onBeforeUnmount(() => {
 
 <template>
   <header ref="header" class="sticky top-0 z-20 border-b border-line bg-bg/95 backdrop-blur">
-    <!-- Between 400px and sm the two icon links need a tighter row, or the brand name is cut -->
-    <div class="flex h-16 items-center gap-2 px-4 min-[400px]:max-sm:px-2">
+    <!-- Phones need a tighter row, or the brand name is cut. From 400px, where the two icon
+         links appear, up to 448px gaps are not enough: those links and the theme button narrow -->
+    <div class="flex h-16 items-center gap-2 px-2 min-[400px]:max-[448px]:gap-1 min-[400px]:max-[448px]:px-1 sm:px-4">
       <button
         type="button"
         class="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-panel"
@@ -59,11 +60,18 @@ onBeforeUnmount(() => {
         <span class="truncate">{{ siteConfig.brandName }}</span>
       </NuxtLink>
 
-      <nav :aria-label="t('nav.mainLabel')" class="ml-4 hidden items-center gap-1 lg:flex">
-        <NuxtLink :to="localePath('about')" class="rounded-lg px-3 py-2 hover:bg-panel">{{ t('nav.about') }}</NuxtLink>
-      </nav>
-
-      <div class="ml-auto flex shrink-0 items-center gap-1 min-[400px]:max-sm:gap-0.5 md:gap-2">
+      <div data-testid="header-controls" class="ml-auto flex shrink-0 items-center gap-1 min-[400px]:max-[448px]:gap-0 min-[400px]:max-[448px]:[&>button]:w-9 min-[448px]:max-sm:gap-0.5 md:gap-2">
+        <!-- An icon on phones and tablets, the word from lg up -->
+        <NuxtLink
+          :to="localePath('about')"
+          :aria-label="t('nav.about')"
+          :title="t('nav.about')"
+          class="flex size-11 items-center justify-center rounded-lg hover:bg-panel lg:size-auto lg:px-3 lg:py-2"
+          data-testid="header-about"
+        >
+          <AppIcon name="info" :size="18" class="lg:hidden" />
+          <span class="hidden lg:inline">{{ t('nav.about') }}</span>
+        </NuxtLink>
         <LanguageSwitch class="hidden lg:flex" />
         <LanguageSwitch compact class="lg:hidden" />
         <a
@@ -73,7 +81,7 @@ onBeforeUnmount(() => {
           v-bind="externalLinkAttrs"
           :aria-label="t(link.labelKey)"
           :title="t(link.labelKey)"
-          class="hidden size-11 items-center justify-center rounded-lg border border-line hover:bg-panel min-[400px]:flex lg:size-9"
+          class="hidden size-11 items-center justify-center rounded-lg border border-line hover:bg-panel min-[400px]:flex min-[400px]:max-[448px]:w-9 lg:size-9"
         >
           <AppIcon :name="link.icon" :size="18" />
         </a>
