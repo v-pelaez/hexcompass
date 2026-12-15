@@ -270,6 +270,9 @@
     }
   },
   "dice": {
+    "formulaTitle": "Fórmula",
+    "hintQuick": "Toca cada dado que quieras tirar. Los repetidos se agrupan: dos d6 pasan a ser 2d6.",
+    "hintFormula": "Revisa la fórmula o escribe la tuya, como 2d6+3, y pulsa Tirar.",
     "stateLabel": "tiradas de dados",
     "notation": "Notación de dados",
     "placeholder": "2d6+3",
@@ -455,6 +458,8 @@
     "libraryTag": "No cambia el resultado"
   },
   "scaleConverter": {
+    "hintUnit": "Escribe una distancia y elige su unidad. El resultado la muestra en las demás unidades.",
+    "hintGrid": "Elige una cuadrícula o el tamaño de una casilla, y convierte casillas en distancia o al revés.",
     "how": "El conversor de unidades muestra una distancia en las demás unidades mientras escribes. El conversor de cuadrícula calcula cuánto abarca un número de casillas del mapa (cuadradas o hexagonales), y cuántas casillas cubre una distancia, a partir del tamaño de una casilla.",
     "unitTitle": "Conversor de unidades",
     "unitSubtitle": "Una distancia en pies, metros, kilómetros o millas, mostrada en las otras tres.",
@@ -485,6 +490,8 @@
     }
   },
   "clocks": {
+    "hintAdd": "Elige un tamaño o una plantilla para añadir un reloj. Cada segmento es un paso.",
+    "hintClocks": "Pulsa un segmento, o usa más y menos, para rellenar un reloj. Arrastra el asa para reordenar.",
     "stateLabel": "relojes de progreso",
     "addClock": "Añadir un reloj",
     "preset": "{segments} segmentos",
@@ -552,6 +559,8 @@
     "notAffiliated": "Este proyecto no está afiliado, respaldado ni patrocinado por Wizards of the Coast."
   },
   "initiative": {
+    "hintAdd": "Añade cada combatiente con la iniciativa que haya sacado. Los puntos de golpe son opcionales.",
+    "hintOrder": "Pulsa Siguiente turno para avanzar. En cada fila, controla los puntos de golpe y añade condiciones.",
     "how": "Añade cada personaje jugador y PNJ con la iniciativa que haya sacado; la lista va de mayor a menor y los empates mantienen el orden en que los añadiste. Siguiente turno pasa al siguiente combatiente, empieza una ronda nueva después del último y descuenta sus condiciones con duración.",
     "addTitle": "Añadir combatiente",
     "addHelp": "Quién entra en el combate: nombre, iniciativa y, si los controlas, puntos de golpe.",

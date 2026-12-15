@@ -227,8 +227,8 @@ defineExpose({ input, rollText })
       <p id="dice-3d-hint" class="min-w-48 flex-1 text-xs text-muted">{{ t(threeD ? 'dice.threeD.onHint' : 'dice.threeD.offHint') }}</p>
     </div>
 
-    <div class="mb-4">
-      <h2 class="mb-1 font-semibold flex items-center gap-2"><AppIcon name="zap" :size="18" class="shrink-0 text-accent-ink" />{{ t('dice.quick') }}</h2>
+    <ToolSection :title="t('dice.quick')" :step="1" class="mb-4" data-testid="quick-section">
+      <GuideHint>{{ t('dice.hintQuick') }}</GuideHint>
       <p id="dice-quick-hint" class="mb-2 text-sm text-muted">{{ t('dice.quickHint') }}</p>
       <div class="flex flex-wrap gap-2" role="group" :aria-label="t('dice.quick')" aria-describedby="dice-quick-hint">
         <button v-for="sides in quickDice" :key="sides" type="button" :class="buttonClass" :data-testid="`quick-d${sides}`" @click="addQuick(sides)">
@@ -239,8 +239,10 @@ defineExpose({ input, rollText })
       </div>
       <!-- Pressing a quick button moves no focus, so the new formula is announced -->
       <p class="sr-only" role="status" data-testid="formula-status">{{ formulaStatus }}</p>
-    </div>
+    </ToolSection>
 
+    <ToolSection :title="t('dice.formulaTitle')" :step="2" data-testid="formula-section">
+    <GuideHint>{{ t('dice.hintFormula') }}</GuideHint>
     <form class="space-y-2" novalidate @submit.prevent="submit">
       <label for="dice-notation" class="block text-sm text-muted">{{ t('dice.notation') }}</label>
       <div class="flex gap-2">
@@ -264,6 +266,7 @@ defineExpose({ input, rollText })
       <p v-if="error" id="dice-error" role="alert" class="text-sm text-danger flex items-start gap-1.5" data-testid="error"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ errorMessage }}</p>
       <p v-else id="dice-help" class="text-sm text-muted">{{ t('dice.help', { maxDice: 100, maxSides: 1000 }) }}</p>
     </form>
+    </ToolSection>
 
     <HowItWorks tool-id="diceRoller" class="mt-4" data-testid="how-it-works">
       <p>{{ t('dice.howIntro') }}</p>
