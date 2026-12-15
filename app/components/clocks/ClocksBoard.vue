@@ -30,27 +30,6 @@ const templates = [
   { key: 'factionScheme', segments: 8, tone: 'neutral', dot: 'bg-accent' },
 ] as const
 
-// The guide starts open; storage is read after mount so server and client render the same HTML
-const HOW_KEY = 'how-it-works:progressClocks'
-const howOpen = ref(true)
-onMounted(() => {
-  try {
-    howOpen.value = window.localStorage.getItem(HOW_KEY) !== 'false'
-  }
-  catch {
-    // Storage can be blocked: the guide just stays open
-  }
-})
-function saveHowOpen(event: Event) {
-  howOpen.value = (event.target as HTMLDetailsElement).open
-  try {
-    window.localStorage.setItem(HOW_KEY, String(howOpen.value))
-  }
-  catch {
-    // Storage can be blocked: the choice lasts only for this visit
-  }
-}
-
 // Displayed order: during a drag it is a local draft; it is saved on drop
 const draft = ref<Clock[] | null>(null)
 const dragId = ref<string | null>(null)
@@ -132,15 +111,14 @@ const chipClass = 'flex min-h-11 items-center gap-2 rounded-full border border-d
     @dismiss-import-error="state.dismissImportError"
   >
     <div class="space-y-4">
-      <details class="rounded-xl border border-line bg-soft p-3" :open="howOpen" data-testid="how-it-works" @toggle="saveHowOpen">
-        <summary class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold"><AppIcon name="book-open" :size="18" class="shrink-0 text-accent-ink" />{{ t('clocks.howTitle') }}</summary>
-        <p class="mt-2 text-sm">{{ t('clocks.howIntro', { min: MIN_SEGMENTS, max: MAX_SEGMENTS }) }}</p>
-        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+      <HowItWorks tool-id="progressClocks" class="mb-0!" data-testid="how-it-works">
+        <p>{{ t('clocks.howIntro', { min: MIN_SEGMENTS, max: MAX_SEGMENTS }) }}</p>
+        <ul class="mt-2 space-y-1">
           <li>{{ t('clocks.howThreat') }}</li>
           <li>{{ t('clocks.howProject') }}</li>
           <li>{{ t('clocks.howFill') }}</li>
         </ul>
-      </details>
+      </HowItWorks>
 
       <div class="space-y-3 rounded-xl border border-line bg-raised p-3" data-testid="adder">
         <fieldset class="flex flex-wrap items-end gap-2">

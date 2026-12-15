@@ -112,10 +112,10 @@ describe('GeneratorsPanel', () => {
     expect(wrapper.get('[data-testid="single-value"]').text()).not.toBe('')
   })
 
-  it('the help panel is open by default and explains the three steps', async () => {
+  it('the help panel is collapsed by default and explains the three steps', async () => {
     const wrapper = await mountPanel()
     const help = wrapper.get('[data-testid="how-it-works"]')
-    expect(help.attributes('open')).toBeDefined()
+    expect(help.attributes('open')).toBeUndefined()
     expect(help.findAll('li')).toHaveLength(3)
   })
 
