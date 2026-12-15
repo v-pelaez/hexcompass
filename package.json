@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "nuxt dev",
     "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "postinstall": "node scripts/copy-dice-box-assets.mjs && nuxt prepare",
+    "preview": "node scripts/preview.ts",
+    "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
