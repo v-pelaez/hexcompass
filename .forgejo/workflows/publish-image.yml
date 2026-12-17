@@ -18,7 +18,12 @@ jobs:
   verify:
     runs-on: docker
     steps:
+      # Do not keep the automatic token in .git/config: npm packages run in this job.
+      # This alone is not enough, the token is also in the job environment, so `main`
+      # must be protected too (see .forgejo/README.md).
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # The Node version comes from .nvmrc
       - uses: actions/setup-node@v4

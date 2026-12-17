@@ -46,6 +46,16 @@ Set them in the repository settings on Forgejo.
 The publish token is separate from the read token on purpose: delivering a tag never
 needs to write anything.
 
+## Protect `main`
+
+This is required. In the Forgejo repository, go to Settings > Branches and add a
+protection rule for `main` with the push whitelist limited to the owner (`vpelaez`).
+
+Forgejo has no `permissions:` block, so the automatic token of a job can write to the
+repository. The `verify` jobs run npm packages, and a compromised package could use that
+token to push changed scripts or workflows to `main`. A later run would then execute them
+with `REGISTRY_PUBLISH_TOKEN` or `DROPOFF_SSH_KEY`. With the rule, that push is refused.
+
 ## Use it in another site
 
 1. Copy `scripts/build-site-image.sh`, `scripts/verify-site-image.sh` and
@@ -60,3 +70,4 @@ needs to write anything.
 5. Change the build commands in `ci.yml` and the `verify` job of `publish-image.yml`
    (lint, tests, `npm run generate`) if the site is built differently.
 6. Add the secrets from the table above to the new repository.
+7. Protect `main` as described in "Protect `main`".
