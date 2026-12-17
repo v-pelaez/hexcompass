@@ -20,7 +20,8 @@ jobs:
     steps:
       # Do not keep the automatic token in .git/config: npm packages run in this job.
       # This alone is not enough, the token is also in the job environment, so `main`
-      # must be protected too (see .forgejo/README.md).
+      # must be protected too: all branches and tags, not only `main`
+      # (see "Protect branches and tags" in .forgejo/README.md).
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

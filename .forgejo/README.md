@@ -9,7 +9,7 @@ So the two sets never run twice, and the GitHub ones are untouched.
 | File | Runs on | What it does |
 | --- | --- | --- |
 | `workflows/ci.yml` | pull requests | The same checks as the GitHub CI, then builds the site image and checks its contents. Publishes nothing. |
-| `workflows/publish-image.yml` | push to `main`, manual run | Job `verify`: all the checks (strict validation too) and saves the generated site. Job `publish-image`: builds the image from that site, checks it, and only as the last step pushes `git.home.vpelaez.com/vpelaez/hexcompass:sha-<commit>`. It prints `image=<image>@sha256:...`, the line the owner signs in the tag message. |
+| `workflows/publish-image.yml` | push to `main`, manual run | Job `verify`: all the checks (strict validation too) and saves the generated site. Job `publish-image`: builds the image from that site, checks it, and only as the last step pushes `git.home.vpelaez.com/vpelaez/hexcompass:sha-<commit>`. It prints `digest=sha256:...`; the owner signs `image=git.home.vpelaez.com/vpelaez/hexcompass@<that digest>` in the tag message (the deploy tools find it themselves). The full `image=` line is not printed because Forgejo hides in the logs every value equal to a secret, and `REGISTRY_USER` (`vpelaez`) is part of the image name, so it would come out as `image=git.home.***.com/***/hexcompass@...` and could not be copied. |
 | `workflows/deploy.yml` | tags `deploy-hexcompass-*` | Copies the signed tag and the image it names to the VPS drop-off. The server picks it up from there. |
 
 There are two jobs in `publish-image.yml` on purpose: the token that can write packages is
@@ -46,15 +46,26 @@ Set them in the repository settings on Forgejo.
 The publish token is separate from the read token on purpose: delivering a tag never
 needs to write anything.
 
-## Protect `main`
+## Protect branches and tags (required)
 
-This is required. In the Forgejo repository, go to Settings > Branches and add a
-protection rule for `main` with the push whitelist limited to the owner (`vpelaez`).
+This is a required setup step. In the Forgejo repository settings, allow only the owner
+(`vpelaez`) to push, with three rules:
 
-Forgejo has no `permissions:` block, so the automatic token of a job can write to the
+- Settings > Branches: a rule for `main` and a rule for `**` (every other branch), each
+  with the push whitelist limited to the owner.
+- Settings > Tags: a protected tag rule `*`, limited to the owner.
+
+Why: Forgejo has no `permissions:` block, so the automatic token of a job can write to the
 repository. The `verify` jobs run npm packages, and a compromised package could use that
-token to push changed scripts or workflows to `main`. A later run would then execute them
-with `REGISTRY_PUBLISH_TOKEN` or `DROPOFF_SSH_KEY`. With the rule, that push is refused.
+token. It was tested on a disposable Forgejo 17.0.3 with runner 13.3.0. With only `main`
+protected, the job token could push another branch or a tag holding a new workflow, start
+it through the workflow dispatch API, and that workflow read the repository secrets. With
+the three rules, all those pushes (also `refs/for/main`) were refused and the dispatch had
+nothing to run. The token also could not open or merge a pull request, nor change the
+protection.
+
+This reduces the risk, it does not remove it. What stops a deploy is still the owner's
+signature on the deploy tag.
 
 ## Use it in another site
 
@@ -70,4 +81,4 @@ with `REGISTRY_PUBLISH_TOKEN` or `DROPOFF_SSH_KEY`. With the rule, that push is 
 5. Change the build commands in `ci.yml` and the `verify` job of `publish-image.yml`
    (lint, tests, `npm run generate`) if the site is built differently.
 6. Add the secrets from the table above to the new repository.
-7. Protect `main` as described in "Protect `main`".
+7. Protect the branches and tags as described in "Protect branches and tags (required)".

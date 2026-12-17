@@ -20,7 +20,8 @@ jobs:
     steps:
       # Do not keep the automatic token in .git/config: npm packages run in this job.
       # This alone is not enough, the token is also in the job environment, so `main`
-      # must be protected too (see .forgejo/README.md).
+      # must be protected too: all branches and tags, not only `main`
+      # (see "Protect branches and tags" in .forgejo/README.md).
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -129,5 +130,9 @@ jobs:
           skopeo copy --authfile "$work/auth.json" --preserve-digests --digestfile "$work/digest" \
             "oci:image-out/oci:site" "docker://$IMAGE:sha-$GITHUB_SHA"
 
-          # This is the line the owner signs in the deploy tag message
-          echo "image=$IMAGE@$(cat "$work/digest")"
+          # Only the digest is printed. Forgejo hides in the logs every value equal to a
+          # secret, and REGISTRY_USER is part of the image name, so a full
+          # `image=...` line would come out with `***` and could not be copied.
+          # The owner signs `image=git.home.vpelaez.com/vpelaez/hexcompass@<this digest>`
+          # in the deploy tag message (the deploy tools find it themselves).
+          echo "digest=$(cat "$work/digest")"
