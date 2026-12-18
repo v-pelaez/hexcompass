@@ -55,3 +55,7 @@ agora.json
 
 # Staging directory of the site image build
 /image-context
+/image-out
+
+# Local list of private values the guard test rejects; never committed
+/.private-literals
