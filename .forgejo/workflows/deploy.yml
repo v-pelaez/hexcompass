@@ -57,7 +57,9 @@ jobs:
           else
             expected_host="[$VPS_HOST]:$VPS_PORT"
           fi
-          [ "${VPS_HOST_KEY%% *}" = "$expected_host" ] || { echo "VPS_HOST_KEY is for another host or port" >&2; exit 1; }
+          # ssh compares host names without regard to case, so do the same.
+          key_host=${VPS_HOST_KEY%% *}
+          [ "${key_host,,}" = "${expected_host,,}" ] || { echo "VPS_HOST_KEY is for another host or port" >&2; exit 1; }
           IMAGE="$REGISTRY_HOST/$GITHUB_REPOSITORY"
 
           TAG=$GITHUB_REF_NAME
