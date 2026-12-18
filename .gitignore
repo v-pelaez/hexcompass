@@ -55,3 +55,4 @@ agora.json
 
 # Staging directory of the site image build
 /image-context
+/image-out

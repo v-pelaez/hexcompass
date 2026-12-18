@@ -23,8 +23,10 @@ describe('preview server', () => {
     writeFileSync(join(site, 'LICENSE'), 'MIT License')
     writeFileSync(join(work, 'secret.txt'), 'secret')
     server = createPreviewServer(site, '/base/')
-    await new Promise<void>(done => server.listen(0, 'localhost', done))
-    origin = `http://localhost:${(server.address() as AddressInfo).port}`
+    // 127.0.0.1 and not `localhost`: in some containers `localhost` is both ::1 and
+    // 127.0.0.1, so the server could listen on one and fetch go to the other.
+    await new Promise<void>(done => server.listen(0, '127.0.0.1', done))
+    origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
   })
 
   afterAll(async () => {
