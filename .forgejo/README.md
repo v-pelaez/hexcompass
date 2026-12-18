@@ -47,6 +47,16 @@ and stop if it does not match.
 | `DROPOFF_USER` | The drop-off user on the VPS that receives the files over sftp. | A Linux user name: `^[a-z_][a-z0-9_-]{0,31}$` |
 | `VPS_HOST_KEY` | Public host key of the VPS, pinned so the runner only talks to the real server. | One line: key type and base64 key (the part of a `known_hosts` line after the host name) |
 
+## Guard test for private values
+
+`scripts/build-site-image.test.ts` scans every tracked file for generic leaks (SSH public
+key material, redaction placeholders) and checks that the workflows pass the port, the
+sftp target and the image name only through variables. It holds no private value itself.
+To also reject exact private values, list them (one per line, `#` comments allowed) in the
+ignored file `.private-literals` at the repository root, or set the `PRIVATE_LITERALS`
+environment variable (newline or comma separated). Without either, that one test is
+skipped.
+
 ## Secrets
 
 Set them in the repository settings on Forgejo.
