@@ -45,7 +45,7 @@ and stop if it does not match.
 | `VPS_HOST` | Host name or address of the VPS drop-off. | Letters, digits, dots and hyphens |
 | `VPS_PORT` | SSH port of the VPS. | A number from 1 to 65535 |
 | `DROPOFF_USER` | The drop-off user on the VPS that receives the files over sftp. | A Linux user name: `^[a-z_][a-z0-9_-]{0,31}$` |
-| `VPS_HOST_KEY` | Public host key of the VPS, pinned so the runner only talks to the real server. | One line: key type and base64 key (the part of a `known_hosts` line after the host name) |
+| `VPS_HOST_KEY` | Public host key of the VPS, pinned so the runner only talks to the real server. | The full `known_hosts` line: `[<VPS_HOST>]:<VPS_PORT> <key type> <base64>` (`<VPS_HOST> <key type> <base64>` when the port is 22). On the server: `awk '{ print "[<vps-host>]:<port>", $1, $2 }' /etc/ssh/ssh_host_ed25519_key.pub` |
 
 ## Guard test for private values
 
