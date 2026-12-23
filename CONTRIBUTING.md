@@ -101,7 +101,7 @@ npm run validate -- --check-schemas
 npm run generate
 ```
 
-CI runs the same commands on every pull request. It also builds the site image (without publishing it) and checks its contents, see `scripts/verify-site-image.sh`. The private Forgejo has its own workflows, described in `.forgejo/README.md`.
+CI runs the same commands on every pull request of the private Forgejo where the project is developed. It also builds the site image (without publishing it) and checks its contents, see `scripts/verify-site-image.sh`; the workflows are described in `.forgejo/README.md`. The GitHub repository is only a mirror and runs no checks, so run these commands yourself. A pull request opened on GitHub is not merged there, because the next copy would overwrite it: the maintainer applies it at the source.
 
 ## Conventions
 
