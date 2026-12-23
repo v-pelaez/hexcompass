@@ -1,6 +1,5 @@
-# Checks for every pull request, on the Forgejo runner. Same checks as
-# .github/workflows/ci.yml. Forgejo uses this folder and ignores .github/workflows,
-# and GitHub ignores .forgejo, so the two sets do not run twice.
+# Checks for every pull request, on the Forgejo runner. Forgejo uses this folder and
+# ignores .github/workflows; the GitHub copy is only a mirror with Actions turned off.
 name: CI
 
 on:
