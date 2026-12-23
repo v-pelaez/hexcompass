@@ -2,7 +2,7 @@
 
 These workflows run on the private Forgejo (`<REGISTRY_HOST>`). Forgejo reads
 `.forgejo/workflows/` and then ignores `.github/workflows/`; GitHub ignores `.forgejo/`.
-So the two sets never run twice, and the GitHub ones are untouched.
+GitHub is only a mirror with Actions turned off, so only the workflows here run.
 
 ## What each workflow does
 
