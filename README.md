@@ -46,7 +46,7 @@ Every push to `main` that passes the checks publishes the generated site as an i
 
 ## Deployment
 
-No workflow logs in to the server. To deploy a commit, the owner creates a signed deploy tag (`deploy-hexcompass-*`) on a commit of `main`, naming the image by its digest. A workflow copies the tag and that image to a drop-off on the server, which checks the signature before using them.
+No workflow runs commands on the server: the only access CI has is an SFTP upload of files to a drop-off. To deploy a commit, the owner creates a signed deploy tag (`deploy-hexcompass-*`) on a commit of `main`, naming the image by its digest. A workflow copies the tag and that image to a drop-off on the server, which checks the signature before using them.
 
 ## Contributing
 

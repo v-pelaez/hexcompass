@@ -8,7 +8,7 @@ GitHub is only a mirror with Actions turned off, so only the workflows here run.
 
 | File | Runs on | What it does |
 | --- | --- | --- |
-| `workflows/ci.yml` | pull requests | The same checks as the GitHub CI, then builds the site image and checks its contents. Publishes nothing. |
+| `workflows/ci.yml` | pull requests | Lint, typecheck, tests, data and schema validation and `npm run generate`, then builds the site image and checks its contents. Publishes nothing. |
 | `workflows/publish-image.yml` | push to `main`, manual run | Job `verify`: all the checks (strict validation too) and saves the generated site. Job `publish-image`: builds the image from that site, checks it, and only as the last step pushes `<REGISTRY_HOST>/<owner>/hexcompass:sha-<commit>`. It prints `digest=sha256:...`; the owner signs `image=<REGISTRY_HOST>/<owner>/hexcompass@<that digest>` in the tag message (the deploy tools find it themselves). The full `image=` line is not printed because Forgejo hides in the logs every value equal to a secret, and the owner's user name (the value of `REGISTRY_USER`) is part of the image path, so it would come out as `image=<REGISTRY_HOST>/***/hexcompass@...` and could not be copied. |
 | `workflows/deploy.yml` | tags `deploy-hexcompass-*` | Copies the signed tag and the image it names to the VPS drop-off. The server picks it up from there. |
 
