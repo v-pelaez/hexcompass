@@ -1,6 +1,6 @@
 # Checks and site image for every push to main, on the Forgejo runner. Nothing here
-# reaches the server: it deploys from deploy tags signed by the owner (see deploy.yml),
-# pulling the image published here.
+# reaches the server: a deploy starts from a tag signed by the owner, and deploy.yml
+# delivers the image published here.
 name: Publish image
 
 on:
