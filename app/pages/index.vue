@@ -40,17 +40,28 @@ const systemName = (names: { en: string, es?: string }) => (locale.value === 'es
         <AppIcon name="tools" :size="24" class="text-accent" />
         {{ t('home.allTools') }}
       </h2>
-      <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+      <div class="mt-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <ToolFilter v-model="audience" :counts="counts" />
         <CategoryFilter v-model="category" />
       </div>
       <div aria-live="polite">
-        <ul v-if="tools.length" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="tool-grid">
+        <TransitionGroup
+          v-if="tools.length"
+          tag="ul"
+          name="tool-grid"
+          class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          move-class="motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
+          enter-active-class="motion-safe:transition-[opacity,transform] motion-safe:duration-200 motion-safe:ease-out"
+          leave-active-class="motion-safe:transition-[opacity,transform] motion-safe:duration-150 motion-safe:ease-in"
+          enter-from-class="motion-safe:opacity-0 motion-safe:scale-95"
+          leave-to-class="motion-safe:opacity-0 motion-safe:scale-95"
+          data-testid="tool-grid"
+        >
           <li v-for="item in tools" :key="item.id" class="flex min-w-0">
             <ToolCard :tool="item" class="w-full" />
           </li>
-        </ul>
-        <p v-else class="mt-4 text-muted" data-testid="no-tools">{{ t('home.noTools') }}</p>
+        </TransitionGroup>
+        <p v-else class="mt-4 rounded-xl border border-dashed border-line bg-panel px-4 py-7 text-center text-muted" data-testid="no-tools">{{ t('home.noTools') }}</p>
       </div>
     </section>
 

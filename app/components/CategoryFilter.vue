@@ -10,19 +10,23 @@ const options: CategoryFilterValue[] = ['all', ...TOOL_CATEGORIES]
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-2" role="group" :aria-label="t('home.categoryFilter')">
+  <div
+    class="flex gap-4 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    role="group"
+    :aria-label="t('home.categoryFilter')"
+  >
     <button
       v-for="option in options"
       :key="option"
       type="button"
-      class="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium"
-      :class="model === option ? 'border-accent bg-accent text-on-accent' : 'border-line bg-raised'"
+      class="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 text-sm transition-colors"
+      :class="model === option ? 'border-accent font-semibold text-accent-ink' : 'border-transparent font-medium text-muted hover:text-fg'"
       :aria-pressed="model === option"
       :data-category="option"
       @click="model = option"
     >
-      <AppIcon :name="option === 'all' ? 'tools' : CATEGORY_ICONS[option]" :size="16" />
-      {{ option === 'all' ? t('home.filter.all') : t(`categories.${option}.name`) }}
+      <AppIcon v-if="option !== 'all'" :name="CATEGORY_ICONS[option]" :size="15" />
+      {{ option === 'all' ? t('home.allCategories') : t(`categories.${option}.name`) }}
     </button>
   </div>
 </template>
