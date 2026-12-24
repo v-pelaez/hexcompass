@@ -35,7 +35,7 @@ const progress = computed(() => {
     <template v-else>
       <p class="text-sm text-muted">{{ t('encounter.difficulty') }}</p>
       <p
-        class="inline-flex items-center gap-2.5 text-3xl font-bold"
+        class="font-display inline-flex items-center gap-2.5 text-3xl font-bold"
         :class="style(result.band) ? ['rounded-xl border-2 bg-raised py-1 pr-3.5 pl-2.5', style(result.band)!.text, style(result.band)!.border] : ''"
         data-testid="band"
         :data-band="result.band ?? undefined"
@@ -63,21 +63,21 @@ const progress = computed(() => {
     <dl class="mt-4 space-y-1 text-sm">
       <div class="flex justify-between gap-3">
         <dt class="text-muted">{{ t('encounter.totalXp') }}</dt>
-        <dd data-testid="total-xp">{{ n(result.totalXp) }}</dd>
+        <dd class="tabular-nums" data-testid="total-xp">{{ n(result.totalXp) }}</dd>
       </div>
       <div v-if="result.model === 'xp-thresholds-multiplier'" class="flex justify-between gap-3">
         <dt class="flex items-center gap-1.5 text-muted">
           {{ t('encounter.multiplier') }}
           <HelpTip :label="t('encounter.multiplier')" :text="t('encounter.multiplierTip')" data-testid="multiplier-help" />
         </dt>
-        <dd data-testid="multiplier">{{ `×${result.multiplier}` }}</dd>
+        <dd class="tabular-nums" data-testid="multiplier">{{ `×${result.multiplier}` }}</dd>
       </div>
       <div v-if="result.model === 'xp-thresholds-multiplier'" class="flex justify-between gap-3">
         <dt class="flex items-center gap-1.5 text-muted">
           {{ t('encounter.adjustedXp') }}
           <HelpTip :label="t('encounter.adjustedXp')" :text="t('encounter.adjustedXpTip')" data-testid="adjusted-xp-help" />
         </dt>
-        <dd data-testid="adjusted-xp">{{ n(result.adjustedXp) }}</dd>
+        <dd class="tabular-nums" data-testid="adjusted-xp">{{ n(result.adjustedXp) }}</dd>
       </div>
     </dl>
 
@@ -93,7 +93,7 @@ const progress = computed(() => {
       <li v-for="item in result.thresholds" :key="item.id" class="flex items-center gap-2" :class="{ 'font-semibold': item.id === result.band }">
         <AppIcon v-if="style(item.id)" :name="style(item.id)!.icon" :size="14" class="shrink-0" :class="style(item.id)!.text" />
         <span>{{ label(item.id) }}</span>
-        <span class="ml-auto">{{ n(item.value) }}</span>
+        <span class="ml-auto tabular-nums">{{ n(item.value) }}</span>
       </li>
     </ul>
   </div>

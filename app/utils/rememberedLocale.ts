@@ -11,12 +11,22 @@ interface RootRedirectInput {
   stored: string | null | undefined
   defaultLocale: string
   locales: readonly string[]
+  // Preferred languages reported by the browser (e.g. navigator.languages)
+  browserLocales?: readonly string[]
 }
 
 // The locale to send the visitor to, or null to stay where they are. Only the site root redirects,
-// so a shared link always keeps its own language; the browser language is never consulted
-export function rootRedirectLocale({ path, stored, defaultLocale, locales }: RootRedirectInput): string | null {
+// so a shared link always keeps its own language; a valid stored cookie overrides the browser language
+export function rootRedirectLocale({ path, stored, defaultLocale, locales, browserLocales }: RootRedirectInput): string | null {
   if (path !== '/') return null
-  if (!stored || stored === defaultLocale || !locales.includes(stored)) return null
-  return stored
+  if (stored && locales.includes(stored)) {
+    return stored === defaultLocale ? null : stored
+  }
+  for (const tag of browserLocales ?? []) {
+    const primary = tag.split('-')[0]?.toLowerCase()
+    if (primary && locales.includes(primary)) {
+      return primary === defaultLocale ? null : primary
+    }
+  }
+  return null
 }

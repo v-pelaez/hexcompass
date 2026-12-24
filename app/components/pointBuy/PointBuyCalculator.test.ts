@@ -1,4 +1,3 @@
-import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { useRouter } from '#imports'
@@ -147,27 +146,14 @@ describe('PointBuyCalculator', () => {
   })
 })
 
-describe('PointBuyCalculator guide hints', () => {
+describe('PointBuyCalculator section guidance', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    clearNuxtState(['guide-enabled', 'guide-ready'])
   })
 
-  const hints = async (enabled: boolean) => {
-    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+  it('renders a single consolidated subtitle per section without duplicate guide hints', async () => {
     const wrapper = await mountSuspended(PointBuyCalculator, { props: { systemId: '5e-2024' } })
-    await nextTick()
-    return wrapper
-  }
-
-  it('shows a hint under each main section when the guide is on', async () => {
-    const wrapper = await hints(true)
-    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(1)
-    expect(wrapper.find('[data-testid="scores-section"] [data-testid="guide-hint"]').exists()).toBe(true)
-  })
-
-  it('shows no hints when the guide is off', async () => {
-    const wrapper = await hints(false)
-    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(0)
+    expect(wrapper.get('[data-testid="scores-section"]').text()).toContain('Use plus and minus')
   })
 })

@@ -1,4 +1,3 @@
-import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import TravelPlanner from './TravelPlanner.vue'
@@ -102,28 +101,15 @@ describe('TravelPlanner', () => {
   })
 })
 
-describe('TravelPlanner guide hints', () => {
+describe('TravelPlanner section guidance', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    clearNuxtState(['guide-enabled', 'guide-ready'])
   })
 
-  const hints = async (enabled: boolean) => {
-    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+  it('renders a single consolidated subtitle per section without duplicate guide hints', async () => {
     const wrapper = await mountFor('5e-2014')
-    await nextTick()
-    return wrapper
-  }
-
-  it('shows a hint under each main section when the guide is on', async () => {
-    const wrapper = await hints(true)
-    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
-    expect(wrapper.find('[data-testid="legs-section"] [data-testid="guide-hint"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="party-section"] [data-testid="guide-hint"]').exists()).toBe(true)
-  })
-
-  it('shows no hints when the guide is off', async () => {
-    const wrapper = await hints(false)
-    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(0)
+    expect(wrapper.get('[data-testid="legs-section"]').text()).toContain('Add each stretch')
+    expect(wrapper.get('[data-testid="party-section"]').text()).toContain('Choose the pace')
   })
 })

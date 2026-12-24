@@ -31,8 +31,8 @@ export default defineNuxtConfig({
     head: {
       title: siteConfig.brandName,
       meta: [
-        { name: 'theme-color', content: '#FAFAF9', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#020617', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#f4eee1', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#23201b', media: '(prefers-color-scheme: dark)' },
       ],
       // hrefs do not inherit baseURL automatically: the site base is prepended
       link: [
@@ -65,7 +65,7 @@ export default defineNuxtConfig({
       { code: 'es', language: 'es-ES', name: 'Español', file: 'es.json' },
     ],
     langDir: 'locales',
-    // Never use the browser language; the remembered choice is applied only at the site root by plugins/remember-locale.client.ts
+    // Disable automatic redirect on all routes; site-root detection and remembered choice live in plugins/remember-locale.client.ts
     detectBrowserLanguage: false,
     customRoutes: 'meta',
     vueI18n: './i18n.config.ts',

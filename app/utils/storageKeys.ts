@@ -1,6 +1,3 @@
-// localStorage key of the dismissed language banner
-export const LANGUAGE_BANNER_KEY = 'language-banner-dismissed'
-
 // Key of a tool's persisted state (per system if profile-based)
 export function toolStateKey(toolId: string, systemId?: string): string {
   return systemId ? `tool-state:${toolId}:${systemId}` : `tool-state:${toolId}`
@@ -18,6 +15,3 @@ export function howItWorksKey(toolId: string): string {
 
 // localStorage key of the pinned tools
 export const PINNED_TOOLS_KEY = 'pinned-tools'
-
-// localStorage key of the site-wide guide (inline hints) switch
-export const GUIDE_KEY = 'guide'

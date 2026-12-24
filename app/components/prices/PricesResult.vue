@@ -28,16 +28,16 @@ const amount = (value: number) => `${new Intl.NumberFormat(locale.value, { maxim
       <dl class="grid grid-cols-2 gap-3">
         <div>
           <dt class="text-sm text-muted">{{ t('prices.buy') }}</dt>
-          <dd class="text-2xl font-semibold" data-testid="buy">{{ amount(quote.buy) }}</dd>
+          <dd class="font-display tabular-nums text-2xl font-semibold" data-testid="buy">{{ amount(quote.buy) }}</dd>
         </div>
         <div>
           <dt class="text-sm text-muted">{{ t('prices.sell') }}</dt>
-          <dd class="text-2xl font-semibold" data-testid="sell">{{ amount(quote.sell) }}</dd>
+          <dd class="font-display tabular-nums text-2xl font-semibold" data-testid="sell">{{ amount(quote.sell) }}</dd>
         </div>
       </dl>
       <h2 class="mb-1 mt-4 font-semibold flex items-center gap-2"><AppIcon name="list" :size="18" class="shrink-0 text-accent-ink" />{{ t('prices.breakdown') }}</h2>
       <p v-if="!rows.length" class="text-sm text-muted">{{ t('prices.noModifiers') }}</p>
-      <table v-else class="w-full text-sm" data-testid="breakdown">
+      <table v-else class="w-full text-sm tabular-nums" data-testid="breakdown">
         <thead>
           <tr class="text-left text-muted">
             <th scope="col" class="font-normal">{{ t('prices.modifier') }}</th>
