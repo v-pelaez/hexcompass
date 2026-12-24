@@ -272,7 +272,6 @@ defineExpose({ input, rollText })
 
       <div class="mt-3 border-t border-line pt-3" data-testid="quick-section">
         <h3 class="mb-1 text-sm font-semibold">{{ t('dice.addDice') }}</h3>
-        <GuideHint>{{ t('dice.hintQuick') }}</GuideHint>
         <p id="dice-quick-hint" class="mb-2 text-sm text-muted">{{ t('dice.quickHint') }}</p>
         <div class="grid grid-cols-5 gap-1.5 sm:flex" role="group" :aria-label="t('dice.addDice')" aria-describedby="dice-quick-hint">
           <button v-for="sides in quickDice" :key="sides" type="button" :class="quickClass" :data-testid="`quick-d${sides}`" @click="addQuick(sides); pressFeedback($event)">

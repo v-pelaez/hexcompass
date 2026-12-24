@@ -52,9 +52,6 @@
     "prep": { "name": "Prep & worldbuilding" },
     "character": { "name": "Characters" }
   },
-  "guide": {
-    "label": "Guide"
-  },
   "pins": {
     "pin": "Pin {name}",
     "unpin": "Unpin {name}",
@@ -116,8 +113,6 @@
     "hintScores": "Use plus and minus on each ability. The remaining points update as you go.",
     "stateLabel": "point buy scores",
     "how": "Each ability starts at the minimum score. Raise or lower it with + and −: you can only go up while the points you have left cover the extra cost. The modifier and the points update as you go.",
-    "scoresHelp": "The score of each ability, with its modifier and what it costs.",
-    "rulesHelp": "The budget, score limits, abilities and costs used by the calculator.",
     "costTip": "Total points of the budget this score uses, not just the price of the last step. Spent adds up this column, so raising a score takes only the difference between the two totals.",
     "modifierModelTip": "How a score becomes the number in the Modifier column. d20 standard subtracts 10, halves and rounds down (15 gives +2, 8 gives -1). Custom table uses the value you enter for each score. It never changes point costs.",
     "scoresTitle": "Ability scores",
@@ -281,7 +276,6 @@
   },
   "dice": {
     "rollCard": "Your roll",
-    "hintQuick": "Tap each die you want to roll. Repeats are grouped, so two d6 become 2d6.",
     "hintFormula": "Check the formula or type your own, such as 2d6+3, then press Roll.",
     "stateLabel": "dice rolls",
     "notation": "Dice notation",
@@ -289,7 +283,7 @@
     "help": "Examples: 2d6+1d4+3, 4d6kh3, 2d20kl1, d%. Up to {maxDice} dice and {maxSides} sides.",
     "roll": "Roll",
     "clear": "Clear formula",
-    "quickHint": "Each die is added to the formula; then press Roll. Advantage and disadvantage replace it.",
+    "quickHint": "Tap dice to add them to the formula (repeats group, like 2d6), then press Roll. Advantage and disadvantage replace it.",
     "formulaNow": "Formula: {formula}",
     "addDice": "Add dice",
     "advantage": "Advantage",
@@ -344,11 +338,9 @@
   "travel": {
     "hintLegs": "Add each stretch of your route with its distance and terrain.",
     "hintParty": "Choose the pace, hours per day and party size to see the days and supplies needed.",
-    "hintRules": "Adjust the daily distances and supplies if your table uses different ones.",
+    "hintRules": "Adjust daily distances (in {unit} per {hours}-hour day) and supplies if your table uses different ones.",
     "stateLabel": "travel plan",
     "how": "Split your route into legs by terrain and distance, then set who is travelling and how fast. The planner works out the travel days, rounded up to whole days, the supplies the party needs for them and what is covered each day.",
-    "legsHelp": "Your route, split into stretches by terrain and distance.",
-    "partyHelp": "Who is travelling and how fast they get through each day.",
     "timelineHelp": "What happens each day: which legs the party covers and how far it gets.",
     "legPaceTipLabel": "pace for this leg",
     "legPaceTip": "Sets a different pace for this leg only; the other legs keep theirs. Leave it on the party pace to follow Party and pace. The distance per day in the results always uses the party pace.",
@@ -377,7 +369,6 @@
     "hoursPerDay": "Hours of travel per day",
     "partySize": "Party size",
     "rules": "Rules",
-    "rulesHelp": "The speeds and supplies used in the calculation. This system has no fixed ones, so you can edit them. Distances per day are in {unit}, for {hours} hours of travel.",
     "paceDistance": "{pace} pace ({unit} per day)",
     "terrainMultiplier": "Speed multiplier: {terrain}",
     "rationsPerDay": "Rations per character per day",
@@ -482,9 +473,7 @@
     "hintGrid": "Choose a preset or enter the size of one cell, then convert cells to distance or back.",
     "how": "The unit converter shows one distance in the other units as you type. The map grid converter works out how far a number of map cells (squares or hexes) reaches, and how many cells a distance covers, from the size of one cell.",
     "unitTitle": "Unit converter",
-    "unitSubtitle": "One distance in feet, meters, kilometers or miles, shown in the other three.",
     "gridTitle": "Map grid converter",
-    "gridSubtitle": "Turns map cells into real distance, and distance into cells.",
     "presetTip": "A preset fills in the size of one cell. The 5 ft and 1.5 m squares suit tactical battle maps; the 1 mi and 6 mi hexes suit overland travel. Changing the size or its unit switches to Custom.",
     "cellsTip": "This works both ways, and each box has its own result. Cells are multiplied by the grid size, giving a distance in the grid unit. Distance, in any unit, is converted to the grid unit and divided by the grid size. Results can be fractions of a cell."
   },
@@ -586,9 +575,7 @@
     "hintOrder": "Press Next turn to move on. On each row, track hit points and add conditions.",
     "how": "Add each player character and NPC with the initiative they rolled; the list runs from highest to lowest, and ties keep the order you added them. Next turn moves to the following combatant, starts a new round after the last one and counts down their timed conditions.",
     "addTitle": "Add combatant",
-    "addHelp": "Who joins the fight: name, initiative and, if you track them, hit points.",
     "orderTitle": "Turn order & conditions",
-    "orderHelp": "Everyone in the fight, in the order they act, with their hit points and conditions.",
     "hpTipLabel": "damage and healing",
     "hpTip": "Type an amount, then press Damage or Heal. Hit points never drop below 0 or go above the maximum.",
     "roundsTipLabel": "condition duration",

@@ -284,28 +284,29 @@ describe('clocksStateSchema', () => {
   })
 })
 
-describe('ClocksBoard guide hints', () => {
+describe('ClocksBoard guide hints and transitions', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    clearNuxtState(['guide-enabled', 'guide-ready'])
   })
 
-  const hints = async (enabled: boolean) => {
-    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+  it('always shows a hint under each main section', async () => {
     const wrapper = await mountSuspended(ClocksBoard)
-    await nextTick()
-    return wrapper
-  }
-
-  it('shows a hint under each main section when the guide is on', async () => {
-    const wrapper = await hints(true)
     expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(1)
     await wrapper.get('[data-testid="add-6"]').trigger('click')
     expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
   })
 
-  it('shows no hints when the guide is off', async () => {
-    const wrapper = await hints(false)
-    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
+  it('applies motion-safe transitions on segments, card and completion badge', async () => {
+    const wrapper = await mountSuspended(ClocksBoard)
+    await wrapper.get('[data-testid="add-4"]').trigger('click')
+    const card = wrapper.get('[data-testid="clock"]')
+    expect(card.classes()).toContain('motion-safe:transition-[border-color,box-shadow,background-color]')
+    expect(card.classes()).not.toContain('clock-complete')
+    expect(card.get('[data-testid="segment"]').classes()).toContain('motion-safe:transition-[fill,opacity,stroke]')
+
+    for (let i = 0; i < 4; i++) await card.get('[data-testid="plus"]').trigger('click')
+    expect(card.classes()).toContain('clock-complete')
+    const badge = card.get('[data-testid="completed"]')
+    expect(badge.classes()).toContain('motion-safe:transition-[opacity,transform]')
   })
 })

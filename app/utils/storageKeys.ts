@@ -15,6 +15,3 @@ export function howItWorksKey(toolId: string): string {
 
 // localStorage key of the pinned tools
 export const PINNED_TOOLS_KEY = 'pinned-tools'
-
-// localStorage key of the site-wide guide (inline hints) switch
-export const GUIDE_KEY = 'guide'

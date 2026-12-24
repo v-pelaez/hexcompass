@@ -123,8 +123,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-l
     </div>
 
     <div>
-      <ToolSection v-if="custom" :title="t('pointBuy.rulesTitle')" :subtitle="t('pointBuy.rulesHelp')" :step="1" data-testid="rules-section">
-        <GuideHint>{{ t('pointBuy.hintRules') }}</GuideHint>
+      <ToolSection v-if="custom" :title="t('pointBuy.rulesTitle')" :subtitle="t('pointBuy.hintRules')" :step="1" data-testid="rules-section">
         <PointBuyRulesEditor
           v-model="data.rules!"
           :errors="checked.errors"
@@ -133,8 +132,7 @@ const buttonClass = 'flex gap-2 min-h-11 items-center rounded-lg border border-l
           @remove="removeKey"
         />
       </ToolSection>
-      <ToolSection :title="t('pointBuy.scoresTitle')" :subtitle="t('pointBuy.scoresHelp')" :step="custom ? 2 : undefined" data-testid="scores-section">
-        <GuideHint>{{ t('pointBuy.hintScores') }}</GuideHint>
+      <ToolSection :title="t('pointBuy.scoresTitle')" :subtitle="t('pointBuy.hintScores')" :step="custom ? 2 : undefined" data-testid="scores-section">
         <PointBuyScores :keys="keys" :rules="rules" :scores="scores" @step="step" />
       </ToolSection>
     </div>
