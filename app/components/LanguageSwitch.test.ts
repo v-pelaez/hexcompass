@@ -1,16 +1,24 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { LOCALE_COOKIE } from '~/utils/rememberedLocale'
 import LanguageSwitch from './LanguageSwitch.vue'
 
 describe('LanguageSwitch', () => {
   afterEach(() => {
     useRuntimeConfig().public.publishedLocales = ['en', 'es']
+    useCookie<string | null>(LOCALE_COOKIE).value = null
   })
 
   it('links to both languages when both are published', async () => {
     useRuntimeConfig().public.publishedLocales = ['en', 'es']
     const wrapper = await mountSuspended(LanguageSwitch)
     expect(wrapper.findAll('a').map(link => link.attributes('hreflang'))).toEqual(['en', 'es'])
+  })
+
+  it('writes the locale cookie when a language is clicked', async () => {
+    const wrapper = await mountSuspended(LanguageSwitch)
+    await wrapper.get('a[hreflang="es"]').trigger('click')
+    expect(useCookie<string | null>(LOCALE_COOKIE).value).toBe('es')
   })
 
   it('hides the selector if Spanish is not published', async () => {
