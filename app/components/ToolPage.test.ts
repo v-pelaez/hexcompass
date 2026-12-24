@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { enableAutoUnmount } from '@vue/test-utils'
 import ToolPage from './ToolPage.vue'
+
+enableAutoUnmount(afterEach)
 
 const systems = [
   { id: 'a', names: { en: 'Alpha' }, attribution: { source: 'SRD 5.1', license: 'CC-BY-4.0', url: 'https://example.com', text: { en: 'Alpha text' } } },
@@ -10,10 +13,18 @@ const systems = [
 const props = { title: 'Dice', lead: 'Roll them.', audienceKey: 'nav.players', toolId: 'diceRoller' }
 
 describe('ToolPage', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    clearNuxtState(['pinned-tools', 'pinned-tools-stored'])
+  })
+
   it('shows header and toolbar, and places the inputs before the result', async () => {
     const wrapper = await mountSuspended(ToolPage, { props, slots: { default: 'INPUTS', result: 'RESULT' } })
     expect(wrapper.get('h1').text()).toBe('Dice')
-    expect(wrapper.get('[data-testid="toolbar"]').findAll('button:not([aria-expanded])')).toHaveLength(3)
+    const buttons = wrapper.get('[data-testid="toolbar"]').findAll('button:not([aria-expanded])')
+    expect(buttons).toHaveLength(4)
+    expect(buttons[0]!.attributes('data-testid')).toBe('pin-current')
+    expect(buttons[1]!.attributes('data-testid')).toBe('export')
     expect(wrapper.find('[data-testid="system-picker"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="attribution"]').exists()).toBe(false)
     const html = wrapper.html()
@@ -102,5 +113,34 @@ describe('ToolPage', () => {
     const line = wrapper.get('[data-testid="attribution"]')
     expect(line.text()).toBe('HexCompass · CC-BY-4.0')
     expect(line.find('a').exists()).toBe(false)
+  })
+
+  it('pins and unpins the current tool from the toolbar', async () => {
+    const wrapper = await mountSuspended(ToolPage, { props })
+    const button = wrapper.get('[data-testid="pin-current"]')
+    expect(button.attributes('aria-pressed')).toBe('false')
+    expect(button.text()).toContain('Pin this tool')
+    expect(button.text()).toContain('Pin')
+
+    await button.trigger('click')
+    expect(button.attributes('aria-pressed')).toBe('true')
+    expect(button.text()).toBe('Pinned')
+    expect(useState<string[]>('pinned-tools').value).toContain('diceRoller')
+
+    await button.trigger('click')
+    expect(button.attributes('aria-pressed')).toBe('false')
+    expect(useState<string[]>('pinned-tools').value).not.toContain('diceRoller')
+  })
+
+  it('announces when the pin limit refuses pinning the current tool', async () => {
+    useState<string[]>('pinned-tools').value = Array.from({ length: 9 }, (_, index) => `other-${index}`)
+    const wrapper = await mountSuspended(ToolPage, { props })
+    const status = wrapper.get('[data-testid="pin-limit"]')
+    expect(status.attributes('role')).toBe('status')
+    expect(status.text()).toBe('')
+
+    await wrapper.get('[data-testid="pin-current"]').trigger('click')
+    expect(wrapper.get('[data-testid="pin-current"]').attributes('aria-pressed')).toBe('false')
+    expect(status.text()).toContain('up to 9')
   })
 })

@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
         @click="onClick"
       >
         <div class="flex items-center justify-between border-b border-line py-2 pl-4 pr-2">
-          <h2 id="tools-drawer-title" class="text-lg font-semibold">{{ t('nav.tools') }}</h2>
+          <h2 id="tools-drawer-title" class="font-display text-lg font-semibold">{{ t('nav.tools') }}</h2>
           <button ref="closeButton" type="button" class="flex size-11 items-center justify-center rounded-lg hover:bg-panel" :aria-label="t('nav.closeMenu')" data-testid="drawer-close" @click="emit('close')">
             <AppIcon name="x" />
           </button>

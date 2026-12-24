@@ -103,4 +103,17 @@ describe('SiteHeader', () => {
       expect(link.attributes('rel')).toBe('noopener noreferrer')
     }
   })
+
+  it('renders a single row without a hotbar and rotates the brand mark only when motion is allowed', async () => {
+    const wrapper = await mountSuspended(SiteHeader)
+    expect(wrapper.find('[data-testid="hotbar"]').exists()).toBe(false)
+    expect(wrapper.findAll('header > div')).toHaveLength(1)
+    const brand = wrapper.get('header > div > a')
+    expect(brand.classes()).toEqual(expect.arrayContaining(['group', 'font-display']))
+    expect(brand.get('svg').classes()).toEqual(expect.arrayContaining([
+      'motion-safe:transition-transform',
+      'motion-safe:group-hover:rotate-12',
+      'motion-safe:group-focus-visible:rotate-12',
+    ]))
+  })
 })
