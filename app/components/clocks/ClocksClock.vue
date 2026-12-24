@@ -92,8 +92,8 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-bg px-3'
 <template>
   <!-- Completing only recolours: the extra weight of the accent is a ring (a shadow), which takes no space -->
   <li
-    class="flex flex-col gap-3 rounded-xl border bg-raised p-3.5 motion-safe:transition-colors"
-    :class="[complete ? `ring-1 ${tone.border} ${tone.ring}` : 'border-line', dragging ? 'opacity-80 shadow-lg' : '']"
+    class="flex flex-col gap-3 rounded-xl border bg-raised p-3.5 motion-safe:transition-[border-color,box-shadow,background-color] motion-safe:duration-200"
+    :class="[complete ? `clock-complete ring-1 ${tone.border} ${tone.ring}` : 'border-line', dragging ? 'opacity-80 shadow-lg' : '']"
     :data-clock-id="clock.id"
     :data-tone="clock.tone"
     data-testid="clock"
@@ -148,7 +148,11 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-bg px-3'
           />
         </svg>
         <!-- Always rendered so its room is reserved; hidden (also from screen readers) until the clock is full -->
-        <span class="flex items-center gap-1 rounded-full border bg-panel px-2.5 py-0.5 text-xs font-bold" :class="[tone.border, tone.text, complete ? '' : 'invisible']" :data-testid="complete ? 'completed' : undefined">
+        <span
+          class="flex items-center gap-1 rounded-full border bg-panel px-2.5 py-0.5 text-xs font-bold motion-safe:transition-[opacity,transform] motion-safe:duration-200"
+          :class="[tone.border, tone.text, complete ? 'opacity-100 scale-100' : 'invisible opacity-0 motion-safe:scale-90']"
+          :data-testid="complete ? 'completed' : undefined"
+        >
           <AppIcon name="circle-check" :size="14" class="shrink-0" />{{ t('clocks.completed') }}
         </span>
       </div>
@@ -195,3 +199,23 @@ const inputClass = 'min-h-11 rounded-lg border border-line bg-bg px-3'
     </div>
   </li>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .clock-complete {
+    animation: clock-complete-pulse 420ms ease-out;
+  }
+}
+
+@keyframes clock-complete-pulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+</style>

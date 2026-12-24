@@ -75,8 +75,7 @@ const labelClass = 'text-sm text-muted'
     </HowItWorks>
 
     <form novalidate @submit.prevent>
-      <ToolSection :title="t('scaleConverter.unitTitle')" :subtitle="t('scaleConverter.unitSubtitle')" :step="1" data-testid="unit-section">
-        <GuideHint>{{ t('scaleConverter.hintUnit') }}</GuideHint>
+      <ToolSection :title="t('scaleConverter.unitTitle')" :subtitle="t('scaleConverter.hintUnit')" :step="1" data-testid="unit-section">
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
             <label for="conv-value" :class="[labelRowClass, labelClass]">{{ t('converter.value') }}</label>
@@ -102,8 +101,7 @@ const labelClass = 'text-sm text-muted'
         </div>
       </ToolSection>
 
-      <ToolSection :title="t('scaleConverter.gridTitle')" :subtitle="t('scaleConverter.gridSubtitle')" :step="2" data-testid="grid-section">
-        <GuideHint>{{ t('scaleConverter.hintGrid') }}</GuideHint>
+      <ToolSection :title="t('scaleConverter.gridTitle')" :subtitle="t('scaleConverter.hintGrid')" :step="2" data-testid="grid-section">
         <div class="space-y-3">
           <div class="grid gap-4 sm:grid-cols-3">
             <div>

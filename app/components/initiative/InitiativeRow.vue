@@ -66,8 +66,8 @@ const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 roun
 
 <template>
   <li
-    class="space-y-2 rounded-lg border p-3"
-    :class="active ? 'border-accent bg-raised' : 'border-line'"
+    class="space-y-2 rounded-lg border p-3 motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-200"
+    :class="active ? 'border-accent bg-raised ring-1 ring-accent shadow-[inset_4px_0_0_0_var(--accent)]' : 'border-line'"
     :aria-current="active ? 'true' : undefined"
     :data-testid="`combatant-${combatant.id}`"
     :data-active="active ? 'true' : 'false'"
@@ -75,7 +75,7 @@ const buttonClass = 'inline-flex min-h-11 items-center justify-center gap-2 roun
     <div class="flex flex-wrap items-center gap-3">
       <span class="font-semibold" data-testid="combatant-name">{{ combatant.name }}</span>
       <span class="text-sm text-muted">{{ t(`initiative.kind.${combatant.kind}`) }}</span>
-      <span v-if="active" class="text-sm font-semibold" data-testid="active-badge">{{ t('initiative.currentTurn') }}</span>
+      <span v-if="active" class="text-sm font-semibold text-accent-ink" data-testid="active-badge">{{ t('initiative.currentTurn') }}</span>
       <label class="ml-auto flex items-center gap-2 text-sm text-muted">
         {{ t('initiative.initiative') }}
         <input

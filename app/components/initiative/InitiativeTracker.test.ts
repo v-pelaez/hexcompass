@@ -1,4 +1,3 @@
-import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import InitiativeTracker from './InitiativeTracker.vue'
@@ -81,28 +80,27 @@ describe('InitiativeTracker', () => {
   })
 })
 
-describe('InitiativeTracker guide hints', () => {
+describe('InitiativeTracker section guidance and transitions', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    clearNuxtState(['guide-enabled', 'guide-ready'])
   })
 
-  const hints = async (enabled: boolean) => {
-    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+  it('renders a single consolidated subtitle per section without duplicate guide hints', async () => {
     const wrapper = await mountSuspended(InitiativeTracker)
-    await nextTick()
-    return wrapper
-  }
-
-  it('shows a hint under each main section when the guide is on', async () => {
-    const wrapper = await hints(true)
-    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
-    expect(wrapper.find('[data-testid="add-section"] [data-testid="guide-hint"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="order-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(0)
+    expect(wrapper.get('[data-testid="add-section"]').text()).toContain('Add each combatant')
+    expect(wrapper.get('[data-testid="order-section"]').text()).toContain('Press Next turn')
   })
 
-  it('shows no hints when the guide is off', async () => {
-    const wrapper = await hints(false)
-    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
+  it('applies motion-safe transitions and active ring styling on combatant rows', async () => {
+    const wrapper = await mountSuspended(InitiativeTracker)
+    await wrapper.get('[data-testid="name"]').setValue('Aria')
+    await wrapper.get('[data-testid="initiative"]').setValue('18')
+    await wrapper.get('[data-testid="add"]').trigger('submit')
+    const row = wrapper.get('[data-testid="combatant-c1"]')
+    expect(row.classes()).toContain('motion-safe:transition-[background-color,border-color,box-shadow]')
+    expect(row.classes()).not.toContain('ring-accent')
+    await wrapper.get('[data-testid="next-turn"]').trigger('click')
+    expect(row.classes()).toContain('ring-accent')
   })
 })

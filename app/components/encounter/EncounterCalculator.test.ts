@@ -1,4 +1,3 @@
-import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import type { DOMWrapper } from '@vue/test-utils'
@@ -466,26 +465,13 @@ describe('EncounterResult in 2024', () => {
 describe('EncounterCalculator guide hints', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    clearNuxtState(['guide-enabled', 'guide-ready'])
   })
 
-  const hints = async (enabled: boolean) => {
-    window.localStorage.setItem('guide', JSON.stringify({ version: 1, data: { enabled } }))
+  it('always shows a hint under each main section', async () => {
     const wrapper = await mountSuspended(EncounterCalculator, { props })
-    await nextTick()
-    return wrapper
-  }
-
-  it('shows a hint under each main section when the guide is on', async () => {
-    const wrapper = await hints(true)
     expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
     expect(wrapper.find('[data-testid="party-section"] [data-testid="guide-hint"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="enemies-section"] [data-testid="guide-hint"]').exists()).toBe(true)
-  })
-
-  it('shows no hints when the guide is off', async () => {
-    const wrapper = await hints(false)
-    expect(wrapper.find('[data-testid="guide-hint"]').exists()).toBe(false)
   })
 })
 
