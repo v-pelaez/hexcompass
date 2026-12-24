@@ -168,7 +168,6 @@ const optionClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
       </ToolSection>
 
       <ToolSection :title="t('prices.custom.title')" :subtitle="t('prices.custom.help')" :step="3">
-        <GuideHint>{{ t('prices.hintCustom') }}</GuideHint>
         <ul class="space-y-2" data-testid="custom-list">
           <li v-for="(item, index) in data.custom" :key="item.id" class="grid gap-2 rounded-xl border border-line bg-raised p-3 sm:grid-cols-[1fr_7rem_7rem_auto]" data-testid="custom-item">
             <div>

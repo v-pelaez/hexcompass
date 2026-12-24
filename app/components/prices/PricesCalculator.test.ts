@@ -143,8 +143,13 @@ describe('PricesCalculator guide hints', () => {
     window.localStorage.clear()
   })
 
-  it('always shows a hint under each main section', async () => {
+  it('shows a single guidance paragraph per section without duplicating the custom subtitle', async () => {
     const wrapper = await mountSuspended(PricesCalculator)
-    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(3)
+    const sections = wrapper.findAll('.tool-section')
+    expect(wrapper.findAll('[data-testid="guide-hint"]')).toHaveLength(2)
+    expect(sections[0]!.find('[data-testid="guide-hint"]').exists()).toBe(true)
+    expect(sections[1]!.find('[data-testid="guide-hint"]').exists()).toBe(true)
+    expect(sections[2]!.find('[data-testid="guide-hint"]').exists()).toBe(false)
+    expect(sections[2]!.text()).toContain('Add your own modifier')
   })
 })

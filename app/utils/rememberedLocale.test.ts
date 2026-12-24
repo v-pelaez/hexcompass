@@ -32,6 +32,12 @@ describe('rootRedirectLocale', () => {
     expect(rootRedirectLocale({ ...base, path: '/', stored: 'fr', browserLocales: ['en-US'] })).toBeNull()
   })
 
+  it('never redirects to an unpublished locale from either cookie or browser', () => {
+    const onlyDefault = { defaultLocale: 'en', locales: ['en'] }
+    expect(rootRedirectLocale({ ...onlyDefault, path: '/', stored: 'es', browserLocales: ['es-ES'] })).toBeNull()
+    expect(rootRedirectLocale({ ...onlyDefault, path: '/', stored: null, browserLocales: ['es-ES', 'en-US'] })).toBeNull()
+  })
+
   it('never redirects any non-root route', () => {
     expect(rootRedirectLocale({ ...base, path: '/dice-roller', stored: 'es', browserLocales: ['es-ES'] })).toBeNull()
     expect(rootRedirectLocale({ ...base, path: '/es/tirador-de-dados', stored: 'en', browserLocales: ['en-US'] })).toBeNull()

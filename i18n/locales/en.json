@@ -158,7 +158,6 @@
   "prices": {
     "hintBase": "Name the item and enter its base price. Everything else adjusts from there.",
     "hintModifiers": "Tick the modifiers that apply, that fit your market. The result updates as you go.",
-    "hintCustom": "Need something else? Add your own modifier with a name and a buy and sell multiplier.",
     "how": "Enter an item's base price, then pick the local conditions and add your own modifiers. Buy is what the party pays and sell is what it receives.",
     "sellRatioTip": "Fraction of the base price a merchant pays when buying from the players, before modifiers (0.5 = 50%). It only changes the sell price.",
     "stepTip": "The final buy and sell prices are each rounded to the nearest multiple of this value: with 0.5, 8.75 becomes 9. A small price can round down to 0.",
@@ -199,7 +198,6 @@
   },
   "generators": {
     "hintChoose": "Pick a recipe for a complete result, or a single list, then press Roll.",
-    "hintTags": "Tick tags to limit the results to matching entries.",
     "stateLabel": "generator results",
     "result": "Result",
     "empty": "Roll to see a result here.",

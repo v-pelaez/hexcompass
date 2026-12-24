@@ -158,7 +158,6 @@
   "prices": {
     "hintBase": "Pon nombre al objeto e indica su precio base. Todo lo demás se ajusta a partir de ahí.",
     "hintModifiers": "Marca los modificadores que apliquen, que encajen con tu mercado. El resultado se actualiza al momento.",
-    "hintCustom": "¿Necesitas algo más? Añade tu propio modificador con un nombre y un multiplicador de compra y de venta.",
     "how": "Introduce el precio base de un objeto, elige las condiciones locales y añade tus propios modificadores. Compra es lo que paga el grupo y venta lo que recibe.",
     "sellRatioTip": "Fracción del precio base que paga un mercader cuando compra a los jugadores, antes de los modificadores (0,5 = 50 %). Solo cambia el precio de venta.",
     "stepTip": "Los precios finales de compra y venta se redondean cada uno al múltiplo más cercano de este valor: con 0,5, 8,75 pasa a 9. Un precio pequeño puede quedarse en 0.",
@@ -199,7 +198,6 @@
   },
   "generators": {
     "hintChoose": "Elige una receta para un resultado completo, o una sola lista, y pulsa Tirar.",
-    "hintTags": "Marca etiquetas para limitar los resultados a las entradas que coincidan.",
     "stateLabel": "resultados de generadores",
     "result": "Resultado",
     "empty": "Tira para ver un resultado aquí.",

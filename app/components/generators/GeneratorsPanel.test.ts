@@ -176,8 +176,10 @@ describe('GeneratorsPanel guide hints', () => {
     window.localStorage.clear()
   })
 
-  it('always shows a hint under each main section', async () => {
+  it('shows a single guidance paragraph per section without duplicating the tags subtitle', async () => {
     const wrapper = await mountPanel()
     expect(wrapper.find('[data-testid="choose-section"] [data-testid="guide-hint"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="tags-section"] [data-testid="guide-hint"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="tags-section"]').text()).toContain('Only entries with at least one selected tag')
   })
 })

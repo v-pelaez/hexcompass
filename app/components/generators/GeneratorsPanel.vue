@@ -235,7 +235,6 @@ defineExpose({ roll, rollSingle })
     </ToolSection>
 
     <ToolSection v-if="allTags.length" :title="t('generators.tags')" :subtitle="t('generators.tagsHelp')" :step="2" data-testid="tags-section">
-      <GuideHint>{{ t('generators.hintTags') }}</GuideHint>
       <fieldset>
         <legend class="sr-only">{{ t('generators.tags') }}</legend>
         <div class="flex flex-wrap gap-2">
