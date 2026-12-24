@@ -101,6 +101,7 @@
   "home": {
     "kicker": { "free": "Free", "open": "Open source", "any": "Any system" },
     "allTools": "All tools",
+    "allCategories": "All categories",
     "categoryFilter": "Filter by category",
     "noTools": "No tools match these filters.",
     "filter": { "all": "All", "players": "Players", "gms": "Game Masters" },

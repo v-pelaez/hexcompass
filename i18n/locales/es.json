@@ -101,6 +101,7 @@
   "home": {
     "kicker": { "free": "Gratis", "open": "Código abierto", "any": "Cualquier sistema" },
     "allTools": "Todas las herramientas",
+    "allCategories": "Todas las categorías",
     "categoryFilter": "Filtrar por categoría",
     "noTools": "Ninguna herramienta coincide con estos filtros.",
     "filter": { "all": "Todas", "players": "Jugadores", "gms": "Directores" },
