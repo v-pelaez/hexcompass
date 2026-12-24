@@ -576,6 +576,7 @@
     "licenseCode": "Código: licencia MIT.",
     "licenseData": "Datos del proyecto: CC-BY-4.0.",
     "licenseIcons": "Iconos: Lucide (licencia ISC) y las marcas de GitHub y Discord de Simple Icons (CC0).",
+    "licenseFonts": "Tipografías: Newsreader y DM Sans (licencia SIL Open Font License 1.1).",
     "licenseDice": "Dados 3D: {'@'}3d-dice/dice-box y su tema por defecto (licencia MIT).",
     "licensePhysics": "Física de los dados: ammo.js, una adaptación de Bullet Physics (licencia zlib).",
     "licenseRenderer": "Renderizado 3D: Babylon.js (licencia Apache-2.0).",

@@ -16,15 +16,15 @@ const over = computed(() => props.remaining !== undefined && props.remaining < 0
     <dl v-else class="mt-2 space-y-2">
       <div>
         <dt class="text-sm text-muted">{{ t('pointBuy.remaining') }}</dt>
-        <dd class="text-4xl font-bold" :class="over ? 'text-danger' : ''" data-testid="remaining">{{ remaining }}</dd>
+        <dd class="font-display tabular-nums text-4xl font-bold" :class="over ? 'text-danger' : ''" data-testid="remaining">{{ remaining }}</dd>
       </div>
       <div class="flex justify-between">
         <dt class="text-muted">{{ t('pointBuy.spent') }}</dt>
-        <dd data-testid="spent">{{ spent }}</dd>
+        <dd class="tabular-nums" data-testid="spent">{{ spent }}</dd>
       </div>
       <div class="flex justify-between">
         <dt class="text-muted">{{ t('pointBuy.budget') }}</dt>
-        <dd data-testid="budget-total">{{ budget }}</dd>
+        <dd class="tabular-nums" data-testid="budget-total">{{ budget }}</dd>
       </div>
     </dl>
     <p v-if="over" role="alert" class="mt-2 text-sm text-danger flex items-start gap-1.5" data-testid="over-budget"><AppIcon name="circle-alert" :size="16" class="mt-0.5 shrink-0" />{{ t('pointBuy.overBudget') }}</p>

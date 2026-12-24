@@ -30,8 +30,8 @@ function contrast(a: string, b: string): number {
 describe.each([[':root', 'light'], ['.dark', 'dark']])('%s (%s theme) contrast', (selector) => {
   const t = tokens(selector)
   const pairs: [string, string][] = []
-  for (const fg of ['fg', 'muted', 'accent-ink', 'band-1', 'band-2', 'band-3', 'band-4']) {
-    for (const bg of ['bg', 'panel', 'raised']) pairs.push([fg, bg])
+  for (const fg of ['fg', 'muted', 'accent-ink', 'danger', 'band-1', 'band-2', 'band-3', 'band-4']) {
+    for (const bg of ['sunken', 'bg', 'panel', 'raised']) pairs.push([fg, bg])
   }
   pairs.push(['on-accent', 'accent'])
 
@@ -39,5 +39,11 @@ describe.each([[':root', 'light'], ['.dark', 'dark']])('%s (%s theme) contrast',
     expect(t[fg], `token ${fg}`).toBeDefined()
     expect(t[bg], `token ${bg}`).toBeDefined()
     expect(contrast(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('distinguishes panel from raised surface', () => {
+    expect(t.panel, 'token panel').toBeDefined()
+    expect(t.raised, 'token raised').toBeDefined()
+    expect(t.panel!.toLowerCase()).not.toBe(t.raised!.toLowerCase())
   })
 })

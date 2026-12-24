@@ -576,6 +576,7 @@
     "licenseCode": "Code: MIT License.",
     "licenseData": "Project data: CC-BY-4.0.",
     "licenseIcons": "Icons: Lucide (ISC License) and the GitHub and Discord marks from Simple Icons (CC0).",
+    "licenseFonts": "Fonts: Newsreader and DM Sans (SIL Open Font License 1.1).",
     "licenseDice": "3D dice: {'@'}3d-dice/dice-box and its default theme (MIT License).",
     "licensePhysics": "Dice physics: ammo.js, a port of Bullet Physics (zlib License).",
     "licenseRenderer": "3D rendering: Babylon.js (Apache-2.0 License).",

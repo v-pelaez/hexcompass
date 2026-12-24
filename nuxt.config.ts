@@ -31,8 +31,8 @@ export default defineNuxtConfig({
     head: {
       title: siteConfig.brandName,
       meta: [
-        { name: 'theme-color', content: '#FAFAF9', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#020617', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#f4eee1', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#23201b', media: '(prefers-color-scheme: dark)' },
       ],
       // hrefs do not inherit baseURL automatically: the site base is prepended
       link: [

@@ -15,7 +15,7 @@ function label(item: HistoryEntry['terms'][number]): string {
 <template>
   <div>
     <p class="text-sm text-muted">{{ entry.notation }}</p>
-    <p class="text-5xl font-bold" data-testid="total">{{ entry.total }}</p>
+    <p class="font-display tabular-nums text-5xl font-bold" data-testid="total">{{ entry.total }}</p>
     <ul class="mt-3 space-y-2 text-sm" :aria-label="t('dice.detail')">
       <li v-for="(item, index) in entry.terms" :key="index" class="flex flex-wrap items-center gap-2">
         <span class="text-muted">{{ `${item.term.sign === -1 ? '−' : '+'} ${label(item)}:` }}</span>
@@ -23,7 +23,7 @@ function label(item: HistoryEntry['terms'][number]): string {
           <DieFace v-for="(die, i) in item.dice" :key="i" :sides="item.term.sides" :value="die.value" :kept="die.kept" class="die-tumble" data-testid="die" />
         </template>
         <span v-else>{{ item.term.value }}</span>
-        <span class="text-muted">{{ `= ${item.subtotal}` }}</span>
+        <span class="text-muted tabular-nums">{{ `= ${item.subtotal}` }}</span>
       </li>
     </ul>
   </div>
