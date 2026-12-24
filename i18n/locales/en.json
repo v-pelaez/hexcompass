@@ -32,10 +32,7 @@
   },
   "language": {
     "view": { "en": "View in English", "es": "Ver en español" },
-    "label": "Language",
-    "bannerPrompt": "¿Prefieres español?",
-    "bannerAction": "Ver en español",
-    "bannerDismiss": "Dismiss"
+    "label": "Language"
   },
   "tools": {
     "soon": "Soon",
