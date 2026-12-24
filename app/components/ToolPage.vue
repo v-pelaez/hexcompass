@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_PINNED_TOOLS, usePinnedTools } from '~/composables/usePinnedTools'
 import { externalLinkAttrs } from '~/utils/links'
 import type { SystemSummary } from '~/utils/systems'
 import { breadcrumbJsonLd } from '~/utils/breadcrumb'
@@ -41,6 +42,18 @@ const slots = useSlots()
 
 const hasSide = computed(() => Boolean(slots.result || slots.history))
 const planned = computed(() => plannedTools.find(item => item.id === props.toolId))
+const pins = usePinnedTools()
+const pinned = computed(() => Boolean(planned.value?.available) && pins.isPinned(props.toolId))
+const refused = ref(false)
+// The message goes away as soon as there is room again
+const limitReached = computed(() => refused.value && !pinned.value && pins.pinned.value.length >= MAX_PINNED_TOOLS)
+watch(() => props.toolId, () => (refused.value = false))
+
+function togglePinned() {
+  if (!planned.value?.available) return
+  pins.toggle(props.toolId)
+  refused.value = !pinned.value && pins.pinned.value.length >= MAX_PINNED_TOOLS
+}
 const activeSystem = computed(() => props.systems?.find(item => item.id === props.systemId))
 const attribution = computed(() => {
   const info = activeSystem.value?.attribution
@@ -110,6 +123,22 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
           <div v-if="systems && systems.length > 1" class="min-w-40" data-testid="system-picker">
             <ChoiceGroup :model-value="systemId ?? ''" :options="systemOptions" :label="t('toolPage.systemLabel')" @update:model-value="emit('update:systemId', $event)" />
           </div>
+          <button
+            v-if="planned?.available"
+            type="button"
+            class="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-sm font-medium"
+            :class="pinned ? 'border-accent bg-soft text-accent-ink' : 'border-dashed border-line bg-raised text-fg hover:border-accent hover:bg-panel'"
+            :aria-pressed="pinned"
+            data-testid="pin-current"
+            @click="togglePinned"
+          >
+            <AppIcon name="pin" :size="15" />
+            <span v-if="pinned">{{ t('pins.pinned') }}</span>
+            <template v-else>
+              <span class="sm:hidden">{{ t('pins.pinShort') }}</span>
+              <span class="hidden sm:inline">{{ t('pins.pinThis') }}</span>
+            </template>
+          </button>
           <button type="button" :class="iconButtonClass" :aria-label="t('toolPage.export')" :title="t('toolPage.export')" data-testid="export" @click="emit('export')">
             <AppIcon name="download" :size="18" />
           </button>
@@ -124,6 +153,9 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
         </div>
       </div>
       <p class="mt-1 truncate text-sm text-muted" :title="lead" data-testid="lead">{{ lead }}</p>
+      <p role="status" class="text-sm text-danger" :class="limitReached ? 'mt-2' : ''" data-testid="pin-limit">
+        <template v-if="limitReached">{{ t('pins.limit', { max: MAX_PINNED_TOOLS }) }}</template>
+      </p>
 
       <div v-if="importError" role="alert" class="mt-4 flex items-start justify-between gap-3 rounded-2xl border border-danger bg-panel p-4 text-danger" data-testid="import-error">
         <p class="flex items-start gap-2">

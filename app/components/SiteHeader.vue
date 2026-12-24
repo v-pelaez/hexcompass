@@ -14,8 +14,7 @@ function openMenu(event: Event) {
   menuOpen.value = true
 }
 
-// The header grows with the pinned tools bar: publish its real height for the
-// offsets of whatever sits below it. Only after mount, so hydration is unaffected
+// Publish the header's real height for sticky offsets below it. Only after mount, so hydration is unaffected
 const header = ref<HTMLElement | null>(null)
 let observer: ResizeObserver | undefined
 
@@ -27,8 +26,6 @@ onMounted(() => {
   if (!header.value) return
   observer = new ResizeObserver(publishHeight)
   observer.observe(header.value, { box: 'border-box' })
-  // The pins load on mount and the observer only reports on the next frame: too
-  // late for the router, which scrolls to a linked #section right after the bar renders
   nextTick(publishHeight)
 })
 onBeforeUnmount(() => {
@@ -56,7 +53,7 @@ onBeforeUnmount(() => {
         <AppIcon name="menu" :size="22" />
       </button>
 
-      <NuxtLink :to="localePath('index')" class="flex min-w-0 items-center gap-2 text-lg font-semibold">
+      <NuxtLink :to="localePath('index')" class="group flex min-w-0 items-center gap-2 font-display text-lg font-semibold">
         <BrandMark class="shrink-0" />
         <span class="truncate">{{ siteConfig.brandName }}</span>
       </NuxtLink>
@@ -91,7 +88,6 @@ onBeforeUnmount(() => {
         <ThemeToggle />
       </div>
     </div>
-    <PinnedHotbar />
     <ToolsDrawer v-if="menuOpen" :return-focus="opener" @close="menuOpen = false" />
   </header>
 </template>

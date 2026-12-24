@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { DOMWrapper, enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import SiteHeader from './SiteHeader.vue'
+import { PINNED_TOOLS_KEY } from '~/utils/storageKeys'
 
 enableAutoUnmount(afterEach)
 
@@ -107,6 +108,30 @@ describe('ToolsDrawer', () => {
     await useRouter().push(href)
     await openDrawer()
     await body().get(`[data-testid="tools-drawer"] a[href="${href}"]`).trigger('click')
+    await flushPromises()
+    expect(drawer()).toBeNull()
+  })
+
+  it('exits pin edit mode on Escape before closing the drawer', async () => {
+    window.localStorage.setItem(PINNED_TOOLS_KEY, JSON.stringify({ version: 1, data: { pinned: ['diceRoller', 'pointBuy'] } }))
+    await openDrawer()
+    await flushPromises()
+    const panel = new DOMWrapper(drawer()!)
+    expect(panel.find('[data-group="pinned"]').exists()).toBe(true)
+
+    const edit = panel.get('[data-testid="edit-pins"]')
+    await edit.trigger('click')
+    expect(panel.find('[data-move]').exists()).toBe(true)
+
+    // Escape inside the pinned section leaves edit mode without closing the drawer
+    await panel.get('[data-group="pinned"]').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(drawer()).not.toBeNull()
+    expect(panel.find('[data-move]').exists()).toBe(false)
+    expect(document.activeElement).toBe(edit.element)
+
+    // A second Escape closes the drawer
+    press('Escape')
     await flushPromises()
     expect(drawer()).toBeNull()
   })

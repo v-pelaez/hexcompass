@@ -1,7 +1,8 @@
 import type { Component } from 'vue'
 import {
   ChartColumn,
-  ArrowLeft,
+  ArrowUp,
+  ArrowDown,
   Check,
   Dices,
   Ruler,
@@ -149,7 +150,8 @@ export const lucideIcons = {
   handshake: Handshake,
   swords: SwordsIcon,
   ban: Ban,
-  'arrow-left': ArrowLeft,
+  'arrow-up': ArrowUp,
+  'arrow-down': ArrowDown,
   check: Check,
 } as const satisfies Record<string, Component>
 

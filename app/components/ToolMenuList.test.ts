@@ -48,12 +48,24 @@ describe('ToolMenuList', () => {
     expect(wrapper.findAll('li[data-tool]')).toHaveLength(9)
   })
 
-  it('has no pinned section, but rows keep their pin toggle', async () => {
+  it('shows a top Pinned section unaffected by the audience filter, while rows keep their pin toggle', async () => {
     seed(['prices', 'pointBuy'])
     const wrapper = await mountSuspended(ToolMenuList, { attachTo: document.body })
     await flushPromises()
-    expect(wrapper.find('[data-group="pinned"]').exists()).toBe(false)
-    expect(headings(wrapper)).toEqual(['At the table', 'Prep & worldbuilding', 'Characters'])
+    const pinnedSection = wrapper.get('[data-group="pinned"]')
+    expect(pinnedSection.attributes('aria-labelledby')).toBe('tool-menu-pinned')
+    expect(headings(wrapper)).toEqual(['Pinned', 'At the table', 'Prep & worldbuilding', 'Characters'])
+    expect(idsIn(wrapper, 'pinned')).toEqual(['prices', 'pointBuy'])
+    expect(pinnedSection.findAll('a').map(link => link.attributes('href'))).toEqual([
+      expect.stringMatching(/\/price-list$/),
+      expect.stringMatching(/\/5e-2024\/point-buy-calculator$/),
+    ])
+
+    // Filtering by GMs hides pointBuy from categories but keeps it in Pinned
+    await wrapper.get('[data-filter="gms"]').trigger('click')
+    expect(idsIn(wrapper, 'pinned')).toEqual(['prices', 'pointBuy'])
+    await wrapper.get('[data-filter="all"]').trigger('click')
+
     const pinnedRow = toggle(wrapper, 'prep', 'prices')
     expect(pinnedRow.attributes('aria-pressed')).toBe('true')
 
@@ -62,10 +74,71 @@ describe('ToolMenuList', () => {
     await button.trigger('click')
     expect(button.attributes('aria-pressed')).toBe('true')
     expect(useState<string[]>('pinned-tools').value).toContain('diceRoller')
+    expect(idsIn(wrapper, 'pinned')).toEqual(['prices', 'pointBuy', 'diceRoller'])
     await button.trigger('click')
     expect(button.attributes('aria-pressed')).toBe('false')
     expect(push).not.toHaveBeenCalled()
     push.mockRestore()
+  })
+
+  it('reorders and unpins in Edit mode with keyboard-safe focus management', async () => {
+    const stored = () => JSON.parse(window.localStorage.getItem(PINNED_TOOLS_KEY) ?? '{}').data.pinned
+    seed(['diceRoller', 'pointBuy', 'prices'])
+    const wrapper = await mountSuspended(ToolMenuList, { attachTo: document.body })
+    await flushPromises()
+
+    const edit = wrapper.get('[data-testid="edit-pins"]')
+    expect(edit.attributes('aria-label')).toBe('Edit pinned tools')
+    await edit.trigger('click')
+    expect(edit.attributes('aria-label')).toBe('Done')
+
+    const ups = () => wrapper.findAll('[data-move="-1"]')
+    const downs = () => wrapper.findAll('[data-move="1"]')
+    expect(ups().map(b => b.attributes('disabled') !== undefined)).toEqual([true, false, false])
+    expect(downs().map(b => b.attributes('disabled') !== undefined)).toEqual([false, false, true])
+    expect(ups()[1]!.attributes('aria-label')).toMatch(/^Move .+ up$/)
+    expect(downs()[0]!.attributes('aria-label')).toMatch(/^Move .+ down$/)
+    expect(wrapper.findAll('[data-unpin]')[0]!.attributes('aria-label')).toMatch(/^Unpin /)
+
+    // Moving the second item up to index 0 disables its Up button and moves focus to its Down button
+    await ups()[1]!.trigger('click')
+    await nextTick()
+    expect(stored()).toEqual(['pointBuy', 'diceRoller', 'prices'])
+    expect(document.activeElement).toBe(downs()[0]!.element)
+
+    // Moving the second item down to the last slot disables its Down button and moves focus to its Up button
+    await downs()[1]!.trigger('click')
+    await nextTick()
+    expect(stored()).toEqual(['pointBuy', 'prices', 'diceRoller'])
+    expect(document.activeElement).toBe(ups()[2]!.element)
+
+    // Drag and drop reorders too
+    const rows = wrapper.findAll('[data-edit-index]')
+    await rows[0]!.trigger('dragstart')
+    await rows[2]!.trigger('drop')
+    expect(stored()).toEqual(['prices', 'diceRoller', 'pointBuy'])
+
+    // Unpinning keeps focus on the next item's unpin button
+    await wrapper.findAll('[data-unpin]')[0]!.trigger('click')
+    await nextTick()
+    expect(stored()).toEqual(['diceRoller', 'pointBuy'])
+    expect(document.activeElement).toBe(wrapper.findAll('[data-unpin]')[0]!.element)
+
+    // Escape leaves edit mode and restores focus to the Edit button
+    await wrapper.get('[data-group="pinned"]').trigger('keydown', { key: 'Escape' })
+    await nextTick()
+    expect(wrapper.find('[data-move]').exists()).toBe(false)
+    expect(edit.attributes('aria-label')).toBe('Edit pinned tools')
+    expect(document.activeElement).toBe(edit.element)
+
+    // Unpinning the last remaining tool removes the Pinned section and moves focus cleanly
+    await edit.trigger('click')
+    await wrapper.findAll('[data-unpin]')[0]!.trigger('click')
+    await nextTick()
+    await wrapper.get('[data-unpin]').trigger('click')
+    await nextTick()
+    expect(wrapper.find('[data-group="pinned"]').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.get('[data-filter]').element)
   })
 
   it('says so when the pin limit refuses a tool', async () => {
