@@ -34,4 +34,12 @@ describe('About page', () => {
       expect(link.attributes('rel')).toBe('noopener noreferrer')
     }
   })
+
+  it('attributes Newsreader and DM Sans under SIL OFL-1.1', async () => {
+    const wrapper = await mountSuspended(About)
+    const licenses = wrapper.get('#licenses').text()
+    expect(licenses).toContain('Newsreader')
+    expect(licenses).toContain('DM Sans')
+    expect(licenses).toContain('SIL Open Font License 1.1')
+  })
 })

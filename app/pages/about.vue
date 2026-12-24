@@ -78,6 +78,7 @@ const notices = computed(() =>
           <li>{{ t('about.licenseCode') }}</li>
           <li>{{ t('about.licenseData') }}</li>
           <li>{{ t('about.licenseIcons') }}</li>
+          <li>{{ t('about.licenseFonts') }}</li>
           <li>{{ t('about.licenseDice') }}</li>
           <li>{{ t('about.licensePhysics') }}</li>
           <li>{{ t('about.licenseRenderer') }}</li>

@@ -110,23 +110,23 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
         <dl v-else-if="result.plan" class="space-y-2">
           <div>
             <dt class="text-sm text-muted">{{ t('travel.days') }}</dt>
-            <dd class="text-4xl font-bold" data-testid="total-days">{{ result.plan.wholeDays }}</dd>
+            <dd class="font-display tabular-nums text-4xl font-bold" data-testid="total-days">{{ result.plan.wholeDays }}</dd>
           </div>
           <div class="flex justify-between gap-2">
             <dt class="text-muted">{{ t('travel.rations') }}</dt>
-            <dd class="font-semibold" data-testid="rations">{{ fmt(result.plan.rations) }}</dd>
+            <dd class="font-semibold tabular-nums" data-testid="rations">{{ fmt(result.plan.rations) }}</dd>
           </div>
           <div v-if="result.plan.water !== undefined" class="flex justify-between gap-2">
             <dt class="text-muted">{{ t('travel.water') }}</dt>
-            <dd class="font-semibold" data-testid="water">{{ fmt(result.plan.water) }}</dd>
+            <dd class="font-semibold tabular-nums" data-testid="water">{{ fmt(result.plan.water) }}</dd>
           </div>
           <div class="flex justify-between gap-2">
             <dt class="text-muted">{{ t('travel.totalDistance') }}</dt>
-            <dd data-testid="total-distance">{{ fmt(result.plan.totalDistance) }} {{ result.plan.unit }}</dd>
+            <dd class="tabular-nums" data-testid="total-distance">{{ fmt(result.plan.totalDistance) }} {{ result.plan.unit }}</dd>
           </div>
           <div class="flex justify-between gap-2">
             <dt class="text-muted">{{ t('travel.perDay') }}</dt>
-            <dd>{{ fmt(result.plan.distancePerDay) }} {{ result.plan.unit }}</dd>
+            <dd class="tabular-nums">{{ fmt(result.plan.distancePerDay) }} {{ result.plan.unit }}</dd>
           </div>
         </dl>
       </div>
