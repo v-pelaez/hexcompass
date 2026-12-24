@@ -52,9 +52,6 @@
     "prep": { "name": "Preparación y mundo" },
     "character": { "name": "Personajes" }
   },
-  "guide": {
-    "label": "Guía"
-  },
   "pins": {
     "pin": "Fijar {name}",
     "unpin": "Desfijar {name}",
@@ -115,8 +112,6 @@
     "hintScores": "Usa más y menos en cada característica. Los puntos restantes se actualizan al momento.",
     "stateLabel": "puntuaciones de point buy",
     "how": "Cada característica empieza en el valor mínimo. Súbela o bájala con + y −: solo puedes subir mientras los puntos que te quedan cubran el coste extra. El modificador y los puntos se actualizan al momento.",
-    "scoresHelp": "El valor de cada característica, con su modificador y lo que cuesta.",
-    "rulesHelp": "El presupuesto, los límites de valor, las características y los costes que usa la calculadora.",
     "costTip": "Total de puntos del presupuesto que usa este valor, no solo el precio de la última subida. Gastados suma esta columna, así que subir un valor consume solo la diferencia entre los dos totales.",
     "modifierModelTip": "Cómo un valor se convierte en el número de la columna Modificador. El estándar d20 resta 10, divide entre 2 y redondea hacia abajo (15 da +2 y 8 da -1). La tabla propia usa el número que escribas para cada valor. Nunca cambia los costes en puntos.",
     "scoresTitle": "Puntuaciones de característica",
@@ -280,7 +275,6 @@
   },
   "dice": {
     "rollCard": "Tu tirada",
-    "hintQuick": "Toca cada dado que quieras tirar. Los repetidos se agrupan: dos d6 pasan a ser 2d6.",
     "hintFormula": "Revisa la fórmula o escribe la tuya, como 2d6+3, y pulsa Tirar.",
     "stateLabel": "tiradas de dados",
     "notation": "Notación de dados",
@@ -288,7 +282,7 @@
     "help": "Ejemplos: 2d6+1d4+3, 4d6kh3, 2d20kl1, d%. Hasta {maxDice} dados y {maxSides} caras.",
     "roll": "Tirar",
     "clear": "Borrar fórmula",
-    "quickHint": "Cada dado se suma a la fórmula; después pulsa Tirar. Ventaja y desventaja la sustituyen.",
+    "quickHint": "Toca dados para sumarlos a la fórmula (los repetidos se agrupan, como 2d6) y pulsa Tirar. Ventaja y desventaja la sustituyen.",
     "formulaNow": "Fórmula: {formula}",
     "addDice": "Añadir dados",
     "advantage": "Ventaja",
@@ -343,11 +337,9 @@
   "travel": {
     "hintLegs": "Añade cada tramo de tu ruta con su distancia y su terreno.",
     "hintParty": "Elige el ritmo, las horas al día y el tamaño del grupo para ver los días y las provisiones necesarios.",
-    "hintRules": "Ajusta las distancias diarias y las provisiones si tu mesa usa otras.",
+    "hintRules": "Ajusta las distancias diarias (en {unit} por jornada de {hours} horas) y las provisiones si tu mesa usa otras.",
     "stateLabel": "plan de viaje",
     "how": "Divide tu ruta en tramos según el terreno y la distancia, y luego indica quién viaja y a qué ritmo. El planificador calcula los días de viaje, redondeados a días enteros, las provisiones que necesita el grupo para ellos y lo que recorre cada día.",
-    "legsHelp": "Tu ruta, dividida en tramos según el terreno y la distancia.",
-    "partyHelp": "Quién viaja y cuánto avanza en cada jornada.",
     "timelineHelp": "Qué ocurre cada día: qué tramos recorre el grupo y hasta dónde llega.",
     "legPaceTipLabel": "ritmo de este tramo",
     "legPaceTip": "Fija un ritmo distinto solo para este tramo; los demás conservan el suyo. Déjalo en el ritmo del grupo para seguir lo indicado en Grupo y ritmo. La distancia por día de los resultados usa siempre el ritmo del grupo.",
@@ -376,7 +368,6 @@
     "hoursPerDay": "Horas de viaje al día",
     "partySize": "Tamaño del grupo",
     "rules": "Reglas",
-    "rulesHelp": "Las velocidades y provisiones que usa el cálculo. Este sistema no tiene unas fijas, así que puedes editarlas. Las distancias por día están en {unit}, para {hours} horas de viaje.",
     "paceDistance": "Ritmo {pace} ({unit} por día)",
     "terrainMultiplier": "Multiplicador de velocidad: {terrain}",
     "rationsPerDay": "Raciones por personaje y día",
@@ -481,9 +472,7 @@
     "hintGrid": "Elige una cuadrícula o el tamaño de una casilla, y convierte casillas en distancia o al revés.",
     "how": "El conversor de unidades muestra una distancia en las demás unidades mientras escribes. El conversor de cuadrícula calcula cuánto abarca un número de casillas del mapa (cuadradas o hexagonales), y cuántas casillas cubre una distancia, a partir del tamaño de una casilla.",
     "unitTitle": "Conversor de unidades",
-    "unitSubtitle": "Una distancia en pies, metros, kilómetros o millas, mostrada en las otras tres.",
     "gridTitle": "Conversor de cuadrícula del mapa",
-    "gridSubtitle": "Convierte casillas del mapa en distancia real, y distancia en casillas.",
     "presetTip": "Una cuadrícula predefinida rellena el tamaño de una casilla. Las cuadradas de 5 pies y 1,5 m sirven para mapas de combate táctico; las hexagonales de 1 mi y 6 mi, para viajes por el territorio. Si cambias el tamaño o su unidad, pasa a Personalizada.",
     "cellsTip": "Funciona en los dos sentidos, y cada campo tiene su propio resultado. Las casillas se multiplican por el tamaño de la cuadrícula y dan una distancia en la unidad de la cuadrícula. La distancia, en cualquier unidad, se convierte a la unidad de la cuadrícula y se divide por su tamaño. El resultado puede incluir fracciones de casilla."
   },
@@ -585,9 +574,7 @@
     "hintOrder": "Pulsa Siguiente turno para avanzar. En cada fila, controla los puntos de golpe y añade condiciones.",
     "how": "Añade cada personaje jugador y PNJ con la iniciativa que haya sacado; la lista va de mayor a menor y los empates mantienen el orden en que los añadiste. Siguiente turno pasa al siguiente combatiente, empieza una ronda nueva después del último y descuenta sus condiciones con duración.",
     "addTitle": "Añadir combatiente",
-    "addHelp": "Quién entra en el combate: nombre, iniciativa y, si los controlas, puntos de golpe.",
     "orderTitle": "Orden de turnos y condiciones",
-    "orderHelp": "Todos los combatientes, en el orden en que actúan, con sus puntos de golpe y condiciones.",
     "hpTipLabel": "daño y curación",
     "hpTip": "Escribe una cantidad y pulsa Daño o Curar. Los puntos de golpe nunca bajan de 0 ni superan el máximo.",
     "roundsTipLabel": "duración de las condiciones",

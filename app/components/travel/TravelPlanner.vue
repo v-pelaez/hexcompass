@@ -137,8 +137,7 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
     </HowItWorks>
 
     <div>
-      <ToolSection :title="t('travel.legs')" :subtitle="t('travel.legsHelp')" :step="1" data-testid="legs-section">
-        <GuideHint>{{ t('travel.hintLegs') }}</GuideHint>
+      <ToolSection :title="t('travel.legs')" :subtitle="t('travel.hintLegs')" :step="1" data-testid="legs-section">
         <ol class="space-y-3" data-testid="legs">
           <li v-for="(leg, index) in data.legs" :key="leg.id" role="group" :aria-labelledby="`leg-title-${leg.id}`" class="rounded-xl border border-line bg-raised p-3" data-testid="leg">
             <p :id="`leg-title-${leg.id}`" class="mb-2 font-medium">{{ t('travel.legN', { n: index + 1 }) }}</p>
@@ -190,8 +189,7 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
         <button type="button" :class="[buttonClass, 'mt-3']" data-testid="add-leg" @click="addLeg"><AppIcon name="plus" :size="18" class="shrink-0" />{{ t('travel.addLeg') }}</button>
       </ToolSection>
 
-      <ToolSection :title="t('travel.party')" :subtitle="t('travel.partyHelp')" :step="2" data-testid="party-section">
-        <GuideHint>{{ t('travel.hintParty') }}</GuideHint>
+      <ToolSection :title="t('travel.party')" :subtitle="t('travel.hintParty')" :step="2" data-testid="party-section">
         <div class="grid gap-3 sm:grid-cols-3">
           <div>
             <label for="travel-pace" :class="[labelRowClass, labelClass]">{{ t('travel.pace') }}</label>
@@ -234,8 +232,7 @@ const invalid = (key: string) => effective.value.invalid.includes(key) ? 'true' 
         </div>
       </ToolSection>
 
-      <ToolSection v-if="editable" :title="t('travel.rules')" :subtitle="t('travel.rulesHelp', { unit: base.unit, hours: base.hoursPerDay })" :step="3" data-testid="rules">
-        <GuideHint>{{ t('travel.hintRules') }}</GuideHint>
+      <ToolSection v-if="editable" :title="t('travel.rules')" :subtitle="t('travel.hintRules', { unit: base.unit, hours: base.hoursPerDay })" :step="3" data-testid="rules">
         <div class="grid gap-3 sm:grid-cols-3">
           <div v-for="pace in PACES" :key="pace">
             <label :for="`rule-pace-${pace}`" :class="[labelRowClass, labelClass]">{{ t('travel.paceDistance', { pace: t(`travel.paces.${pace}`), unit: base.unit }) }}</label>
