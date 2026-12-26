@@ -155,7 +155,10 @@ describe('SEO of the generated site', () => {
         .filter((tag) => tag.includes(siteConfig.analytics.scriptUrl))
       expect(tags.length, name).toBe(1)
       expect(tags[0], name).toContain(`src="${siteConfig.analytics.scriptUrl}"`)
-      expect(tags[0], name).toMatch(/\sdefer[\s>]/)
+      // defer would queue it ahead of the app's entry module, which then waits for the statistics server
+      expect(tags[0], name).toMatch(/\sasync[\s>]/)
+      expect(tags[0], name).not.toMatch(/\sdefer[\s>=]/)
+      expect(tags[0], name).toContain('data-exclude-hash="true"')
       expect(tags[0], name).toContain(`data-website-id="${siteConfig.analytics.websiteId}"`)
       expect(tags[0], name).toContain(`data-domains="${new URL(siteConfig.siteUrl).hostname}"`)
     }
