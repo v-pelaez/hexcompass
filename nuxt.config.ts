@@ -48,10 +48,15 @@ export default defineNuxtConfig({
       head: {
         script: [{
           src: siteConfig.analytics.scriptUrl,
-          defer: true,
+          // async, not defer: deferred scripts share an ordered queue with Nuxt's entry module, so a slow or
+          // silent statistics server would keep the app from starting
+          async: true,
           'data-website-id': siteConfig.analytics.websiteId,
           // The script sends nothing on any other host, such as a local preview
           'data-domains': new URL(siteConfig.siteUrl).hostname,
+          // Umami counts a view on every URL change: without this, jumping between sections (and Nuxt
+          // dropping and restoring the `#section` on arrival) would add extra views
+          'data-exclude-hash': 'true',
         }],
       },
     },
