@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadNuxtConfig } from 'nuxt/kit'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { siteConfig } from '../site.config.ts'
 import { buildLegacyToolRedirects, buildPrerenderRoutes, publishedLocales } from '../scripts/site-routes.ts'
@@ -50,7 +51,8 @@ let routes: string[] = []
 
 // Always generates, so as not to test stale output; works the same locally and in CI
 beforeAll(() => {
-  execSync('npm run generate', { cwd: root, stdio: 'pipe' })
+  // Vitest sets NODE_ENV=test, which the build would inherit instead of being a production one
+  execSync('npm run generate', { cwd: root, stdio: 'pipe', env: { ...process.env, NODE_ENV: 'production' } })
   routes = generatedRoutes().filter((route) => !redirectSources.has(route)).sort()
 }, 600_000)
 
@@ -141,6 +143,29 @@ describe('SEO of the generated site', () => {
     expect(/<title>([^<]*)<\/title>/.exec(page)?.[1]).toBe(title)
     expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content')).toBe(title)
     expect(tagAttr(page, /<meta name="twitter:title"[^>]*>/, 'content')).toBe(title)
+  })
+
+  // The plugin adds the script at run time; load-analytics covers the tag itself
+  it('no generated HTML has the analytics script and the client bundle adds it', () => {
+    const files = readdirSync(publicDir, { recursive: true, encoding: 'utf8' })
+    for (const file of files.filter((name) => name.endsWith('.html'))) {
+      expect(readFileSync(join(publicDir, file), 'utf8'), file).not.toContain(siteConfig.analytics.scriptUrl)
+    }
+    const bundle = files.filter((name) => name.startsWith('_nuxt') && name.endsWith('.js'))
+      .map((name) => readFileSync(join(publicDir, name), 'utf8')).join('')
+    expect(bundle).toContain(siteConfig.analytics.scriptUrl)
+    expect(bundle).toContain(siteConfig.analytics.websiteId)
+    expect(bundle).toContain('data-exclude-search')
+  })
+
+  it.each([
+    ['development', 0],
+    ['test', 0],
+    ['production', 1],
+  ])('the %s configuration registers the analytics plugin %i times', async (envName, times) => {
+    const config = await loadNuxtConfig({ cwd: root, envName })
+    expect(config.plugins.filter((plugin) => String(plugin).includes('load-analytics'))).toHaveLength(times)
+    expect(JSON.stringify(config.app.head)).not.toContain(siteConfig.analytics.scriptUrl)
   })
 
   it('the home page includes WebSite JSON-LD with the brand name', () => {

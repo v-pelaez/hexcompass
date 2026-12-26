@@ -42,6 +42,11 @@ export default defineNuxtConfig({
       ],
     },
   },
+  // Page-view analytics, only in production builds so that development and tests never load it.
+  // The plugin lives outside plugins/, where every file is registered in all environments
+  $production: {
+    plugins: ['~/analytics/load-analytics.client'],
+  },
   nitro: {
     // Both hang from app.baseURL
     publicAssets: [
