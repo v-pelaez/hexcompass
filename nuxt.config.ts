@@ -42,6 +42,20 @@ export default defineNuxtConfig({
       ],
     },
   },
+  // Only in production builds, so that development and tests never load it
+  $production: {
+    app: {
+      head: {
+        script: [{
+          src: siteConfig.analytics.scriptUrl,
+          defer: true,
+          'data-website-id': siteConfig.analytics.websiteId,
+          // The script sends nothing on any other host, such as a local preview
+          'data-domains': new URL(siteConfig.siteUrl).hostname,
+        }],
+      },
+    },
+  },
   nitro: {
     // Both hang from app.baseURL
     publicAssets: [
