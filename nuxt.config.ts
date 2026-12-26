@@ -42,24 +42,10 @@ export default defineNuxtConfig({
       ],
     },
   },
-  // Only in production builds, so that development and tests never load it
+  // Page-view analytics, only in production builds so that development and tests never load it.
+  // The plugin lives outside plugins/, where every file is registered in all environments
   $production: {
-    app: {
-      head: {
-        script: [{
-          src: siteConfig.analytics.scriptUrl,
-          // async, not defer: deferred scripts share an ordered queue with Nuxt's entry module, so a slow or
-          // silent statistics server would keep the app from starting
-          async: true,
-          'data-website-id': siteConfig.analytics.websiteId,
-          // The script sends nothing on any other host, such as a local preview
-          'data-domains': new URL(siteConfig.siteUrl).hostname,
-          // Umami counts a view on every URL change: without this, jumping between sections (and Nuxt
-          // dropping and restoring the `#section` on arrival) would add extra views
-          'data-exclude-hash': 'true',
-        }],
-      },
-    },
+    plugins: ['~/analytics/load-analytics.client'],
   },
   nitro: {
     // Both hang from app.baseURL

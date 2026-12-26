@@ -145,27 +145,26 @@ describe('SEO of the generated site', () => {
     expect(tagAttr(page, /<meta name="twitter:title"[^>]*>/, 'content')).toBe(title)
   })
 
-  it('every page and the fallback pages load the analytics script exactly once', () => {
-    const pages = [
-      ...routes.map((route) => ({ name: route, source: html(route) })),
-      ...['200.html', '404.html'].map((name) => ({ name, source: readFileSync(join(publicDir, name), 'utf8') })),
-    ]
-    for (const { name, source } of pages) {
-      const tags = [...source.matchAll(/<script\b[^>]*>/g)].map((match) => match[0])
-        .filter((tag) => tag.includes(siteConfig.analytics.scriptUrl))
-      expect(tags.length, name).toBe(1)
-      expect(tags[0], name).toContain(`src="${siteConfig.analytics.scriptUrl}"`)
-      // defer would queue it ahead of the app's entry module, which then waits for the statistics server
-      expect(tags[0], name).toMatch(/\sasync[\s>]/)
-      expect(tags[0], name).not.toMatch(/\sdefer[\s>=]/)
-      expect(tags[0], name).toContain('data-exclude-hash="true"')
-      expect(tags[0], name).toContain(`data-website-id="${siteConfig.analytics.websiteId}"`)
-      expect(tags[0], name).toContain(`data-domains="${new URL(siteConfig.siteUrl).hostname}"`)
+  // The plugin adds the script at run time; load-analytics covers the tag itself
+  it('no generated HTML has the analytics script and the client bundle adds it', () => {
+    const files = readdirSync(publicDir, { recursive: true, encoding: 'utf8' })
+    for (const file of files.filter((name) => name.endsWith('.html'))) {
+      expect(readFileSync(join(publicDir, file), 'utf8'), file).not.toContain(siteConfig.analytics.scriptUrl)
     }
+    const bundle = files.filter((name) => name.startsWith('_nuxt') && name.endsWith('.js'))
+      .map((name) => readFileSync(join(publicDir, name), 'utf8')).join('')
+    expect(bundle).toContain(siteConfig.analytics.scriptUrl)
+    expect(bundle).toContain(siteConfig.analytics.websiteId)
+    expect(bundle).toContain('data-exclude-search')
   })
 
-  it.each(['development', 'test'])('the %s configuration has no analytics script', async (envName) => {
+  it.each([
+    ['development', 0],
+    ['test', 0],
+    ['production', 1],
+  ])('the %s configuration registers the analytics plugin %i times', async (envName, times) => {
     const config = await loadNuxtConfig({ cwd: root, envName })
+    expect(config.plugins.filter((plugin) => String(plugin).includes('load-analytics'))).toHaveLength(times)
     expect(JSON.stringify(config.app.head)).not.toContain(siteConfig.analytics.scriptUrl)
   })
 
