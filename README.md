@@ -38,7 +38,7 @@ npm run dev
 
 ## Analytics
 
-Production builds load a self-hosted, cookieless [Umami](https://umami.is) script that counts page views; there are no custom events, and development and tests do not load it. It only sends visits when the page is served from the host of `siteUrl`. If you host your own copy, change or remove `analytics` in `site.config.ts` (and its `$production` entry in `nuxt.config.ts`).
+Production builds load a self-hosted, cookieless [Umami](https://umami.is) script that counts page views; there are no custom events, and development and tests do not load it. The script is added once the first navigation, including the language redirect, is over, so a redirected visit counts once. It only sends visits when the page is served from the host of `siteUrl`. If you host your own copy, change or remove `analytics` in `site.config.ts` (and, to remove it, `app/analytics/` and its `$production` entry in `nuxt.config.ts`).
 
 ## Source and mirror
 

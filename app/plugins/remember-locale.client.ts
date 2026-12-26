@@ -19,6 +19,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     const { path, query, hash } = router.currentRoute.value
     const target = rootRedirectLocale({ path, stored, defaultLocale, locales, browserLocales })
     // Not navigateTo: it does nothing while the restoring navigation is running its middleware
-    if (target) void router.replace({ path: useLocalePath()('/', target as typeof defaultLocale), query, hash })
+    // Returned so that later hooks, such as the analytics one, run after the redirect. A failed redirect
+    // must not stop them: the router reports its own errors
+    if (target) return router.replace({ path: useLocalePath()('/', target as typeof defaultLocale), query, hash }).then(() => {}, () => {})
   })
 })
