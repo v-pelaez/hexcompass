@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadNuxtConfig } from 'nuxt/kit'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { siteConfig } from '../site.config.ts'
 import { buildLegacyToolRedirects, buildPrerenderRoutes, publishedLocales } from '../scripts/site-routes.ts'
@@ -50,7 +51,8 @@ let routes: string[] = []
 
 // Always generates, so as not to test stale output; works the same locally and in CI
 beforeAll(() => {
-  execSync('npm run generate', { cwd: root, stdio: 'pipe' })
+  // Vitest sets NODE_ENV=test, which the build would inherit instead of being a production one
+  execSync('npm run generate', { cwd: root, stdio: 'pipe', env: { ...process.env, NODE_ENV: 'production' } })
   routes = generatedRoutes().filter((route) => !redirectSources.has(route)).sort()
 }, 600_000)
 
@@ -141,6 +143,27 @@ describe('SEO of the generated site', () => {
     expect(/<title>([^<]*)<\/title>/.exec(page)?.[1]).toBe(title)
     expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content')).toBe(title)
     expect(tagAttr(page, /<meta name="twitter:title"[^>]*>/, 'content')).toBe(title)
+  })
+
+  it('every page and the fallback pages load the analytics script exactly once', () => {
+    const pages = [
+      ...routes.map((route) => ({ name: route, source: html(route) })),
+      ...['200.html', '404.html'].map((name) => ({ name, source: readFileSync(join(publicDir, name), 'utf8') })),
+    ]
+    for (const { name, source } of pages) {
+      const tags = [...source.matchAll(/<script\b[^>]*>/g)].map((match) => match[0])
+        .filter((tag) => tag.includes(siteConfig.analytics.scriptUrl))
+      expect(tags.length, name).toBe(1)
+      expect(tags[0], name).toContain(`src="${siteConfig.analytics.scriptUrl}"`)
+      expect(tags[0], name).toMatch(/\sdefer[\s>]/)
+      expect(tags[0], name).toContain(`data-website-id="${siteConfig.analytics.websiteId}"`)
+      expect(tags[0], name).toContain(`data-domains="${new URL(siteConfig.siteUrl).hostname}"`)
+    }
+  })
+
+  it.each(['development', 'test'])('the %s configuration has no analytics script', async (envName) => {
+    const config = await loadNuxtConfig({ cwd: root, envName })
+    expect(JSON.stringify(config.app.head)).not.toContain(siteConfig.analytics.scriptUrl)
   })
 
   it('the home page includes WebSite JSON-LD with the brand name', () => {
