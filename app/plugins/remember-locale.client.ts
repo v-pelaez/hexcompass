@@ -6,20 +6,19 @@ import { LOCALE_COOKIE, rootRedirectLocale } from '~/utils/rememberedLocale'
 export default defineNuxtPlugin((nuxtApp) => {
   const stored = useCookie<string | null>(LOCALE_COOKIE).value
 
-  nuxtApp.hook('app:mounted', () => {
+  // Not on app:mounted: on a prerendered page opened with a query or a hash, Nuxt's router removes it
+  // and restores it with its own navigation once the page resolves, cancelling any earlier one
+  nuxtApp.hooks.hookOnce('app:suspense:resolve', () => {
     const { defaultLocale } = nuxtApp.$i18n
     const published = (useRuntimeConfig().public.publishedLocales as string[] | undefined) ?? []
     const locales = published.length ? published : [defaultLocale]
     const browserLocales = navigator.languages?.length
       ? navigator.languages
       : (navigator.language ? [navigator.language] : [])
-    const target = rootRedirectLocale({
-      path: useRoute().path,
-      stored,
-      defaultLocale,
-      locales,
-      browserLocales,
-    })
-    if (target) void navigateTo(useLocalePath()('/', target as typeof defaultLocale), { replace: true })
+    const router = useRouter()
+    const { path, query, hash } = router.currentRoute.value
+    const target = rootRedirectLocale({ path, stored, defaultLocale, locales, browserLocales })
+    // Not navigateTo: it does nothing while the restoring navigation is running its middleware
+    if (target) void router.replace({ path: useLocalePath()('/', target as typeof defaultLocale), query, hash })
   })
 })

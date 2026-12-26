@@ -57,6 +57,8 @@ export default defineNuxtConfig({
           // Umami counts a view on every URL change: without this, jumping between sections (and Nuxt
           // dropping and restoring the `#section` on arrival) would add extra views
           'data-exclude-hash': 'true',
+          // Likewise for the query, which Nuxt drops and restores on arrival. Campaign tags are not recorded
+          'data-exclude-search': 'true',
         }],
       },
     },

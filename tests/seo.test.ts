@@ -159,6 +159,7 @@ describe('SEO of the generated site', () => {
       expect(tags[0], name).toMatch(/\sasync[\s>]/)
       expect(tags[0], name).not.toMatch(/\sdefer[\s>=]/)
       expect(tags[0], name).toContain('data-exclude-hash="true"')
+      expect(tags[0], name).toContain('data-exclude-search="true"')
       expect(tags[0], name).toContain(`data-website-id="${siteConfig.analytics.websiteId}"`)
       expect(tags[0], name).toContain(`data-domains="${new URL(siteConfig.siteUrl).hostname}"`)
     }
