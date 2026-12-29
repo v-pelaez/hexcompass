@@ -18,7 +18,12 @@ const { locale } = useI18n()
 const profile = profiles.find(item => item.id === route.params.system)
 if (!profile?.encounter) throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
 
-usePageSeo({ titleKey: 'tools.encounterDifficulty.name', descriptionKey: 'tools.encounterDifficulty.description' })
+usePageSeo({
+  titleKey: 'tools.encounterDifficulty.seo.fallbackTitle',
+  descriptionKey: 'tools.encounterDifficulty.seo.fallbackDescription',
+  toolKey: 'encounterDifficulty',
+  systemId: () => profile.id,
+})
 
 function changeSystem(id: string) {
   const lang = locale.value === 'es' ? 'es' : 'en'

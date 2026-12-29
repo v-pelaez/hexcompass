@@ -3,7 +3,7 @@ definePageMeta({
   i18n: { paths: { en: '/dice-roller', es: '/tirador-de-dados' } },
 })
 
-usePageSeo({ titleKey: 'tools.diceRoller.name', descriptionKey: 'tools.diceRoller.description' })
+usePageSeo({ titleKey: 'tools.diceRoller.seo.title', descriptionKey: 'tools.diceRoller.seo.description' })
 </script>
 
 <template>

@@ -13,7 +13,12 @@ if (!travelProfiles.some(item => item.id === systemId.value)) {
   throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
 }
 
-usePageSeo({ titleKey: 'tools.travelSupplies.name', descriptionKey: 'tools.travelSupplies.description' })
+usePageSeo({
+  titleKey: 'tools.travelSupplies.seo.fallbackTitle',
+  descriptionKey: 'tools.travelSupplies.seo.fallbackDescription',
+  toolKey: 'travelSupplies',
+  systemId,
+})
 </script>
 
 <template>
