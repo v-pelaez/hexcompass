@@ -124,9 +124,26 @@ describe('SEO of the generated site', () => {
       for (const href of Object.values(alternates)) expect(routes.map(absolute), route).toContain(href)
       expect(tagAttr(page, /<meta property="og:url"[^>]*>/, 'content'), route).toBe(absolute(route))
       expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content'), route).toBeTruthy()
-      expect(tagAttr(page, /<meta property="og:image"[^>]*>/, 'content'), route).toMatch(new RegExp(`^${siteRoot}/`))
+      const ogImage = tagAttr(page, /<meta property="og:image"[^>]*>/, 'content')
+      expect(ogImage, route).toMatch(new RegExp(`^${siteRoot}/.*\\.png$`))
+      expect(tagAttr(page, /<meta property="og:image:type"[^>]*>/, 'content'), route).toBe('image/png')
+      expect(tagAttr(page, /<meta property="og:image:width"[^>]*>/, 'content'), route).toBe('1200')
+      expect(tagAttr(page, /<meta property="og:image:height"[^>]*>/, 'content'), route).toBe('630')
       expect(tagAttr(page, /<meta name="twitter:card"[^>]*>/, 'content'), route).toBe('summary_large_image')
+      expect(tagAttr(page, /<meta name="twitter:image"[^>]*>/, 'content'), route).toBe(ogImage)
     }
+  })
+
+  it('serves the Open Graph preview as a valid 1200x630 PNG asset', () => {
+    const ogImage = tagAttr(html('/'), /<meta property="og:image"[^>]*>/, 'content')!
+    const assetName = ogImage.slice(`${siteRoot}/`.length)
+    const assetPath = join(publicDir, assetName)
+    expect(existsSync(assetPath), assetName).toBe(true)
+    const header = readFileSync(assetPath).subarray(0, 24)
+    // PNG signature (8 bytes) + IHDR length/type (8 bytes) + width (4 bytes BE) + height (4 bytes BE)
+    expect(header.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    expect(header.readUInt32BE(16)).toBe(1200)
+    expect(header.readUInt32BE(20)).toBe(630)
   })
 
   it('every page links the icons under the base and the files exist', () => {
