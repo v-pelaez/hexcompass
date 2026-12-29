@@ -14,7 +14,10 @@ interface PageSeoOptions {
 }
 
 // Default static OG image, served under the base path
-const OG_IMAGE_PATH = 'og-default.svg'
+const OG_IMAGE_PATH = 'og-default.png'
+const OG_IMAGE_TYPE = 'image/png'
+const OG_IMAGE_WIDTH = 1200
+const OG_IMAGE_HEIGHT = 630
 
 // Absolute URL of a router path; the home page has no trailing slash (same as the canonical)
 function absoluteUrl(path: string): string {
@@ -53,6 +56,9 @@ export function usePageSeo({ titleKey, descriptionKey, toolKey, systemId, titleH
     ogTitle: title,
     ogDescription: description,
     ogImage: imageUrl,
+    ogImageType: OG_IMAGE_TYPE,
+    ogImageWidth: OG_IMAGE_WIDTH,
+    ogImageHeight: OG_IMAGE_HEIGHT,
     twitterCard: 'summary_large_image',
     twitterTitle: title,
     twitterDescription: description,
