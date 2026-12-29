@@ -3,7 +3,7 @@ definePageMeta({
   i18n: { paths: { en: '/initiative-tracker', es: '/seguimiento-de-iniciativa' } },
 })
 
-usePageSeo({ titleKey: 'tools.initiativeConditions.name', descriptionKey: 'tools.initiativeConditions.description' })
+usePageSeo({ titleKey: 'tools.initiativeConditions.seo.title', descriptionKey: 'tools.initiativeConditions.seo.description' })
 </script>
 
 <template>

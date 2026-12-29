@@ -11,7 +11,12 @@ if (!pointBuyProfiles.some((item) => item.id === systemId.value)) {
   throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true })
 }
 
-usePageSeo({ titleKey: 'tools.pointBuy.name', descriptionKey: 'tools.pointBuy.description' })
+usePageSeo({
+  titleKey: 'tools.pointBuy.seo.fallbackTitle',
+  descriptionKey: 'tools.pointBuy.seo.fallbackDescription',
+  toolKey: 'pointBuy',
+  systemId,
+})
 </script>
 
 <template>

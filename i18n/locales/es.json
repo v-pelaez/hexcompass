@@ -37,15 +37,116 @@
   "tools": {
     "soon": "Pronto",
     "comingSoon": "Próximamente",
-  "prices": { "name": "Lista de precios", "description": "Consulta precios de equipo y servicios." },
-    "pointBuy": { "name": "Compra de puntos", "description": "Crea las puntuaciones de característica con un presupuesto." },
-    "diceRoller": { "name": "Lanzador de dados", "description": "Lanza cualquier dado y guarda el historial." },
-    "scaleConverter": { "name": "Conversor de escala", "description": "Convierte distancias y casillas del mapa." },
-    "encounterDifficulty": { "name": "Dificultad de encuentros", "description": "Comprueba lo duro que es un encuentro para tu grupo." },
-    "travelSupplies": { "name": "Tiempo de viaje y suministros", "description": "Estima la duración del viaje y la comida necesaria." },
-    "tableGenerators": { "name": "Generadores de tablas", "description": "Nombres, PNJ, botín y ganchos al instante." },
-    "initiativeConditions": { "name": "Iniciativa y condiciones", "description": "Controla el orden de turnos y los estados." },
-    "progressClocks": { "name": "Relojes de progreso", "description": "Relojes visuales para amenazas y proyectos." }
+    "prices": {
+      "name": "Lista de precios",
+      "description": "Consulta precios de equipo y servicios.",
+      "seo": {
+        "title": "Lista de precios y equipo para juegos de rol",
+        "description": "Consulta precios de equipo de aventuras, armas, armaduras y servicios de rol con modificadores de compra y venta."
+      }
+    },
+    "pointBuy": {
+      "name": "Compra de puntos",
+      "description": "Crea las puntuaciones de característica con un presupuesto.",
+      "seo": {
+        "systems": {
+          "5e-2014": {
+            "title": "Calculadora de compra de puntos D&D 5e (2014)",
+            "description": "Calcula puntuaciones de característica para D&D 5e (2014) con presupuesto de 27 puntos, límites y modificadores."
+          },
+          "5e-2024": {
+            "title": "Calculadora de compra de puntos D&D 5e (2024)",
+            "description": "Calcula puntuaciones de característica para D&D 5e (2024) con presupuesto de 27 puntos, límites y modificadores."
+          },
+          "agnostic": {
+            "title": "Calculadora de compra de puntos agnóstica de sistema",
+            "description": "Calcula puntuaciones de característica con presupuesto, límites y tabla de costes personalizables para cualquier juego de rol."
+          }
+        },
+        "fallbackTitle": "Calculadora de compra de puntos {system}",
+        "fallbackDescription": "Calcula puntuaciones de característica para {system} con presupuesto de puntos, límites y modificadores."
+      }
+    },
+    "diceRoller": {
+      "name": "Lanzador de dados",
+      "description": "Lanza cualquier dado y guarda el historial.",
+      "seo": {
+        "title": "Lanzador de dados para juegos de rol",
+        "description": "Lanza dados poliédricos (d4, d6, d8, d10, d12, d20, d100) en línea con modificadores, dados 3D e historial."
+      }
+    },
+    "scaleConverter": {
+      "name": "Conversor de escala",
+      "description": "Convierte distancias y casillas del mapa.",
+      "seo": {
+        "title": "Conversor de escala y distancias para mapas de rol",
+        "description": "Convierte distancias de juegos de rol entre pies, metros, kilómetros, millas y casillas o hexágonos de mapa."
+      }
+    },
+    "encounterDifficulty": {
+      "name": "Dificultad de encuentros",
+      "description": "Comprueba lo duro que es un encuentro para tu grupo.",
+      "seo": {
+        "systems": {
+          "5e-2014": {
+            "title": "Calculadora de dificultad de encuentros D&D 5e (2014)",
+            "description": "Calcula la dificultad de encuentros en D&D 5e (2014) según tamaño del grupo, niveles y multiplicadores de XP."
+          },
+          "5e-2024": {
+            "title": "Calculadora de dificultad de encuentros D&D 5e (2024)",
+            "description": "Calcula la dificultad de encuentros en D&D 5e (2024) con presupuestos de XP por personaje para amenazas bajas, moderadas y altas."
+          }
+        },
+        "fallbackTitle": "Calculadora de dificultad de encuentros {system}",
+        "fallbackDescription": "Calcula la dificultad de encuentros en {system} según el tamaño del grupo, niveles y XP de enemigos."
+      }
+    },
+    "travelSupplies": {
+      "name": "Tiempo de viaje y suministros",
+      "description": "Estima la duración del viaje y la comida necesaria.",
+      "seo": {
+        "systems": {
+          "5e-2014": {
+            "title": "Calculadora de viaje y suministros D&D 5e (2014)",
+            "description": "Estima el tiempo de viaje terrestre, ritmo diario, comida y agua necesarios para tu grupo en D&D 5e (2014)."
+          },
+          "5e-2024": {
+            "title": "Calculadora de viaje y suministros D&D 5e (2024)",
+            "description": "Estima el tiempo de viaje terrestre, ritmo diario, comida y agua necesarios para tu grupo en D&D 5e (2024)."
+          },
+          "agnostic": {
+            "title": "Calculadora de viaje y suministros agnóstica de sistema",
+            "description": "Estima la duración del viaje, el ritmo diario y los suministros necesarios para cualquier campaña de rol."
+          }
+        },
+        "fallbackTitle": "Calculadora de viaje y suministros {system}",
+        "fallbackDescription": "Estima la duración del viaje, ritmo diario y suministros necesarios para {system}."
+      }
+    },
+    "tableGenerators": {
+      "name": "Generadores de tablas",
+      "description": "Nombres, PNJ, botín y ganchos al instante.",
+      "seo": {
+        "title": "Generadores aleatorios para juegos de rol",
+        "description": "Genera al instante nombres de tabernas, PNJ, botín, rumores y ganchos de aventura para tus partidas de rol."
+      }
+    },
+    "initiativeConditions": {
+      "name": "Iniciativa y condiciones",
+      "description": "Controla el orden de turnos y los estados.",
+      "seo": {
+        "title": "Rastreador de iniciativa y estados para rol",
+        "description": "Controla el orden de turnos, rondas, puntos de golpe y estados alterados en tus combates de rol."
+      }
+    },
+    "progressClocks": {
+      "name": "Relojes de progreso",
+      "description": "Relojes visuales para amenazas y proyectos.",
+      "seo": {
+        "title": "Relojes de progreso para juegos de rol",
+        "description": "Crea y gestiona relojes de progreso visuales por segmentos para amenazas, facciones, persecuciones y proyectos de rol."
+      }
+    }
   },
   "categories": {
     "live": { "name": "En partida" },
