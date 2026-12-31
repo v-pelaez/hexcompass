@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MAX_PINNED_TOOLS, usePinnedTools } from '~/composables/usePinnedTools'
+import { useToolUse } from '~/composables/useToolUse'
 import { externalLinkAttrs } from '~/utils/links'
 import type { SystemSummary } from '~/utils/systems'
 import { breadcrumbJsonLd } from '~/utils/breadcrumb'
@@ -39,6 +40,7 @@ const localePath = useLocalePath()
 const confirmingReset = ref(false)
 const fileInput = ref<HTMLInputElement | null>(null)
 const slots = useSlots()
+const onUse = useToolUse(() => props.toolId)
 
 const hasSide = computed(() => Boolean(slots.result || slots.history))
 const planned = computed(() => plannedTools.find(item => item.id === props.toolId))
@@ -101,7 +103,15 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
 </script>
 
 <template>
-  <main class="mx-auto max-w-6xl px-4 py-6 lg:py-8">
+  <main
+    class="mx-auto max-w-6xl px-4 py-6 lg:py-8"
+    @click.capture="onUse"
+    @input.capture="onUse"
+    @change.capture="onUse"
+    @drop.capture="onUse"
+    @pointerdown.capture="onUse"
+    @keydown="onUse"
+  >
     <header>
       <!-- Kept for assistive technology; the title row replaces it visually -->
       <nav :aria-label="t('toolPage.breadcrumb')" class="sr-only">
@@ -130,6 +140,7 @@ const buttonClass = 'flex min-h-11 items-center gap-2 rounded-lg border border-l
             :class="pinned ? 'border-accent bg-soft text-accent-ink' : 'border-dashed border-line bg-raised text-fg hover:border-accent hover:bg-panel'"
             :aria-pressed="pinned"
             data-testid="pin-current"
+            data-no-tool-use
             @click="togglePinned"
           >
             <AppIcon name="pin" :size="15" />
