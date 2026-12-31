@@ -37,15 +37,116 @@
   "tools": {
     "soon": "Soon",
     "comingSoon": "Coming soon",
-  "prices": { "name": "Price list", "description": "Look up prices for gear and services." },
-    "pointBuy": { "name": "Point buy", "description": "Build ability scores with a budget." },
-    "diceRoller": { "name": "Dice roller", "description": "Roll any dice and keep the history." },
-    "scaleConverter": { "name": "Scale converter", "description": "Convert distances and map grid cells." },
-    "encounterDifficulty": { "name": "Encounter difficulty", "description": "Check how tough an encounter is for your party." },
-    "travelSupplies": { "name": "Travel time and supplies", "description": "Estimate journey length and food needed." },
-    "tableGenerators": { "name": "Table generators", "description": "Names, NPCs, loot and hooks on demand." },
-    "initiativeConditions": { "name": "Initiative and conditions", "description": "Track turn order and status effects." },
-    "progressClocks": { "name": "Progress clocks", "description": "Visual clocks for threats and projects." }
+    "prices": {
+      "name": "Price list",
+      "description": "Look up prices for gear and services.",
+      "seo": {
+        "title": "Tabletop RPG Price List & Gear Calculator",
+        "description": "Look up tabletop RPG prices for adventuring gear, weapons, armor, and services with custom buy and sell modifiers."
+      }
+    },
+    "pointBuy": {
+      "name": "Point buy",
+      "description": "Build ability scores with a budget.",
+      "seo": {
+        "systems": {
+          "5e-2014": {
+            "title": "D&D 5e (2014) Point Buy Calculator",
+            "description": "Calculate D&D 5e (2014) ability scores using the 27-point buy budget, min/max limits, and standard modifiers."
+          },
+          "5e-2024": {
+            "title": "D&D 5e (2024) Point Buy Calculator",
+            "description": "Calculate D&D 5e (2024) ability scores using the 27-point buy budget, min/max limits, and standard modifiers."
+          },
+          "agnostic": {
+            "title": "System-Agnostic Point Buy Calculator",
+            "description": "Build character ability scores with a customizable point buy budget, score limits, and cost table for any tabletop RPG."
+          }
+        },
+        "fallbackTitle": "{system} Point Buy Calculator",
+        "fallbackDescription": "Calculate {system} ability scores with a point buy budget, score limits, and modifiers."
+      }
+    },
+    "diceRoller": {
+      "name": "Dice roller",
+      "description": "Roll any dice and keep the history.",
+      "seo": {
+        "title": "Tabletop RPG Dice Roller",
+        "description": "Roll polyhedral dice (d4, d6, d8, d10, d12, d20, d100) online with modifiers, 3D dice, and roll history."
+      }
+    },
+    "scaleConverter": {
+      "name": "Scale converter",
+      "description": "Convert distances and map grid cells.",
+      "seo": {
+        "title": "TTRPG Map Scale & Distance Converter",
+        "description": "Convert tabletop RPG distances between feet, meters, kilometers, miles, and battlemap grid squares or hexes."
+      }
+    },
+    "encounterDifficulty": {
+      "name": "Encounter difficulty",
+      "description": "Check how tough an encounter is for your party.",
+      "seo": {
+        "systems": {
+          "5e-2014": {
+            "title": "D&D 5e (2014) Encounter Difficulty Calculator",
+            "description": "Calculate D&D 5e (2014) combat encounter difficulty from party size, character levels, and monster XP multipliers."
+          },
+          "5e-2024": {
+            "title": "D&D 5e (2024) Encounter Difficulty Calculator",
+            "description": "Calculate D&D 5e (2024) combat encounter difficulty using per-character XP budgets for low, moderate, and high threats."
+          }
+        },
+        "fallbackTitle": "{system} Encounter Difficulty Calculator",
+        "fallbackDescription": "Calculate {system} combat encounter difficulty from party size, levels, and monster XP."
+      }
+    },
+    "travelSupplies": {
+      "name": "Travel time and supplies",
+      "description": "Estimate journey length and food needed.",
+      "seo": {
+        "systems": {
+          "5e-2014": {
+            "title": "D&D 5e (2014) Travel & Supplies Calculator",
+            "description": "Estimate D&D 5e (2014) overland travel time, daily pace, and food and water supplies for your party."
+          },
+          "5e-2024": {
+            "title": "D&D 5e (2024) Travel & Supplies Calculator",
+            "description": "Estimate D&D 5e (2024) overland travel time, daily pace, and food and water supplies for your party."
+          },
+          "agnostic": {
+            "title": "System-Agnostic Travel & Supplies Calculator",
+            "description": "Estimate overland travel time, pace per day, and rations needed for any tabletop RPG campaign."
+          }
+        },
+        "fallbackTitle": "{system} Travel & Supplies Calculator",
+        "fallbackDescription": "Estimate {system} travel time, daily pace, and food and water supplies for your party."
+      }
+    },
+    "tableGenerators": {
+      "name": "Table generators",
+      "description": "Names, NPCs, loot and hooks on demand.",
+      "seo": {
+        "title": "Random Tabletop RPG Generators",
+        "description": "Generate random tavern names, NPCs, loot, rumors, and adventure hooks for your tabletop RPG sessions."
+      }
+    },
+    "initiativeConditions": {
+      "name": "Initiative and conditions",
+      "description": "Track turn order and status effects.",
+      "seo": {
+        "title": "TTRPG Initiative & Condition Tracker",
+        "description": "Track combat turn order, round counts, hit points, and active status conditions at your tabletop RPG table."
+      }
+    },
+    "progressClocks": {
+      "name": "Progress clocks",
+      "description": "Visual clocks for threats and projects.",
+      "seo": {
+        "title": "Tabletop RPG Progress Clocks",
+        "description": "Create and track visual segmented progress clocks for threats, factions, chases, and long-term projects in TTRPGs."
+      }
+    }
   },
   "categories": {
     "live": { "name": "At the table" },

@@ -87,7 +87,7 @@ export default defineNuxtConfig({
     name: siteConfig.brandName,
     indexable: siteConfig.indexable,
   },
-  // Static OG image (public/og-default.svg): dynamic generation requires a browser at build time
+  // Static OG image (public/og-default.png): dynamic generation requires a browser at build time
   ogImage: { enabled: false },
   // Modules of the package that do not apply to a static site without a server
   linkChecker: { enabled: false },

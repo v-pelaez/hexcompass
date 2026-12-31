@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span ref="root" class="relative inline-flex align-middle" @pointerenter="onPointerEnter" @pointerleave="onPointerLeave" @focusout="onFocusOut">
+  <span ref="root" data-no-tool-use class="relative inline-flex align-middle" @pointerenter="onPointerEnter" @pointerleave="onPointerLeave" @focusout="onFocusOut">
     <!-- 44 px hit area around a 28 px circle; the negative margin keeps rows compact -->
     <button
       ref="trigger"

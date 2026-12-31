@@ -31,10 +31,26 @@ function absolute(route: string): string {
   return `${siteRoot}${route === '/' ? '' : route}`
 }
 
+function decodeHtml(value: string): string {
+  return value
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&#x27;', "'")
+}
+
 // Attribute of the first tag that matches the pattern
 function tagAttr(source: string, tag: RegExp, attr: string): string | undefined {
   const match = tag.exec(source)
-  return match ? new RegExp(`${attr}="([^"]*)"`).exec(match[0])?.[1] : undefined
+  const raw = match ? new RegExp(`${attr}="([^"]*)"`).exec(match[0])?.[1] : undefined
+  return raw !== undefined ? decodeHtml(raw) : undefined
+}
+
+function pageTitle(source: string): string | undefined {
+  const raw = /<title>([^<]*)<\/title>/.exec(source)?.[1]
+  return raw !== undefined ? decodeHtml(raw) : undefined
 }
 
 // Published languages with the same logic as prerendering (Spanish requires complete coverage)
@@ -108,9 +124,26 @@ describe('SEO of the generated site', () => {
       for (const href of Object.values(alternates)) expect(routes.map(absolute), route).toContain(href)
       expect(tagAttr(page, /<meta property="og:url"[^>]*>/, 'content'), route).toBe(absolute(route))
       expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content'), route).toBeTruthy()
-      expect(tagAttr(page, /<meta property="og:image"[^>]*>/, 'content'), route).toMatch(new RegExp(`^${siteRoot}/`))
+      const ogImage = tagAttr(page, /<meta property="og:image"[^>]*>/, 'content')
+      expect(ogImage, route).toMatch(new RegExp(`^${siteRoot}/.*\\.png$`))
+      expect(tagAttr(page, /<meta property="og:image:type"[^>]*>/, 'content'), route).toBe('image/png')
+      expect(tagAttr(page, /<meta property="og:image:width"[^>]*>/, 'content'), route).toBe('1200')
+      expect(tagAttr(page, /<meta property="og:image:height"[^>]*>/, 'content'), route).toBe('630')
       expect(tagAttr(page, /<meta name="twitter:card"[^>]*>/, 'content'), route).toBe('summary_large_image')
+      expect(tagAttr(page, /<meta name="twitter:image"[^>]*>/, 'content'), route).toBe(ogImage)
     }
+  })
+
+  it('serves the Open Graph preview as a valid 1200x630 PNG asset', () => {
+    const ogImage = tagAttr(html('/'), /<meta property="og:image"[^>]*>/, 'content')!
+    const assetName = ogImage.slice(`${siteRoot}/`.length)
+    const assetPath = join(publicDir, assetName)
+    expect(existsSync(assetPath), assetName).toBe(true)
+    const header = readFileSync(assetPath).subarray(0, 24)
+    // PNG signature (8 bytes) + IHDR length/type (8 bytes) + width (4 bytes BE) + height (4 bytes BE)
+    expect(header.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+    expect(header.readUInt32BE(16)).toBe(1200)
+    expect(header.readUInt32BE(20)).toBe(630)
   })
 
   it('every page links the icons under the base and the files exist', () => {
@@ -134,15 +167,69 @@ describe('SEO of the generated site', () => {
   it.each([
     ['/', `${siteConfig.brandName} — Tools for your tabletop games`],
     ['/es', `${siteConfig.brandName} — Herramientas para tu mesa de rol`],
-    ['/dice-roller', `Dice roller · ${siteConfig.brandName}`],
-    ['/es/tirador-de-dados', `Lanzador de dados · ${siteConfig.brandName}`],
+    ['/dice-roller', `Tabletop RPG Dice Roller · ${siteConfig.brandName}`],
+    ['/es/tirador-de-dados', `Lanzador de dados para juegos de rol · ${siteConfig.brandName}`],
+    ['/5e-2014/point-buy-calculator', `D&D 5e (2014) Point Buy Calculator · ${siteConfig.brandName}`],
+    ['/5e-2024/point-buy-calculator', `D&D 5e (2024) Point Buy Calculator · ${siteConfig.brandName}`],
+    ['/es/5e-2024/calculadora-point-buy', `Calculadora de compra de puntos D&D 5e (2024) · ${siteConfig.brandName}`],
+    ['/agnostic/point-buy-calculator', `System-Agnostic Point Buy Calculator · ${siteConfig.brandName}`],
+    ['/5e-2014/encounter-difficulty', `D&D 5e (2014) Encounter Difficulty Calculator · ${siteConfig.brandName}`],
+    ['/5e-2024/encounter-difficulty', `D&D 5e (2024) Encounter Difficulty Calculator · ${siteConfig.brandName}`],
+    ['/es/5e-2024/dificultad-de-encuentro', `Calculadora de dificultad de encuentros D&D 5e (2024) · ${siteConfig.brandName}`],
+    ['/5e-2014/travel-calculator', `D&D 5e (2014) Travel & Supplies Calculator · ${siteConfig.brandName}`],
+    ['/es/agnostic/calculadora-de-viaje', `Calculadora de viaje y suministros agnóstica de sistema · ${siteConfig.brandName}`],
     ['/about', `About · ${siteConfig.brandName}`],
     ['/es/acerca-de', `Acerca de · ${siteConfig.brandName}`],
   ].filter(([route]) => expectedRoutes.includes(route!)))('%s has the branded title in the tab and social tags', (route, title) => {
     const page = html(route!)
-    expect(/<title>([^<]*)<\/title>/.exec(page)?.[1]).toBe(title)
+    expect(pageTitle(page)).toBe(title)
     expect(tagAttr(page, /<meta property="og:title"[^>]*>/, 'content')).toBe(title)
     expect(tagAttr(page, /<meta name="twitter:title"[^>]*>/, 'content')).toBe(title)
+  })
+
+  it('every indexable route has a unique title and a valid, distinct description', () => {
+    const seenTitles = new Map<string, string>()
+    const seenDescriptions = new Map<string, string>()
+    for (const route of routes) {
+      const page = html(route)
+      const title = pageTitle(page)
+      const description = tagAttr(page, /<meta name="description"[^>]*>/, 'content')
+      const ogDescription = tagAttr(page, /<meta property="og:description"[^>]*>/, 'content')
+      const twitterDescription = tagAttr(page, /<meta name="twitter:description"[^>]*>/, 'content')
+
+      expect(title, `${route} title`).toBeTruthy()
+      expect(seenTitles.get(title!), `duplicate title "${title}" on ${route} and ${seenTitles.get(title!)}`).toBeUndefined()
+      seenTitles.set(title!, route)
+
+      expect(description, `${route} description`).toBeTruthy()
+      expect(description!.length, `${route} description length`).toBeGreaterThanOrEqual(40)
+      expect(ogDescription, `${route} og:description`).toBe(description)
+      expect(twitterDescription, `${route} twitter:description`).toBe(description)
+      expect(seenDescriptions.get(description!), `duplicate description on ${route} and ${seenDescriptions.get(description!)}`).toBeUndefined()
+      seenDescriptions.set(description!, route)
+    }
+  })
+
+  it('system-scoped tool routes include the system or edition in title and description', () => {
+    for (const route of routes) {
+      const match = /^\/(?:es\/)?(5e-2014|5e-2024|agnostic)\//.exec(route)
+      if (!match) continue
+      const systemId = match[1]!
+      const isEs = route.startsWith('/es/')
+      const page = html(route)
+      const title = pageTitle(page) ?? ''
+      const description = tagAttr(page, /<meta name="description"[^>]*>/, 'content') ?? ''
+
+      if (systemId === '5e-2014') {
+        expect(title, route).toContain('D&D 5e (2014)')
+        expect(description, route).toContain('D&D 5e (2014)')
+      } else if (systemId === '5e-2024') {
+        expect(title, route).toContain('D&D 5e (2024)')
+        expect(description, route).toContain('D&D 5e (2024)')
+      } else {
+        expect(title, route).toContain(isEs ? 'agnóstica de sistema' : 'System-Agnostic')
+      }
+    }
   })
 
   // The plugin adds the script at run time; load-analytics covers the tag itself
