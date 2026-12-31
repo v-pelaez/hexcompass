@@ -37,6 +37,7 @@ function userEvent(element: Element, type: string, init: EventInit & { key?: str
 
 const slot = `
   <input data-t="field" value="secret name">
+  <input role="combobox" data-t="search">
   <select data-t="select"><option>a</option></select>
   <button type="button" data-t="button"><span data-t="inner">Roll</span></button>
   <svg><path role="button" data-t="shape"></path></svg>
@@ -77,6 +78,15 @@ describe('tool-use event', () => {
     userEvent(get('shape'), 'keydown', { key: 'Tab' })
     expect(track).not.toHaveBeenCalled()
     userEvent(get('shape'), 'keydown', { key: 'Enter' }, true)
+    expect(track).toHaveBeenCalledOnce()
+  })
+
+  it('is sent for the keys of a search field, not for clicking it', async () => {
+    const track = fakeUmami()
+    const { get } = await mountTool()
+    userEvent(get('search'), 'click')
+    expect(track).not.toHaveBeenCalled()
+    userEvent(get('search'), 'keydown', { key: 'ArrowDown' }, true)
     expect(track).toHaveBeenCalledOnce()
   })
 

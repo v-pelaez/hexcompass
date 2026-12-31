@@ -3,7 +3,9 @@ import { trackEvent } from '~/utils/analytics'
 // Tools already reported. It lives as long as the page load, so navigating back does not count again
 const reported = new Set<string>()
 
-const CONTROLS = 'button, [role="button"], [role="option"], [role="combobox"]'
+const CONTROLS = 'button, [role="button"], [role="option"]'
+// A click on a search field only focuses it, but its keys pick options
+const KEY_CONTROLS = `${CONTROLS}, [role="combobox"]`
 
 // Whether the event is the user operating the tool. Only its type and target are looked at, never values
 function isUse(event: Event): boolean {
@@ -17,7 +19,7 @@ function isUse(event: Event): boolean {
     // Widgets that act on a key (arrows, or Enter on a shape) cancel its default. Enter and Space on a
     // real button fire a click instead
     case 'keydown':
-      return event.defaultPrevented && event.target.closest(CONTROLS) !== null
+      return event.defaultPrevented && event.target.closest(KEY_CONTROLS) !== null
     // Dragging by a handle may end without a click
     case 'pointerdown':
       return event.target.closest('[data-handle-for]') !== null
